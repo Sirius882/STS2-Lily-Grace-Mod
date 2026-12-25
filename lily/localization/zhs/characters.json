@@ -1,0 +1,17 @@
+{
+  "LILY-LILY.title": "莉莉",
+  "LILY-LILY.titleObject": "莉莉",
+  "LILY-LILY.description": "在魅惑与剧毒芬芳间摇曳的半萎白花。\n以护甲等级与豁免检定周旋于战阵，借安魂驱策被感召之敌，并以调香瓶施展法术。",
+  "LILY-LILY.pronounObject": "她",
+  "LILY-LILY.pronounSubject": "她",
+  "LILY-LILY.pronounPossessive": "她的",
+  "LILY-LILY.possessiveAdjective": "她的",
+  "LILY-LILY.aromaPrinciple": "幽兰淡香",
+  "LILY-LILY.cardsModifierTitle": "莉莉",
+  "LILY-LILY.cardsModifierDescription": "莉莉卡牌",
+  "LILY-LILY.eventDeathPrevention": "残香尚未散尽，她拒绝在此凋零。",
+  "LILY-LILY.goldMonologue": "金币撞击的声音，意外地悦耳呢。",
+  "LILY-LILY.characterSelectSound": "",
+  "LILY-LILY.banter.dead.endTurnPing": "花瓣虽落，余韵犹存……",
+  "LILY-LILY.banter.alive.endTurnPing": "差不多该谢幕了吗？"
+}

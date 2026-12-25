@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>莉莉 · 最后一班车</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f7f3ef;--dim:#c0b6cc;--gold:#ebcc9c;--line:#bcb3d42c;--lilac:#e4cfef}
+body{margin:0;background:radial-gradient(ellipse at 68% -8%,#48375250 0,transparent 60%),#181721;color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif}
+main{margin:auto;width:min(1530px,96%);padding:17px 16px 21px}
+header,.row,nav,.toolbar,.tail,.bar,.tag{display:flex;align-items:center;gap:12px}
+header,.row,.tail{justify-content:space-between}
+header{padding-bottom:14px;border-bottom:1px solid var(--line)}
+h1,h2,p{margin:0}
+h1,h2{font-family:"Noto Serif SC","SimSun",serif;font-weight:600;line-height:1.3}
+h1{font-size:28px;letter-spacing:3px}h2{font-size:26px}
+em{font:italic 16px Georgia;color:#dfcde6}
+.brand{display:flex;gap:14px;align-items:center}.brand img{height:51px;width:51px;object-fit:contain}
+small,.dim{font-size:12px;color:var(--dim)}
+a{color:var(--lilac);text-underline-offset:4px;text-decoration-color:#ae94c276}
+a:hover{color:#fff}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:7px;background:#292736;cursor:pointer;padding:6px 12px}
+input{cursor:text}button:hover,select:hover{background:#3b344a}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+nav{flex-wrap:wrap;gap:4px;padding:12px 0}
+nav button{padding:8px 17px;background:none;border:0;color:var(--dim)}
+nav button[aria-pressed=true],#play{background:var(--lilac);color:#281d32;font-weight:600}
+nav small{margin-left:auto;letter-spacing:1px}
+.layout{display:grid;grid-template-columns:minmax(240px,23%) minmax(0,1fr);gap:22px}
+aside{min-height:0}
+#list{max-height:calc(100svh - 230px);min-height:350px;overflow-y:auto;padding:2px 7px 2px 2px;scrollbar-color:#615573 transparent;scrollbar-width:thin}
+#search{width:100%;margin-bottom:9px;cursor:text;padding:9px 12px;background:#201f2a}
+#list button{width:100%;display:flex;align-items:center;text-align:left;gap:10px;background:transparent;border:1px solid transparent;padding:8px 9px;margin:2px 0}
+#list button b{font-weight:500;font-size:15px;overflow-wrap:anywhere}
+#list button small{display:block;line-height:1.3;margin-top:1px}
+#list button span:first-child{font:12px Consolas,monospace;color:#b9a9c5}
+#list button img{width:64px;aspect-ratio:1.47;object-fit:cover;border-radius:5px;box-shadow:0 0 0 1px #ffffff17}
+#list button[aria-current=true]{background:#393247;border-color:#b9a2ca66}
+#list button:hover{background:#322d40}
+#list button[aria-current=true] b,#list button[aria-current=true] span:first-child{color:#ffdfad}
+section{min-width:0}
+figure{margin:0;background:#1c1c26;display:grid;place-items:center;height:min(59vh,calc(48vw - 45px));min-height:298px;border-radius:12px;overflow:hidden;position:relative;border:1px solid #71648261}
+figure video,figure img{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+[hidden]{display:none!important}
+figure span{position:absolute;background:#191722d6;color:#f3e8fa;top:11px;left:13px;letter-spacing:1px;font:11px/1.7 Consolas,monospace;border-radius:4px;padding:2px 8px;pointer-events:none}
+figure video{cursor:pointer}
+.bar{margin:10px 0;gap:15px}
+#scrub{cursor:pointer;flex:1;min-width:30px;accent-color:var(--lilac);height:15px;padding:0}
+time{color:#f3e9fb;font:13px Consolas,monospace;font-variant-numeric:tabular-nums}
+.toolbar{flex-wrap:wrap;gap:7px}
+.toolbar button,.toolbar select{padding:6px 12px;font-size:13px}
+.toolbar #portrait{margin-left:auto}
+.toolbar button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+article{margin-top:16px;padding-top:13px;border-top:1px solid var(--line)}
+.tag{gap:12px;flex-wrap:wrap}
+#en{font:italic 16px Georgia;color:#c8bcd5}
+#art{color:var(--gold);margin-left:auto}
+#note{margin:8px 0 0;color:#e9e3ef;font-size:15px;letter-spacing:.25px}
+.tail{margin-top:15px;padding-top:12px;border-top:1px solid var(--line);flex-wrap:wrap;font-size:13px}
+.tail a{margin-right:12px}.tail small{letter-spacing:.3px}
+#error{color:#ffccaa;margin:8px 0}
+@media(min-width:741px){#list{max-height:calc(100svh - 288px)}figure{height:min(calc(100svh - 398px),48vw)}}
+@media(min-width:741px) and (max-height:800px){main{padding-top:8px;padding-bottom:8px}header{padding-bottom:6px}.brand img{height:39px;width:39px}.brand em{display:none}nav{padding:7px 0}nav button{padding:6px 14px}figure{height:min(calc(100svh - 323px),48vw)}.bar{margin:6px 0}article{margin-top:10px;padding-top:8px}.tail{margin-top:9px;padding-top:8px}#note{margin-top:4px;font-size:14px}#list{max-height:calc(100svh - 222px)}}
+@media(max-width:970px){.layout{grid-template-columns:215px minmax(0,1fr);gap:10px}#list button img{width:45px}main{padding-inline:6px}nav button{padding:7px 10px}.toolbar #portrait{margin:0}#art{margin:0}nav small{display:none}}
+@media(max-width:740px){main{padding:8px;width:100%}.brand img{height:35px;width:35px}.brand{gap:6px}h1{font-size:20px}header{padding:9px 5px}header em{display:none}header a{font-size:12px}.layout{display:flex;flex-direction:column}aside{order:2}figure{height:64vw;min-height:0}#list{max-height:360px;min-height:110px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}#list button{margin:0;gap:5px;padding:5px}#list button b{font-size:13px}#list button small{font-size:10px}#list button img{display:none}nav{padding:9px 0;gap:1px;justify-content:space-around}nav button{font-size:13px;padding:6px 8px}h2{font-size:21px}#title{max-width:100%}.toolbar button,.toolbar select{padding:6px 8px}.toolbar{gap:5px}#note{font-size:14px}.tag{gap:6px}#art{width:100%;font-size:13px}.tail{gap:6px}article{padding-top:8px;margin-top:10px}figure span{top:5px;left:5px;font-size:9px}}
+#cues{display:flex;gap:7px;align-items:center;margin-top:8px;flex-wrap:wrap}
+#cues button{background:none;font-size:12px;letter-spacing:.5px;color:#dfc6a3;border:1px solid #ebcc9c33;padding:2px 8px}
+#cues button:hover{border-color:var(--gold)}
+#hits{display:contents}
+#paired{margin-left:auto}
+#stage:fullscreen{height:100vh;background:#100f18;border:none;border-radius:0}
+#stage:fullscreen span{display:none}
+#list button span:last-child{min-width:0}
+#list button img{object-fit:cover;flex-shrink:0}
+#list button small{overflow-wrap:anywhere}
+#list button[data-active=true]{box-shadow:inset 3px 0 #ebcc9c}
+@media(max-height:800px) and (min-width:741px){figure{height:min(calc(100svh - 370px),48vw);min-height:260px}}
+</style>
+<main>
+<header><div class="brand"><img src="textures/atelier/single.png" alt=""><div><h1>莉莉 · 最后一班车</h1><em>Lilium &nbsp; / &nbsp; The last train</em></div></div><a href="preview.html">打开骨骼预览 ↗</a></header>
+<nav id="tabs" aria-label="选择录像"></nav>
+<div class="layout">
+<aside><input id="search" type="search" autocomplete="off" placeholder="查找卡名或动作" aria-label="筛选片段"><div id="list" aria-label="章节"></div></aside>
+<section>
+<figure id="stage">
+<video id="film" playsinline preload="auto" aria-label="游戏录制"></video>
+<img id="picture" alt="实际打牌截图" hidden><span id="mark"></span></figure>
+<div class="bar"><time id="position">0.00</time><input type="range" id="scrub" min="0" step="1" value="0" aria-label="逐帧定位"><time id="length"></time></div>
+<div class="toolbar">
+<button id="play">播放</button><button id="again">重播</button>
+<button id="prev" aria-label="上一帧">−1 帧</button><button id="next" aria-label="下一帧">+1 帧</button>
+<select id="rate" aria-label="播放速度"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>1.5×</option></select>
+<button id="mode" aria-pressed="false">单段循环</button><button id="all" aria-pressed="false">连续播放</button>
+<button id="portrait" aria-pressed="false">卡面原图</button><button id="still" aria-pressed="false">实战截图</button><button id="letter" aria-pressed="false" hidden>英文结算</button><button id="full">全屏</button>
+</div>
+<div id="cues" hidden><button id="release"></button><button id="impact"></button><span id="hits"></span><button id="keyframe">特写帧</button><button id="paired" hidden></button><button id="related" hidden></button></div>
+<p id="error" hidden></p>
+<article><div class="tag"><h2 id="title"></h2><span id="en"></span><span id="art"></span></div><p id="note"></p></article>
+</section>
+</div>
+<div class="tail"><div><a href="epilogue-sequence.jpg">终章分镜</a><a href="dialogue.jpg">四句对白</a><a href="viaduct.jpg">钢架倒塌</a><a href="native-summary.png">胜利战绩</a><a href="poems.jpg">双语诗句</a><a href="standing-comparison.png">站姿对照</a><a href="expressions.png">表情原图</a><a href="sleepy-portraits.png">眼部特写</a><a href="sleepy-eyes.jpg">睡眼分镜</a><a href="cameos-in-game.jpg">房间悬停</a><a href="energy.png">能量变化</a><a href="cards-overview.jpg">卡牌总览</a><a id="source" href="cards.mp4">整段录像</a></div><small>空格 播放或暂停　← → 逐帧　↑ ↓ 切换章节</small></div>
+</main>
+<script>
+const chapters={"cards":[["打击","Strike",26,131,60,"Strike","深蓝夜空 · 一圈短星轨","出手后轻回腕。银白星芒直贯目标，再拖出弧形余光。",29,29,[29]],["防御","Defend",131,230,170,"Defend","冷光教堂 · 折叠银盾与窗花","收肘护住花束。两片盾面扣合，卷叶倒映冷光。",26,26,[]],["轻嗅","Smell",230,340,279,"Smell","逆光长窗 · 香雾与叶尖露珠","低头闻香。两股细烟绕到对面，落成一朵小花。",31,31,[]],["恢复","Recover",340,445,384,"Recover","车窗晨光 · 托盘、奶油蛋糕与一粒莓果","捧近胸前再轻抬。露滴在脚边弹出两道心形涟漪。",32,32,[]],["偷袭","Surprise Strike",445,543,479,"SurpriseStrike","侧门阴影 · 狭长门光","压低肩线突然举臂。暗羽遮过视线，斜光划破门缝。",29,29,[29]],["助眠香","Sleepy Perfume",543,656,590,"SleepyPerfume","温暖床头灯 · 百合香薰、月牙、睡云","轻轻压低花束。三颗星先后没入云层，香雾仍在转。",35,35,[]],["瞄准射击","Aimed Shot",656,767,688,"AimedShot","双重剪影 · 铜制星盘与四道分划","短暂停顿凝视前方。刻度锁定后蓝白光掠过圆心。",29,29,[29]],["RPG","RPG",767,899,801,"Rpg","琥珀色逆光 · 在掌边逐片显形的火箭筒","放开花束、双臂托起、发射、回稳。金红彗尾入阵，爆心、冲击环和烟云相继展开。",36,49,[49]],["绮梦香息","Dream Perfume",899,1008,944,"DreamPerfume","紫黑暗室 · 雕花玻璃瓶与两缕香气","举花后翻腕。香雾成梦，双螺旋缠住一颗流星。",30,30,[]],["盲射","Blind Shot",1008,1110,1042,"BlindShot","灰金夕雾 · 游移的碎棱镜","闭眼转肩。光束在一片斑驳的光影里掠过。",29,29,[29]],["群体治疗","Group Heal",1110,1226,1158,"GroupHeal","薄荷云层 · 弧桥、露滴与水镜","向友方扬起花束。弧桥两端落雨，各自脚下出现水波。",32,32,[]],["剑刃防护","Blade Ward",1226,1327,1266,"BladeWard","冷灰窗棂 · 交错的银刃纹与盾徽","前推、压腕。两半尖拱交锁，光沿边沿掠过。",28,28,[]],["莉莉的庇佑","Lily's Blessing",1327,1439,1371,"LilysBlessing","教堂金窗 · 羽翼与星核","抬手行礼。翼尖上挑，金星落在友方胸前。",31,31,[]],["梦愈净瑕","Mend and Cleanse",1439,1552,1489,"MendAndCleanse","昏暗病房 · 病榻与棱窗","侧身伏向病人。紫色脉冲把暗色碎片从被角带走。",34,34,[]],["不存在的战区","Nonexistent War Zone",1552,1664,1599,"NonexistentWarZone","锈色黄昏 · 远处的营帐和旗帜","伸手遮护。金旗下展开多层屏障，代价化作一片红花。",32,32,[]],["装填","Refill",1664,1762,1708,"Refill","透亮星野 · 瓶口花饰与银色刻度","仰头抬起花梗。紫液沿刻度升满，冒出小泡。",31,31,[]],["坚韧意志","Strong Will",1762,1867,1804,"StrongWill","深蓝风痕 · 盾铆与白冠","先低头，再挺肩。中轴锁定，逆风从两边让开。",33,33,[]],["初遇","First Meet",1867,1973,1910,"FirstMeet","斑驳树荫 · 两张相向的旧车票","俯身侧看，轻轻一笑。票角相触，交叠处亮起一个小孔。",28,28,[]],["莉莉想要，莉莉得到","Lily Wants, Lily Gets",1973,2083,2018,"LilyWantsLilyGets","指间星野 · 指向星幕的金线与许愿星","翻腕向上召唤。散开的星屑被拉回，一对眼睛悄悄睁开。",29,29,[]],["愿你的灵魂不再迷惘","May You Wander No More",2083,2200,2136,"MayYouWanderNoMore","车站顶棚 · 归途路灯、车票与白花","合掌垂首。沿途的蓝光一盏盏熄灭，最后落进掌心。",34,34,[]],["跑起来，莉莉！","Run Lily, Run!",2200,2301,2237,"RunLilyRun","橘色城廓 · 斜向掠过的路标与剪影","前倾、挥手示意。标记沿弧线奔向同伴，花瓣被卷向身后。",25,25,[]],["防死病房","Death Ward",2301,2417,2350,"DeathWard","夜色病房 · 高拱窗、烛火和羽冠","向上托花。将熄的火苗被合拢的翅膀护住。",33,33,[]],["治愈恐惧","Cure Fear",2417,2524,2461,"CureFear","手心暖光 · 一枚红色的花瓣","手腕平放，缓慢松指。颤抖的红瓣舒展，周围的荆棘撤走。",29,29,[]],["萃取","Extraction",2524,2624,2563,"Extraction","冷银蒸汽 · 蒸馏蛇管与凝珠","前引后拉。目标上方闪光，一滴亮液沿管路返回。",29,29,[29]],["防护香药","Perfume Shield",2624,2722,2666,"PerfumeShield","浅紫窗格 · 半透明六角薄膜","花束朝外轻弹。蜂房从下而上接合，边缘巡光。",30,30,[]],["梦境蒸馏","Dream Distillation",2722,2837,2769,"DreamDistillation","茶室水汽 · 弯月与三颗水珠","低头轻晃手腕。月中玻璃器倾斜，三滴液珠分开。",34,34,[]],["双重调剂","Twin Blend",2837,2949,2884,"TwinBlend","斜射的天光 · 两瓶异色香液和晶盏","伸出双臂再合拢。两道水柱在盏中对撞，第三色涌出。",32,32,[]],["梦之魇影的终结","Phantasm's End",2949,3064,2992,"PhantasmsEnd","紫红花田 · 暗色梦影、巨型百合","斜上扬臂破开梦境。光蕊贯穿梦影，花瓣依次张开。",29,29,[29]],["毒药云","Miasma Cloud",3064,3174,3111,"MiasmaCloud","幽紫暗影 · 翻转的花蕊和半透明泡沫","压腕横扫。雾团分别在各敌人头顶扩散。",31,31,[]],["恐吓","Intimidate",3174,3272,3211,"Intimidate","墨黑暗室 · 逆光人影与唇前手指","短促收手，凝视前方。双眼在阴影里亮起，声波戛然而止。",24,24,[]],["慌乱","Panic",3272,3390,3315,"Panic","灼热橘光 · 警示星与破片","后仰，接连两次回坐。按实际攻击次数闪出方向交替的裂光。",29,29,[29,41,54]],["悄悄地靠近它","Creep Closer",3390,3499,3431,"CreepCloser","乌黑走廊 · 门上的小窗与足迹","屏息向前探身。脚步靠近，透过小窗的眼睛一闪而过。",28,28,[]],["这次，勇敢一点","Braver This Time",3499,3605,3540,"BraverThisTime","深蓝车厢 · 两束交握的月桂与心","缩肩后勇敢抬头。心形先收紧，再向外搏动。",28,28,[]],["穿透弹","Piercing Round",3605,3714,3639,"PiercingRound","红色花田 · 同轴玻璃和绯红百合","侧身举臂，视线随行。一束红光穿过三层透镜，碎瓣向后飞。",29,29,[29]],["快速调香","Quick Perfume",3714,3808,3747,"QuickPerfume","浅金逆光 · 玻璃瓶、花形瓶塞","前伸手腕快速一转。瓶塞弹起，两股香露在空中合流。",22,22,[]],["射击","Shoot",3808,3932,3841,"Shoot","黄昏荒原 · 橙金光带和低矮废墟","平举，收肘回身。逐次命中带起不同方向的红色落瓣。",29,29,[29]],["我明白，要向前看","I Must Look Ahead",3932,4042,3979,"IMustLookAhead","明亮天空 · 向后掠过的窗框与纸页","花束探出窗外再抬头。远方轨道亮起，白蝶朝前飞去。",29,29,[]],["来自过往的列车","Train from the Past",4042,4158,4088,"TrainFromThePast","赤土峡谷 · 残断高架与旧列车","向高处回望。斑驳车窗从身后掠出，车票逆流而回。",32,32,[]],["梦中的安魂曲","Requiem in a Dream",4158,4281,4210,"RequiemInADream","梦中的星尘 · 长长的五线谱和旅人","低头献花后转腕。音符托起人影，最后一声化成白花。",35,35,[35]],["死亡香药","Perfume of Death",4281,4393,4321,"PerfumeOfDeath","黑白底片 · 倒转沙漏和黑百合","送出花束后垂腕。画面吸入黑色花心，光片从另一侧散开。",31,31,[]],["有罪判决","Guilty Verdict",4393,4509,4449,"GuiltyVerdict","墨紫拱窗 · 判决书和深色柄铜印","先举花再压腕。纸张舒开，铜印落定后提起，朱红「有罪」留在纸上。",33,33,[]],["华丽复苏","Opulent Revival",4509,4631,4564,"OpulentRevival","拂晓湖光 · 凤凰羽与宝石环","弯身后向上舒展。虹羽自地面绽放，金色花粉升起。",36,36,[]],["瓶中预言","Bottled Portent",4631,4747,4682,"BottledPortent","观星台 · 黄铜星盘与瓶中双骰","托花转腕，目光追随星球。两枚骰影先后停稳，避免预示具体点数。",29,29,[]],["梅塔的干预","Meta's Intervention",4747,4869,4798,"MetasIntervention","黑白天穹 · 一扇白门和逼近的爪影","挡在身前，再向两侧让开。门缝扩大，伸来的黑影被光推回。",38,38,[]],["梦，该醒了","Time to Wake Up",4869,4972,4909,"TimeToWakeUp","清晨的蓝 · 蓝色闹钟和第一缕阳光","垂首后猛然睁眼。钟针越过刻度，星光沿钟沿弹出。",28,28,[]],["那就闭上眼睛","Then Close Your Eyes",4972,5087,5025,"ThenCloseYourEyes","柔粉夜雾 · 一只呼吸的眼睛和星屑","垂下眼帘。长睫缓缓合拢，星尘沉进月牙。",33,33,[]],["坠于幻梦摇篮","Into the Dream Cradle",5087,5213,5145,"IntoTheDreamCradle","粉紫云海 · 托着流星的云朵摇篮","合拢双手轻轻摇摆。两道云弧相接，环绕的花朵交错起伏。",39,39,[]],["你也不要受伤哦","You Stay Safe, Too",5213,5321,5257,"YouStaySafeToo","暖色车厢 · 两只相碰的拳头与小盾","屈腕向前轻碰。一大一小两道保护环向外弹开。",29,29,[]],["保存这份幸运","Hold On to This Luck",5321,5431,5365,"HoldOnToThisLuck","掌上的银河 · 四角晶星和星图","抬腕接住降下的光。三道行星轨迹落入同一颗晶星。",31,31,[]],["做好准备了吗？","Ready?",5431,5534,5472,"Ready","暖色晨光 · 相向的两张面影和亮线","含笑点头，指尖轻抬。两道光相触后一齐升起。",29,29,[]],["编织的梦之魇影","Woven Phantasm",5534,5651,5587,"WovenPhantasm","暗红床帏 · 暗影人偶与黑线","后退半步，突然握紧。红丝收紧，黑花与眼睛从暗处睁开。",33,33,[]],["编织的梦之童话","Woven Fairytale",5651,5767,5703,"WovenFairytale","碧蓝积云 · 草坡和两名旅客","抬花看向远方。金色风线扫过草地，白花逐株亮起。",33,33,[]],["安息于无垠辉光","Rest in Endless Light",5767,5890,5814,"RestInEndlessLight","玫红弧光 · 数层相扣的光环","双臂舒展后停顿。白金光束在目标处交会，余波向外传开。",37,37,[37]],["梦之童话的落幕","Fairytale's Finale",5890,6015,5946,"FairytalesFinale","褪色的夜幕 · 站台栏杆和多重烟花","抬腕后缓缓低头。珍珠色烟花两次盛放，余烬下坠。",38,38,[]],["中空弹","Hollow Point",6015,6119,6056,"HollowPoint","深色眼底 · 瞳孔中的红色裂纹","向内握紧花茎。暗红星核在虹膜深处迸裂。",28,28,[]],["群体医疗术","Mass Heal",6119,6239,6172,"MassHeal","冰蓝水面 · 对称百合窗与大翼","两臂向外舒展。双翼扫过每一位友方，落下流光。",35,35,[]],["带上他们的眼睛","Through Their Eyes",6239,6355,6288,"ThroughTheirEyes","高架天光 · 窗前的白百合和弱光眼影","抬头望天，单手向前。花心映出天空，车窗向后流去。",31,31,[]],["高爆弹","Explosive Round",6355,6459,6398,"ExplosiveRound","紫色地平线 · 十字亮核与能量扇面","压腕蓄力后打开。中心迸出一束分裂的彩光。",28,28,[]],["终幕演出","Final Act",6459,6581,6507,"FinalAct","金色月食 · 舞台、红幕、梦兽","前倾献花后俯身谢幕。随实际段数迸发台前闪光，落幕后金粉坠下。",29,29,[29]],["花满梦土","Dreamland of Flowers",6581,6702,6639,"DreamlandOfFlowers","俯瞰紫色旷野 · 同心的百合花田","旋腕洒出花瓣。由内而外掀起一圈花潮，前景错峰盛开。",37,37,[]],["小黑","Ebony Gatekeeper",6702,6802,6743,"EbonyGatekeeper","琥珀色炉光 · 金眼黑猫与门锁","微侧头招手。猫耳先露出，两眼眨动，尾尖扫过金钥匙。",26,26,[]],["小白","Ivory Gatekeeper",6802,6908,6840,"IvoryGatekeeper","蓝窗暖茶 · 白猫、茶壶和猫爪印","抬腕后轻点前方。跃起的爪印压在目标上，茶汽散开。",29,29,[29]],["梦铃的祷声","Dreambell Chime",6908,7020,6956,"DreambellChime","紫色星河 · 三只大小不同的吊钟","手腕横向一拨。钟舌依次摆动，星纹随声波扩展。",32,32,[]],["幻梦调和","Dream Blend",7020,7130,7070,"DreamBlend","靛蓝天空 · 薄翼蝴蝶与星河","向前旋腕引出双蝶。蝶群从瓶口盘旋汇合，散成一道光河。",30,30,[]],["万家灯火","A Thousand Lights",7130,7249,7189,"AThousandLights","暖金水岸 · 升空的纸灯和水下倒影","捧灯轻放。多盏灯自水面升起，与同伴的灯接连点亮。",34,34,[]],["终焉的百合花","Ender Lilies",7249,7374,7304,"EnderLilies","银蓝月夜 · 巨大的透光百合","抬花过肩再展开。六片光瓣围成花冠，心光落回脚下。",37,37,[]],["银河铁道之夜","Night Train to the Stars",7374,7499,7430,"NightTrainToTheStars","繁星长河 · 弯曲的高架和星际列车","手臂划向天际。一列亮窗沿繁星组成的弧线远去。",37,37,[]],["烟火人间","Here Among the Living",7499,7612,7550,"HereAmongTheLiving","灯下水巷 · 池中灯盏和瓦屋","回眸，再低头看水。水波映出屋檐，星火飘过肩头。",32,32,[]],["废墟中的白花","White Bloom in Ruins",7612,7727,7665,"WhiteBloomInRuins","灰烬中的绿 · 断壁、草丛与红花","弯腰护住花蕾。一朵白花从灰烬中挺起，花粉迎风。",34,34,[]],["脱下蓝色军装的黎明","Dawn Sheds Its Blue",7727,7846,7779,"DawnShedsItsBlue","橙红日出 · 残拱与军蓝外套","卸下肩上重量，长舒一口气。蓝衣溶进晨光，花沿废墟铺开。",33,33,[]],["愿我的美梦永不落幕","May My Reverie Never End",7846,7969,7901,"MayMyReverieNeverEnd","柔紫晚光 · 软枕与月下花瓣","脸颊向手背靠近。梦泡轻轻升起，在熄灯前接住最后一瓣。",36,36,[]],["别怕，我们在","Don't Be Afraid, We're Here",7969,8087,8016,"DontBeAfraidWereHere","逆光人群 · 前线同伴与军帽","抬臂向同伴招呼。幽蓝轮廓由远及近站到身旁。",32,32,[]],["蓝色的夜晚","The Blue Night",8087,8204,8143,"TheBlueNight","蓝黑夜色 · 断拱，两列无声的人影","向街巷深处低头。两侧身影依次亮起，中间留下归途。",34,34,[]],["车站暴动","Station Putsch",8204,8326,8247,"StationPutsch","红色顶光 · 礼堂讲台与碎窗","抬手，向下猛压。玻璃破裂，碎片在敌阵反复闪亮。",34,34,[34]],["和平的科学","Science in Peace",8326,8435,8373,"ScienceInPeace","青绿色实验室 · 显微镜、载玻片与花粉","前探，指向镜下。视野亮起，细胞分裂成花形。",31,31,[]],["最后通话","Last Call",8435,8556,8487,"LastCall","灰蓝底片 · 听筒、卷线和裂开的玻璃","手抬到耳旁，低头听。声纹突然平直，碎片从画面两侧散落。",34,34,[]],["“心之集域”主人梅塔","Meta, Owner of Somnoire",8556,8683,8615,"MetaOwnerOfSomnoire","虹彩星辉 · 大猫剪影与星门","张臂仰望，收回花束。猫尾画出星圈，光影被收进心口。",40,40,[]],["合围","Encirclement",8683,8794,8721,"Encirclement","黑白荒原 · 暗色人影和红色花带","引臂划弧，掌心紧合。四面影群合围，中心只剩一圈白光。",29,29,[29]],["师出无名的战争","No Reason We War",8794,8915,8847,"NoReasonWeWar","冷色废墟 · 废墙、两名旅客与飞逝的光","放低手腕，目光移向天空。一道白光越过断墙，在两人身前熄灭。",35,35,[]],["珍惜你的乐器","Cherish Your Instrument",8915,9031,8968,"CherishYourInstrument","琴房天光 · 一排琴键和白百合","指尖依次点下。琴键弹起，琴音变成花瓣落在黑键上。",33,33,[]],["尽数往生","All Delivered",9031,9147,9086,"AllDelivered","蓝白的终点站 · 一排盛满白花的行李箱","松开双手，向离去的人挥别。车票随风升起，白花从箱盖间溢出。",34,34,[]],["处决战犯","Execute the War Criminals",9147,9276,9203,"ExecuteTheWarCriminals","红与白的花田 · 两列证人、判决书与封缄","凝视前方，举起花束后压腕。文件封存，两张纸页焚为灰烬，一瓣白花留下。",38,38,[]]],"combat":[["打击","Strike",0,126,59,"Strike","枪响与第一次命中","从手牌打出。每段保留出牌前后的动作，段间略去测试准备时间。点下方命中时间可定位到伤害跳字创建帧。",53,53,[53]],["慌乱 +","Panic",126,265,185,"Panic","三次独立命中","从手牌打出。每段保留出牌前后的动作，段间略去测试准备时间。点下方命中时间可定位到伤害跳字创建帧。",53,53,[53,65,78]],["RPG","RPG",265,418,344,"Rpg","火箭离膛与三次爆炸","从手牌打出。每段保留出牌前后的动作，段间略去测试准备时间。点下方命中时间可定位到伤害跳字创建帧。",60,73,[73,85,98]],["射击 +","Shoot",418,563,477,"Shoot","两次独立射击","从手牌打出。每段保留出牌前后的动作，段间略去测试准备时间。点下方命中时间可定位到伤害跳字创建帧。",53,53,[53,65]],["终幕演出","Final Act",563,707,622,"FinalAct","多目标攻击","从手牌打出。每段保留出牌前后的动作，段间略去测试准备时间。点下方命中时间可定位到伤害跳字创建帧。",53,53,[53,65,78]],["处决战犯","Execute the War Criminals",707,857,787,"ExecuteTheWarCriminals","用牌后保留本局判决","从手牌打出。每段保留出牌前后的动作，段间略去测试准备时间。",62,62,[]],["有罪判决","Guilty Verdict",857,999,937,"GuiltyVerdict","判决书与落印","从手牌打出。每段保留出牌前后的动作，段间略去测试准备时间。",57,57,[]]],"epilogue":[["完整终章","The victory to end all victories",0,2607,1659,"complete","终结一切胜利的胜利","本局打出《处决战犯》后获胜，进入建筑师房间。第四次点击「继续」后进入无字幕演出。"],["重返战场","Back to the battlefield",0,779,698,"dialogue","终结一切胜利的胜利","“你为什么又回到了战场？”"],["最后的回答","The last answer",779,943,890,"station","终结一切胜利的胜利","莉莉垂下眼睛，松开花束，从腰间取出枪。"],["屏息","A held breath",943,1110,1059,"sentence","终结一切胜利的胜利","原房间里的灯火仍在摇曳。莉莉双手握枪，收拢最后一点光。"],["一发","One shot",1110,1249,1169,"beam","终结一切胜利的胜利","开火、建筑师碎裂和红花海在同一帧出现。"],["尘埃落定","Into ash",1249,1442,1336,"ashes","终结一切胜利的胜利","建筑师落地的碎片化作飞灰，钢架从右向左倾覆。中段先绕左端转动，断口的钢条弯曲，长轨随桥墩落下。莉莉收枪，双手将花拢在胸前。"],["闭眼祈祷","In prayer",1442,1757,1616,"peace","终结一切胜利的胜利","百合花海里仍能看见钢架的残骸。橄榄枝在空中展开，鸽群飞过。"],["愿我们的灵魂不再迷惘","May our souls wander no more",1757,2397,1954,"letter","终结一切胜利的胜利","停留时莉莉一直闭眼祈祷，鸽群持续飞过。每局随机抽取一组诗句。点击「继续」进入原版结算明细。"],["胜利！","Victory!",2397,2607,2539,"summary","终结一切胜利的胜利","战绩页沿用原版横幅。莉莉的特别结局显示「胜利！」。"]],"native":[["战斗常态","Idle",0,972,167,"idle","","重心稳定，观察发梢、头纱和裙摆各自的起伏。"],["低血量与治疗","Low health",972,1927,1104,"exhausted","","垂下花束，放松肩背，恢复后回到常态。"],["射击","Shot",1927,2074,1959,"shoot","","离开花束、取出、平举、释放、收回，再重新握住花茎。"],["花束施法","Offering",2074,2213,2111,"offer","","单手送出，第二只手让开，白色花瓣围绕花束散开。"],["受击","Hit reaction",2213,2296,2221,"hit","","肩线先后撤，手腕和披纱随后追上。"],["虚弱时出手","Low-health actions",2296,2608,2385,"fatigue","","两次出手前后都回到垂花休息的姿态。"],["倒地","Fall",2608,2817,2748,"collapse","","膝、掌、躯干、面颊依次接地，花束滚落停稳。"],["营火小憩","Rest site",2817,3748,3028,"camp","","坐下闻花，闭眼停留，再连续放下花束。"],["商店验香","Merchant",3748,4633,3819,"perfume","","手腕带动瓶身，液面相对管壁滞后。"],["出手被打断","Interruptions",4633,5065,4705,"interrupt-lead","","取消射击、打断施法与致命打断。未到释放点的动作不触发音效。"]],"transitions":[["连续出手","Chain",0,264,104,"ready","","射击衔接花束施法，再连续射击。"],["连续施法","Repeat",264,404,335,"offer-one","","从当前手腕位置接入下一次送花。"],["低血量打断","Stagger",404,621,468,"weak","","先受击，再尝试取出道具。第二次受击取消了动作。"],["施法中倒地","Lethal hit",621,827,755,"fatal-cast","","从伸出的花束接入失衡、跪地与落花。"],["复苏起身","Recovery",827,952,874,"revived","","以手支地，收膝、起身，花瓣在掌心重新凝聚，最后回到低血量待机。"],["验香转倒地","Merchant transition",952,1203,1122,"check-vial","","测试商店姿态切入倒地时的层级与地面接触。"]],"moods":[["浅笑与眨眼","Warm",0,157,38,"Warm","","鼠标移入莉莉，停留至眨眼，然后移出。"],["沉静","Defend",157,203,189,"in-Defend","","防御时平静地看向前方。"],["俏皮","Surprise Strike",203,249,237,"in-SurpriseStrike","","偷袭时单眼眨起，唇角扬起。"],["专注","Strike",249,295,283,"in-Strike","","打击时目光凝定。"],["小憩","Then Close Your Eyes",295,341,334,"in-ThenCloseYourEyes","","《那就闭上眼睛》与营火共用小憩的表情。"],["温柔","Recover",341,402,375,"in-Recover","","恢复时眼睑弯起，唇线轻轻上扬。"],["惊讶","Panic",402,448,433,"in-Panic","","瞳孔凝住，唇稍张开，莉莉受惊后微微后仰。"],["勇气","Strong Will",448,494,483,"in-StrongWill","","坚韧意志的星光落在头纱外侧。"],["闻香","Smell",494,540,528,"in-Smell","","轻嗅与商店共享枝叶、香雾和调香瓶。"],["严肃","Guilty Verdict",540,586,571,"in-GuiltyVerdict","","有罪判决时收紧眉尾。"],["追忆","Ender Lilies",586,647,621,"in-EnderLilies","","终焉的百合花唤起淡紫色蝶影。"],["困倦","Sleepy Perfume",647,806,700,"in-SleepyPerfume","","《助眠香》《坠于幻梦摇篮》悬停时，眼皮慢慢垂下，轻轻点一下头。"],["梦中","May My Reverie Never End",806,965,861,"in-MayMyReverieNeverEnd","","《愿我的美梦永不落幕》《花满梦土》悬停时，远侧眼先闭，另一边下眼睑留一点泪光。"],["初醒","Time to Wake Up",965,1139,1017,"in-TimeToWakeUp","","《梦，该醒了》《梦铃的祷声》悬停时，莉莉侧过头，轻眨两次，慢慢抬眼。"],["虚弱","Low health",1139,1193,1176,"Pained","","生命降至低血量后，再次悬停角色。"]],"interface":[["角色与卡费","Hover & cost",0,150,111,"before","","手牌左上角始终使用完整的六瓣花。"],["三点能量","3 energy",150,292,206,"three-two","","每点对应两瓣，花瓣从 5 号开始逆时针脱离。"],["四点能量消耗","Spend",292,447,378,"four-full","","剩余花瓣依次为 6、4、3、1、0。"],["从中心长出","Regrow",447,572,518,"gain-one","","回复时顺时针逐瓣生长，每次恢复 1、2、1、2 瓣。"],["能量溢出","Overflow",572,618,583,"surplus","","达到或超过上限均显示完整花朵。"],["快速消耗与飘落","Rapid changes",618,821,677,"chain","","每一瓣独立随机翻转、滑翔，直到离开画面。"],["新回合","Next turn",821,886,846,"turn-opens","","跳过敌方行动等待，展示下一回合开始时重新长出的花瓣。"]]}
+'use strict'
+const names={cards:'卡牌演出',combat:'实战连播',epilogue:'通关终章',native:'角色动作',transitions:'动作衔接',moods:'悬停表情',interface:'能量花'}
+const $=id=>document.getElementById(id),v=$('film'),bar=$('scrub'),items=$('list')
+let group='cards',pos=0,loop=false,continuous=false,pending=0,pic='',source='',poster=false
+const row=()=>chapters[group][pos],count=()=>row()[3]-row()[2]
+const tick=()=>Math.min(count()-1,Math.max(0,Math.floor(v.currentTime*60+.03)-row()[2]))
+const ids=()=>Array.from(items.querySelectorAll('button[data-n]'),b=>+b.dataset.n)
+const prefix=n=>String(n+1).padStart(2,'0')
+function mark(){
+ const name=pic?({battle:'实战截图',portraits:'卡面原图',letter:row()[5]==='summary'?'英文战绩':'英文结算'})[pic]:({cards:'特效演示',combat:'实战出牌',epilogue:'游戏终章',native:'角色动作',transitions:'连续动作',moods:'实机悬停',interface:'实机界面'}[group])
+ $('mark').textContent=name+'  /  '+prefix(pos)+(pic?'':'  ·  60 FPS')
+}
+function label(){
+ const r=row(),live=group==='combat',card=group==='cards'||live,ending=group==='epilogue'
+ $('title').textContent=r[0]
+ $('en').textContent=r[1]
+ $('art').textContent=r[6]
+ $('note').textContent=r[7]
+ $('source').href=group+'.mp4'
+ $('length').textContent=(count()/60).toFixed(2)+' s'
+ bar.max=count()-1
+ $('still').hidden=$('portrait').hidden=!card
+ $('letter').hidden=!ending
+ $('cues').hidden=!card&&!ending
+ $('release').hidden=!card
+ $('impact').hidden=!card||r[8]===r[9]||live
+ $('related').hidden=!(ending||card&&r[5]==='ExecuteTheWarCriminals')
+ $('related').textContent=card?'观看建筑师房间的终章 ↗':'《处决战犯》短演出 ↗'
+ $('paired').hidden=!card||!chapters.combat.some(x=>x[5]===r[5])
+ $('paired').textContent=live?'专属演出 ↗':'实战录像 ↗'
+ $('hits').replaceChildren()
+ if(card){
+   $('release').textContent=(r[8]===r[9]&&!r[10].length?'动作重音':'出手')+' '+(r[8]/60).toFixed(2)+' s'
+   $('impact').textContent='命中 '+(r[9]/60).toFixed(2)+' s'
+   if(live) r[10].forEach((f,i)=>{
+     const b=document.createElement('button')
+     b.textContent=(r[10].length>1?'第 '+(i+1)+' 击':'命中')+' '+(f/60).toFixed(2)+' s'
+     b.onclick=()=>{v.pause();seek(f)}
+     $('hits').append(b)
+   })
+ }
+ for(const b of items.querySelectorAll('button'))b.setAttribute('aria-current',+b.dataset.n===pos)
+ const pick=items.querySelector('[aria-current=true]')
+ if(pick){
+   const bounds=pick.getBoundingClientRect(),box=items.getBoundingClientRect()
+   if(bounds.bottom>box.bottom||bounds.top<box.top)items.scrollTop+=bounds.top-box.top-items.clientHeight/3
+ }
+ mark()
+ const key='#'+group+'/'+r[5]
+ if(location.hash!==key)try{history.replaceState(null,'',key)}catch{}
+}
+function drawList(){
+ items.replaceChildren()
+ const term=$('search').value.toLowerCase().trim()
+ chapters[group].forEach((r,i)=>{
+   if(![r[0],r[1],r[5],r[6],r[7]].join(' ').toLowerCase().includes(term))return
+   const b=document.createElement('button'),num=document.createElement('span'),text=document.createElement('span')
+   b.dataset.n=i
+   num.textContent=prefix(i)
+   b.append(num)
+   if(group==='cards'||group==='combat'){
+     const img=new Image()
+     img.alt='';img.src='stills/'+r[5]+'.webp';img.loading='lazy';b.append(img)
+   }
+   const cn=document.createElement('b'),en=document.createElement('small')
+   cn.textContent=r[0];en.textContent=r[1]
+   text.append(cn,en);b.append(text)
+   b.onclick=()=>select(i,true)
+   b.setAttribute('aria-current',i===pos)
+   items.append(b)
+ })
+ $('summary').textContent=(term?items.childElementCount+' / ':'')+chapters[group].length+' 个章节'
+ if(!items.childElementCount){
+   const t=document.createElement('p')
+   t.textContent='没有找到匹配的章节'
+   items.append(t)
+ }
+}
+function picture(kind=''){
+ pic=kind
+ v.hidden=!!pic
+ $('picture').hidden=!pic
+ for(const [id,mode,name] of [['still','battle','实战截图'],['portrait','portraits','卡面原图'],['letter','letter',row()[5]==='summary'?'英文战绩':'英文结算']]){
+    $(id).setAttribute('aria-pressed',pic===mode)
+    $(id).textContent=pic===mode?'回到演出':name
+    if(pic===mode)$('picture').alt=row()[0]+' · '+name
+ }
+ if(pic){
+   v.pause()
+   $('picture').src=pic==='letter'?(row()[5]==='summary'?'native-summary-en.png':'ending-en.png'):pic+'/'+row()[5]+'.webp'
+ }
+ mark()
+}
+function play(){
+ if(pic)picture()
+ if(poster||+bar.value>=count()-1||v.ended)seek(0)
+ v.playbackRate=parseFloat($('rate').value)
+ v.play().catch(e=>{
+   if(e.name==='AbortError')return
+   $('play').textContent='播放'
+   $('error').textContent=e.name==='NotAllowedError'?'请点击播放以启用本地视频。':'播放失败，请确认同目录中的 MP4 可用。'
+   $('error').hidden=false
+ })
+}
+function readout(n){
+ bar.value=n
+ $('position').textContent=(n/60).toFixed(2)
+ $('position').title='片段第 '+(n+1)+' 帧，源视频第 '+(row()[2]+n+1)+' 帧'
+}
+function seek(n){
+ poster=false
+ if(pic)picture()
+ const f=Math.min(count()-1,Math.max(0,Math.round(n)))
+ pending=(row()[2]+f+.03)/60
+ if(v.readyState>=1)v.currentTime=pending
+ readout(f)
+}
+function select(n,start=false){
+ v.pause()
+ pos=(n+chapters[group].length)%chapters[group].length
+ picture()
+ label()
+ if(source!==group){source=group;v.src=group+'.mp4';v.load()}
+ seek(start?0:row()[4]-row()[2])
+ poster=!start
+ if(start)play()
+}
+function tab(k,start=false,key=''){
+ group=Object.hasOwn(names,k)?k:'cards'
+ $('search').value=''
+ drawList()
+ items.scrollTop=0
+ for(const b of $('tabs').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===group)
+ const n=chapters[group].findIndex(a=>a[5]===key)
+ select(Math.max(0,n),start)
+}
+function indexBy(step){
+ const a=ids()
+ if(!a.length)return pos
+ const i=a.indexOf(pos)
+ return i===-1?a[0]:a[(i+step+a.length)%a.length]
+}
+for(const [id,name] of Object.entries(names)){
+ const b=document.createElement('button')
+ b.textContent=name
+ b.dataset.id=id
+ b.onclick=()=>tab(id,true)
+ $('tabs').append(b)
+}
+$('tabs').insertAdjacentHTML('beforeend','<small id="summary"></small>')
+v.onloadedmetadata=()=>{v.currentTime=pending;v.playbackRate=parseFloat($('rate').value)}
+v.onplay=()=>{$('play').textContent='暂停';$('error').hidden=true}
+v.onpause=()=>$('play').textContent='播放'
+v.onerror=()=>{$('error').hidden=false;$('error').textContent='请保留同目录下的视频文件，或点击下方整段录像。'}
+v.oncanplay=()=>$('error').hidden=true
+function finish(){
+ if(v.seeking)return
+ if(continuous){
+   let next=indexBy(1)
+   if(group==='epilogue'&&!$('search').value.trim()){
+     if(pos===0)next=0
+     else if(next===0)next=1
+   }
+   if(!v.ended&&chapters[group][next][2]===row()[3]){
+     pos=next;label();readout(0)
+   }else select(next,true)
+ }else if(loop){seek(0);play()}
+ else {v.pause();seek(count()-1)}
+}
+v.onended=finish
+function progress(){
+ if(!v.paused&&!v.seeking&&v.readyState>=2){
+   if(v.currentTime*60>=row()[3]-.12)finish()
+   else readout(tick())
+ }
+ requestAnimationFrame(progress)
+}
+function step(by){v.pause();seek(+bar.value+by)}
+$('prev').onclick=()=>step(-1)
+$('next').onclick=()=>step(1)
+bar.oninput=()=>{v.pause();seek(+bar.value)}
+$('play').onclick=v.onclick=()=>v.paused?play():v.pause()
+$('again').onclick=()=>{seek(0);play()}
+$('rate').onchange=()=>v.playbackRate=parseFloat($('rate').value)
+function modes(){ $('mode').setAttribute('aria-pressed',loop);$('all').setAttribute('aria-pressed',continuous) }
+$('mode').onclick=()=>{loop=!loop;continuous=false;modes();if(loop&&v.paused)play()}
+$('all').onclick=()=>{continuous=!continuous;loop=false;modes();if(continuous&&v.paused)play()}
+for(const [id,how] of [['portrait','portraits'],['still','battle'],['letter','letter']])$(id).onclick=()=>picture(pic===how?'':how)
+for(const [id,get] of [['release',r=>r[8]],['impact',r=>r[9]],['keyframe',r=>r[4]-r[2]]])$(id).onclick=()=>{v.pause();seek(get(row()))}
+$('paired').onclick=()=>tab(group==='combat'?'cards':'combat',true,row()[5])
+$('related').onclick=()=>group==='epilogue'?tab('cards',true,'ExecuteTheWarCriminals'):tab('epilogue',true)
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('stage').requestFullscreen()
+$('search').oninput=drawList
+$('search').onkeydown=e=>{if(e.key==='Enter'&&ids().length)select(ids()[0],true)}
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||['INPUT','SELECT'].includes(e.target.tagName))return
+ if(e.key==='ArrowLeft')step(-1)
+ else if(e.key==='ArrowRight')step(1)
+ else if(e.key==='ArrowDown')select(indexBy(1),true)
+ else if(e.key==='ArrowUp')select(indexBy(-1),true)
+ else if(e.code==='Space')$('play').click()
+ else return
+ e.preventDefault()
+})
+function route(){
+ const [name,key]=location.hash.slice(1).split('/')
+ tab(name,false,key)
+}
+window.addEventListener('hashchange',route)
+route()
+progress()
+
+</script>
+</html>

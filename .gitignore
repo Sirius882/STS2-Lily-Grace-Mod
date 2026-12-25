@@ -1,0 +1,19 @@
+# Godot 4+ specific ignores
+.godot/
+
+# Build & export artifacts
+bin/
+obj/
+*.pck
+*.dll
+*.pdb
+
+# IDE & OS temporary files
+.vs/
+.vscode/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+
+*.mp4

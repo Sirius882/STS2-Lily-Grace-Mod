@@ -1,0 +1,453 @@
+{
+  "films": {
+    "native": {
+      "sha256": {
+        "lily.dll": "f8b9463a9537f9320fb09069b6762e857cfd84f1df98bf0a0a99a7030364dcf2",
+        "lily.pck": "8cad86c8426187f6688130d87125ffa43243ed7a05537c435c8cae5c57c42953",
+        "lily.json": "b19815a48bb81747771ebc6ce630830c021a160ff32e3176db08ce1a36ba9d20",
+        "native.mp4": "64cfab313233011dac2d479eeae0460bbaa83dc57f987dc5240d2b792414f3b2"
+      },
+      "frames": 5065,
+      "fps": 60,
+      "sections": 19,
+      "size": [
+        1080,
+        790
+      ],
+      "seconds": 84.41667,
+      "audio": {
+        "stereoPeak": 0.868186,
+        "events": 2,
+        "measuredWindows": 2,
+        "worstCorrelation": 0.9994398,
+        "maxSampleOffset": 0,
+        "relativeRmsError": 0.039819
+      },
+      "edgeFrames": [],
+      "dimFrames": [],
+      "identicalSubsampleRun": 11,
+      "largestChanges": [
+        [
+          21.6243,
+          2817
+        ],
+        [
+          18.349,
+          3748
+        ],
+        [
+          7.6182,
+          2504
+        ],
+        [
+          7.6157,
+          1958
+        ]
+      ],
+      "run": "iris196-reel/reel"
+    },
+    "transitions": {
+      "sha256": {
+        "lily.dll": "0aa430f081f29a58e64862cde2c31d9f79867e0713fcdbba6e18a763f2fbf81d",
+        "lily.pck": "231315bcf532eff0b2318d7cca22c11c5c1ee7a5025171dbc8af2c5598ff978d",
+        "lily.json": "b19815a48bb81747771ebc6ce630830c021a160ff32e3176db08ce1a36ba9d20",
+        "transitions.mp4": "de46fbe221474d02fd0d098357a89bdbf5a03ea6136aa493ac3ea690f4b9f9bd"
+      },
+      "frames": 1203,
+      "fps": 60,
+      "sections": 16,
+      "size": [
+        1080,
+        790
+      ],
+      "seconds": 20.05,
+      "audio": {
+        "stereoPeak": 0.872983,
+        "events": 3,
+        "measuredWindows": 3,
+        "worstCorrelation": 0.9990953,
+        "maxSampleOffset": 0,
+        "relativeRmsError": 0.045353
+      },
+      "edgeFrames": [],
+      "dimFrames": [],
+      "identicalSubsampleRun": 4,
+      "largestChanges": [
+        [
+          11.5291,
+          952
+        ],
+        [
+          8.3214,
+          883
+        ],
+        [
+          8.2866,
+          882
+        ],
+        [
+          8.1029,
+          881
+        ]
+      ],
+      "recoveryBoot": [
+        [
+          825,
+          0,
+          0,
+          1.0
+        ],
+        [
+          826,
+          0,
+          0,
+          1.0
+        ],
+        [
+          827,
+          0,
+          0,
+          1.0
+        ],
+        [
+          828,
+          0,
+          0,
+          1.0
+        ],
+        [
+          829,
+          0,
+          0,
+          1.0
+        ],
+        [
+          830,
+          0,
+          0,
+          0.99716
+        ]
+      ],
+      "run": "iris-links/links"
+    },
+    "cards": {
+      "sha256": {
+        "lily.dll": "0aa430f081f29a58e64862cde2c31d9f79867e0713fcdbba6e18a763f2fbf81d",
+        "lily.pck": "231315bcf532eff0b2318d7cca22c11c5c1ee7a5025171dbc8af2c5598ff978d",
+        "lily.json": "b19815a48bb81747771ebc6ce630830c021a160ff32e3176db08ce1a36ba9d20",
+        "cards.mp4": "562d6b930cccf20d076d5489c23fda279e03c5eb1c4e32e9f2fcfc6edd4d756c"
+      },
+      "frames": 9276,
+      "fps": 60,
+      "sections": 83,
+      "size": [
+        1360,
+        920
+      ],
+      "seconds": 154.6,
+      "audio": {
+        "stereoPeak": 0.920594,
+        "events": 102,
+        "measuredWindows": 85,
+        "worstCorrelation": 0.9970461,
+        "maxSampleOffset": 0,
+        "relativeRmsError": 0.025376
+      },
+      "edgeFrames": [],
+      "dimFrames": [],
+      "identicalSubsampleRun": 0,
+      "largestChanges": [
+        [
+          10.15,
+          816
+        ],
+        [
+          7.7642,
+          687
+        ],
+        [
+          7.4485,
+          1039
+        ],
+        [
+          7.2992,
+          476
+        ]
+      ],
+      "run": "iris-cards/cards"
+    },
+    "moods": {
+      "sha256": {
+        "lily.dll": "f8b9463a9537f9320fb09069b6762e857cfd84f1df98bf0a0a99a7030364dcf2",
+        "lily.pck": "8cad86c8426187f6688130d87125ffa43243ed7a05537c435c8cae5c57c42953",
+        "lily.json": "b19815a48bb81747771ebc6ce630830c021a160ff32e3176db08ce1a36ba9d20",
+        "moods.mp4": "a138a66f5bc313766a0b3d983560ed1c20ad95201b9ab7549cbf991de7bd23ac"
+      },
+      "frames": 1193,
+      "fps": 60,
+      "sections": 33,
+      "size": [
+        1280,
+        720
+      ],
+      "seconds": 19.88333,
+      "audio": {
+        "stereoPeak": 0.0,
+        "events": 0
+      },
+      "edgeFrames": [],
+      "dimFrames": [],
+      "identicalSubsampleRun": 0,
+      "largestChanges": [
+        [
+          18.4351,
+          806
+        ],
+        [
+          17.9101,
+          586
+        ],
+        [
+          17.6524,
+          647
+        ],
+        [
+          17.3113,
+          295
+        ]
+      ],
+      "run": "iris196-faces/faces",
+      "eyes": {
+        "Drowsy": {
+          "card": "SleepyPerfume",
+          "first": 647,
+          "end": 806,
+          "settled": 130,
+          "still": 700,
+          "blinks": [
+            750
+          ],
+          "tiltDegrees": [
+            1.0442,
+            13.0
+          ]
+        },
+        "Reverie": {
+          "card": "MayMyReverieNeverEnd",
+          "first": 806,
+          "end": 965,
+          "settled": 116,
+          "still": 859,
+          "blinks": [
+            912
+          ],
+          "tiltDegrees": [
+            13.0162,
+            19.0
+          ]
+        },
+        "Waking": {
+          "card": "TimeToWakeUp",
+          "first": 965,
+          "end": 1124,
+          "settled": 124,
+          "still": 1018,
+          "blinks": [
+            1037,
+            1068
+          ],
+          "tiltDegrees": [
+            18.9244,
+            -9.0
+          ]
+        }
+      }
+    },
+    "interface": {
+      "sha256": {
+        "lily.dll": "f8b9463a9537f9320fb09069b6762e857cfd84f1df98bf0a0a99a7030364dcf2",
+        "lily.pck": "8cad86c8426187f6688130d87125ffa43243ed7a05537c435c8cae5c57c42953",
+        "lily.json": "b19815a48bb81747771ebc6ce630830c021a160ff32e3176db08ce1a36ba9d20",
+        "interface.mp4": "2fc39811b74921ed83b5cc2eae6d5384d910a91f74204d0f93e728167d5eefe5"
+      },
+      "frames": 886,
+      "fps": 60,
+      "sections": 26,
+      "size": [
+        1280,
+        720
+      ],
+      "seconds": 14.76667,
+      "audio": {
+        "stereoPeak": 0.0,
+        "events": 0
+      },
+      "edgeFrames": [],
+      "dimFrames": [],
+      "identicalSubsampleRun": 0,
+      "largestChanges": [
+        [
+          12.6678,
+          821
+        ],
+        [
+          8.3074,
+          86
+        ],
+        [
+          6.857,
+          136
+        ],
+        [
+          4.4765,
+          884
+        ]
+      ],
+      "run": "iris196-ui/ui"
+    },
+    "epilogue": {
+      "sha256": {
+        "lily.dll": "a8218312f1e13875353771c937d26856cd87f9dc1157a076fb4d9287ac8d18c4",
+        "lily.pck": "2ae28f82b784d68048b0ca9ddabec070e03d350ec82dd3b50621b8b6e4a00d94",
+        "lily.json": "b19815a48bb81747771ebc6ce630830c021a160ff32e3176db08ce1a36ba9d20",
+        "epilogue.mp4": "8afc1f03a71fb5adce0341899ebc689767b602c55da1eeb9892a315b2ca6428d"
+      },
+      "frames": 2607,
+      "fps": 60,
+      "sections": 7,
+      "size": [
+        1280,
+        720
+      ],
+      "seconds": 43.45,
+      "audio": {
+        "stereoPeak": 0.83999,
+        "events": 7,
+        "measuredWindows": 7,
+        "worstCorrelation": 0.9984241,
+        "maxSampleOffset": 0,
+        "relativeRmsError": 0.024528
+      },
+      "edgeFrames": [],
+      "dimFrames": [],
+      "identicalSubsampleRun": 2,
+      "largestChanges": [
+        [
+          74.6167,
+          1150
+        ],
+        [
+          39.509,
+          1151
+        ],
+        [
+          22.1123,
+          1152
+        ],
+        [
+          11.3766,
+          1159
+        ]
+      ],
+      "run": "vesper-epilogue/epilogue"
+    },
+    "combat": {
+      "sha256": {
+        "lily.dll": "0aa430f081f29a58e64862cde2c31d9f79867e0713fcdbba6e18a763f2fbf81d",
+        "lily.pck": "231315bcf532eff0b2318d7cca22c11c5c1ee7a5025171dbc8af2c5598ff978d",
+        "lily.json": "b19815a48bb81747771ebc6ce630830c021a160ff32e3176db08ce1a36ba9d20",
+        "combat.mp4": "4f680bb8844d6d7a6583a4055c6b44e33931bee2782357184eeeabe4b2076ee0"
+      },
+      "frames": 999,
+      "fps": 60,
+      "sections": 7,
+      "size": [
+        1280,
+        720
+      ],
+      "seconds": 16.65,
+      "audio": {
+        "stereoPeak": 0.918376,
+        "events": 22,
+        "measuredWindows": 15,
+        "worstCorrelation": 0.9969989,
+        "maxSampleOffset": 0,
+        "relativeRmsError": 0.04496
+      },
+      "edgeFrames": [],
+      "dimFrames": [],
+      "identicalSubsampleRun": 0,
+      "largestChanges": [
+        [
+          21.5457,
+          857
+        ],
+        [
+          10.3962,
+          377
+        ],
+        [
+          9.2994,
+          620
+        ],
+        [
+          9.1325,
+          443
+        ]
+      ],
+      "run": "iris-combat/combat"
+    }
+  },
+  "totalFrames": 21229,
+  "soundEvents": 136,
+  "timing": {
+    "plays": {
+      "cardDamage": 25,
+      "accentCues": 25,
+      "damageNumbers": 26,
+      "otherNumbers": [
+        {
+          "play": "RunLilyRun",
+          "frame": 3256,
+          "amounts": [
+            "19"
+          ]
+        }
+      ],
+      "bySpeed": {
+        "Normal": 25
+      },
+      "maxObservedFrameOffset": 0,
+      "starts": 82
+    },
+    "combat": {
+      "cardDamage": 12,
+      "accentCues": 12,
+      "damageNumbers": 12,
+      "otherNumbers": [],
+      "bySpeed": {
+        "Normal": 12
+      },
+      "maxObservedFrameOffset": 0,
+      "starts": 7
+    },
+    "beat": {
+      "cardDamage": 49,
+      "accentCues": 49,
+      "damageNumbers": 49,
+      "otherNumbers": [],
+      "bySpeed": {
+        "Normal": 15,
+        "Fast": 17,
+        "Instant": 17
+      },
+      "maxObservedFrameOffset": 0,
+      "starts": 24
+    }
+  },
+  "tests": 23,
+  "currentTests": 4,
+  "baselineTests": 19,
+  "nativeAudiovisualReview": "BLOCKED",
+  "method": "Continuous 60 Hz decode, audio correlation and game-event diagnostics. No native full-movie reviewer interface."
+}

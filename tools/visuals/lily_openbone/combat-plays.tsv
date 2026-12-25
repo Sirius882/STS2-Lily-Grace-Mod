@@ -1,0 +1,8 @@
+card	start	highestTime	duration	shots	result	tracks
+Strike	True	1.3833	1.38	1	pass	card_Strike,idle_loop
+Panic	True	1.6000	1.59	1	pass	card_Panic,idle_loop
+Rpg	True	1.8333	1.83	0	pass	card_Rpg,idle_loop
+Shoot	True	1.7000	1.69	1	pass	card_Shoot,idle_loop
+FinalAct	True	1.6833	1.67	0	pass	card_FinalAct,idle_loop
+ExecuteTheWarCriminals	True	1.7833	1.78	0	pass	card_ExecuteTheWarCriminals,idle_loop
+GuiltyVerdict	True	1.5833	1.57	0	pass	card_GuiltyVerdict,idle_loop

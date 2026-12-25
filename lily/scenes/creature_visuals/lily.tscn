@@ -1,0 +1,37 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://lily/images/creature_visuals/lily_idle_frame0.png" id="1"]
+
+[node name="LilyCombat" type="Node2D"]
+
+[node name="Visuals" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="FallbackSprite" type="Sprite2D" parent="Visuals"]
+scale = Vector2(0.41666667, 0.41666667)
+texture = ExtResource("1")
+centered = false
+offset = Vector2(-248, -722)
+
+[node name="Bounds" type="Control" parent="."]
+unique_name_in_owner = true
+offset_left = -105.0
+offset_top = -300.0
+offset_right = 105.0
+mouse_filter = 2
+
+[node name="CenterPos" type="Marker2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(0, -150)
+
+[node name="IntentPos" type="Marker2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(0, -355)
+
+[node name="OrbPos" type="Marker2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(0, -335)
+
+[node name="TalkPos" type="Marker2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(0, -295)

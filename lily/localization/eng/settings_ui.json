@@ -1,0 +1,7 @@
+{
+  "LILY-LILY.mod_title": "Lily",
+  "LILY-ShowDiceRollCallouts.title": "Show D&D Dice Roll Callouts",
+  "LILY-ShowDiceRollCallouts.description": "Display floating dice roll results during Attack Rolls, Saving Throws, Focus Checks, and Charisma Checks.",
+  "LILY-AllowAtlasCedarFallbackPool.title": "Allow General Relic Fallback for Atlas Cedar",
+  "LILY-AllowAtlasCedarFallbackPool.description": "While 大西洋雪松遗物.md is empty, fall back to standard relic choices when Atlas Cedar triggers."
+}

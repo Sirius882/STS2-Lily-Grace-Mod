@@ -1,0 +1,36 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="VideoStream" path="res://lily/videos/lily_character_select_bg.ogv" id="1_video"]
+[ext_resource type="Texture2D" path="res://lily/images/char_select/lily_bg_poster.jpg" id="2_poster"]
+
+[node name="LilyBg" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+clip_contents = true
+metadata/lily_bg = true
+
+[node name="Poster" type="TextureRect" parent="."]
+layout_mode = 0
+mouse_filter = 2
+texture = ExtResource("2_poster")
+expand_mode = 1
+
+[node name="Video" type="VideoStreamPlayer" parent="."]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+stream = ExtResource("1_video")
+expand = true
+loop = true
+volume = 0.0
+
+[node name="HardwareVideo" type="TextureRect" parent="."]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+expand_mode = 1

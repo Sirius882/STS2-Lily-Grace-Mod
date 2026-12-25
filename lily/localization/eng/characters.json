@@ -1,0 +1,17 @@
+{
+  "LILY-LILY.title": "Lily",
+  "LILY-LILY.titleObject": "Lily",
+  "LILY-LILY.description": "A half-withered blossom swaying between charm and lethal perfume.\nResists blows with Armor Class and Saving Throws, commands charmed foes via Requiem, and weaves D&D perfume slots.",
+  "LILY-LILY.pronounObject": "her",
+  "LILY-LILY.pronounSubject": "she",
+  "LILY-LILY.pronounPossessive": "hers",
+  "LILY-LILY.possessiveAdjective": "her",
+  "LILY-LILY.aromaPrinciple": "scent of fading lily",
+  "LILY-LILY.cardsModifierTitle": "Lily",
+  "LILY-LILY.cardsModifierDescription": "Lily Cards",
+  "LILY-LILY.eventDeathPrevention": "Her fragrance lingers on the edge of waking.",
+  "LILY-LILY.goldMonologue": "Coins have such a crisp clink, don't they?",
+  "LILY-LILY.characterSelectSound": "",
+  "LILY-LILY.banter.dead.endTurnPing": "Even petals at rest remember the melody.",
+  "LILY-LILY.banter.alive.endTurnPing": "Shall we conclude this performance?"
+}

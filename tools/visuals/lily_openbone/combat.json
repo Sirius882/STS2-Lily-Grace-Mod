@@ -1,0 +1,191 @@
+{
+  "width": 1280,
+  "height": 720,
+  "frames": 999,
+  "fps": 60,
+  "sha256": {
+    "lily.dll": "0aa430f081f29a58e64862cde2c31d9f79867e0713fcdbba6e18a763f2fbf81d",
+    "lily.pck": "231315bcf532eff0b2318d7cca22c11c5c1ee7a5025171dbc8af2c5598ff978d",
+    "lily.json": "b19815a48bb81747771ebc6ce630830c021a160ff32e3176db08ce1a36ba9d20",
+    "combat.mp4": "4f680bb8844d6d7a6583a4055c6b44e33931bee2782357184eeeabe4b2076ee0"
+  },
+  "segments": [
+    {
+      "section": "Strike",
+      "first": 0,
+      "end": 126,
+      "startSeconds": 0.0,
+      "states": {
+        "Strike": 126
+      }
+    },
+    {
+      "section": "Panic",
+      "first": 126,
+      "end": 265,
+      "startSeconds": 2.1,
+      "states": {
+        "Panic": 139
+      }
+    },
+    {
+      "section": "Rpg",
+      "first": 265,
+      "end": 418,
+      "startSeconds": 4.416667,
+      "states": {
+        "Rpg": 153
+      }
+    },
+    {
+      "section": "Shoot",
+      "first": 418,
+      "end": 563,
+      "startSeconds": 6.966667,
+      "states": {
+        "Shoot": 145
+      }
+    },
+    {
+      "section": "FinalAct",
+      "first": 563,
+      "end": 707,
+      "startSeconds": 9.383333,
+      "states": {
+        "FinalAct": 144
+      }
+    },
+    {
+      "section": "ExecuteTheWarCriminals",
+      "first": 707,
+      "end": 857,
+      "startSeconds": 11.783333,
+      "states": {
+        "ExecuteTheWarCriminals": 150
+      }
+    },
+    {
+      "section": "GuiltyVerdict",
+      "first": 857,
+      "end": 999,
+      "startSeconds": 14.283333,
+      "states": {
+        "GuiltyVerdict": 142
+      }
+    }
+  ],
+  "events": [
+    [
+      53,
+      "Strike",
+      "lily_fire"
+    ],
+    [
+      53,
+      "Strike",
+      "contact@-5.00"
+    ],
+    [
+      179,
+      "Panic",
+      "lily_fire"
+    ],
+    [
+      179,
+      "Panic",
+      "contact@-5.00"
+    ],
+    [
+      191,
+      "Panic",
+      "repeat@-3.40"
+    ],
+    [
+      191,
+      "Panic",
+      "contact@-6.80"
+    ],
+    [
+      204,
+      "Panic",
+      "repeat@-3.40"
+    ],
+    [
+      204,
+      "Panic",
+      "contact@-6.80"
+    ],
+    [
+      325,
+      "Rpg",
+      "Rpg@-2.40"
+    ],
+    [
+      338,
+      "Rpg",
+      "blast@-1.00"
+    ],
+    [
+      350,
+      "Rpg",
+      "blast@-6.80"
+    ],
+    [
+      363,
+      "Rpg",
+      "blast@-6.80"
+    ],
+    [
+      471,
+      "Shoot",
+      "lily_fire"
+    ],
+    [
+      471,
+      "Shoot",
+      "contact@-5.00"
+    ],
+    [
+      483,
+      "Shoot",
+      "repeat@-3.40"
+    ],
+    [
+      483,
+      "Shoot",
+      "contact@-6.80"
+    ],
+    [
+      616,
+      "FinalAct",
+      "FinalAct@-2.40"
+    ],
+    [
+      616,
+      "FinalAct",
+      "chord@-5.00"
+    ],
+    [
+      628,
+      "FinalAct",
+      "chord@-6.80"
+    ],
+    [
+      641,
+      "FinalAct",
+      "chord@-6.80"
+    ],
+    [
+      769,
+      "ExecuteTheWarCriminals",
+      "ExecuteTheWarCriminals@-2.40"
+    ],
+    [
+      914,
+      "GuiltyVerdict",
+      "GuiltyVerdict@-2.40"
+    ]
+  ],
+  "audio": "48 kHz mod Ogg files at observed game event frames and gains. No desktop capture.",
+  "gain": 0.8197743153958913
+}

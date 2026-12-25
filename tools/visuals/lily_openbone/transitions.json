@@ -1,0 +1,182 @@
+{
+  "width": 1080,
+  "height": 790,
+  "frames": 1203,
+  "fps": 60,
+  "sha256": {
+    "lily.dll": "0aa430f081f29a58e64862cde2c31d9f79867e0713fcdbba6e18a763f2fbf81d",
+    "lily.pck": "231315bcf532eff0b2318d7cca22c11c5c1ee7a5025171dbc8af2c5598ff978d",
+    "lily.json": "b19815a48bb81747771ebc6ce630830c021a160ff32e3176db08ce1a36ba9d20",
+    "transitions.mp4": "de46fbe221474d02fd0d098357a89bdbf5a03ea6136aa493ac3ea690f4b9f9bd"
+  },
+  "segments": [
+    {
+      "section": "ready",
+      "first": 0,
+      "end": 39,
+      "startSeconds": 0.0,
+      "states": {
+        "idle_loop": 39
+      }
+    },
+    {
+      "section": "shot-before-cast",
+      "first": 39,
+      "end": 75,
+      "startSeconds": 0.65,
+      "states": {
+        "attack": 36
+      }
+    },
+    {
+      "section": "cast-after-shot",
+      "first": 75,
+      "end": 110,
+      "startSeconds": 1.25,
+      "states": {
+        "cast": 35
+      }
+    },
+    {
+      "section": "shot-after-cast",
+      "first": 110,
+      "end": 152,
+      "startSeconds": 1.833333,
+      "states": {
+        "attack": 42
+      }
+    },
+    {
+      "section": "rapid-followup",
+      "first": 152,
+      "end": 264,
+      "startSeconds": 2.533333,
+      "states": {
+        "attack": 83,
+        "idle_loop": 29
+      }
+    },
+    {
+      "section": "offer-one",
+      "first": 264,
+      "end": 300,
+      "startSeconds": 4.4,
+      "states": {
+        "cast": 36
+      }
+    },
+    {
+      "section": "offer-two",
+      "first": 300,
+      "end": 404,
+      "startSeconds": 5.0,
+      "states": {
+        "cast": 77,
+        "idle_loop": 27
+      }
+    },
+    {
+      "section": "weak",
+      "first": 404,
+      "end": 460,
+      "startSeconds": 6.733333,
+      "states": {
+        "low_health_loop": 56
+      }
+    },
+    {
+      "section": "weak-hit",
+      "first": 460,
+      "end": 534,
+      "startSeconds": 7.666667,
+      "states": {
+        "hurt": 39,
+        "low_health_loop": 35
+      }
+    },
+    {
+      "section": "weak-draw",
+      "first": 534,
+      "end": 548,
+      "startSeconds": 8.9,
+      "states": {
+        "attack": 14
+      }
+    },
+    {
+      "section": "weak-cancel",
+      "first": 548,
+      "end": 621,
+      "startSeconds": 9.133333,
+      "states": {
+        "hurt": 39,
+        "low_health_loop": 34
+      }
+    },
+    {
+      "section": "fatal-cast",
+      "first": 621,
+      "end": 659,
+      "startSeconds": 10.35,
+      "states": {
+        "cast": 38
+      }
+    },
+    {
+      "section": "cast-to-ground",
+      "first": 659,
+      "end": 827,
+      "startSeconds": 10.983333,
+      "states": {
+        "die": 168
+      }
+    },
+    {
+      "section": "revived",
+      "first": 827,
+      "end": 952,
+      "startSeconds": 13.783333,
+      "states": {
+        "revive": 91,
+        "low_health_loop": 34
+      }
+    },
+    {
+      "section": "check-vial",
+      "first": 952,
+      "end": 1035,
+      "startSeconds": 15.866667,
+      "states": {
+        "relaxed_loop": 83
+      }
+    },
+    {
+      "section": "shop-to-ground",
+      "first": 1035,
+      "end": 1203,
+      "startSeconds": 17.25,
+      "states": {
+        "die": 168
+      }
+    }
+  ],
+  "events": [
+    [
+      68,
+      "shot-before-cast",
+      "lily_fire"
+    ],
+    [
+      139,
+      "shot-after-cast",
+      "lily_fire"
+    ],
+    [
+      181,
+      "rapid-followup",
+      "lily_fire"
+    ]
+  ],
+  "audio": "48 kHz mod Ogg files at observed game event frames and gains. No desktop capture.",
+  "gain": 0.87
+}

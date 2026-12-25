@@ -1,0 +1,116 @@
+{
+  "width": 1280,
+  "height": 720,
+  "frames": 2607,
+  "fps": 60,
+  "sha256": {
+    "lily.dll": "a8218312f1e13875353771c937d26856cd87f9dc1157a076fb4d9287ac8d18c4",
+    "lily.pck": "2ae28f82b784d68048b0ca9ddabec070e03d350ec82dd3b50621b8b6e4a00d94",
+    "lily.json": "b19815a48bb81747771ebc6ce630830c021a160ff32e3176db08ce1a36ba9d20",
+    "epilogue.mp4": "8afc1f03a71fb5adce0341899ebc689767b602c55da1eeb9892a315b2ca6428d"
+  },
+  "segments": [
+    {
+      "section": "talk0",
+      "first": 0,
+      "end": 129,
+      "startSeconds": 0.0,
+      "states": {
+        "talk0": 129
+      }
+    },
+    {
+      "section": "talk1",
+      "first": 129,
+      "end": 362,
+      "startSeconds": 2.15,
+      "states": {
+        "talk1": 233
+      }
+    },
+    {
+      "section": "talk2",
+      "first": 362,
+      "end": 608,
+      "startSeconds": 6.033333,
+      "states": {
+        "talk2": 246
+      }
+    },
+    {
+      "section": "talk3",
+      "first": 608,
+      "end": 779,
+      "startSeconds": 10.133333,
+      "states": {
+        "talk3": 171
+      }
+    },
+    {
+      "section": "eleven",
+      "first": 779,
+      "end": 1757,
+      "startSeconds": 12.983333,
+      "states": {
+        "eleven": 978
+      }
+    },
+    {
+      "section": "letter",
+      "first": 1757,
+      "end": 2397,
+      "startSeconds": 29.283333,
+      "states": {
+        "letter": 640
+      }
+    },
+    {
+      "section": "summary",
+      "first": 2397,
+      "end": 2607,
+      "startSeconds": 39.95,
+      "states": {
+        "summary": 210
+      }
+    }
+  ],
+  "events": [
+    [
+      0,
+      "talk0",
+      "talk0@-5.70"
+    ],
+    [
+      129,
+      "talk1",
+      "talk1@-5.70"
+    ],
+    [
+      362,
+      "talk2",
+      "talk2@-5.70"
+    ],
+    [
+      608,
+      "talk3",
+      "talk3@-5.70"
+    ],
+    [
+      779,
+      "eleven",
+      "eleven@-0.35"
+    ],
+    [
+      1150,
+      "eleven",
+      "lily_fire"
+    ],
+    [
+      2065,
+      "letter",
+      "meadow0@-5.80"
+    ]
+  ],
+  "audio": "48 kHz mod Ogg files at observed game event frames and gains. No desktop capture.",
+  "gain": 0.87
+}

@@ -1,0 +1,16 @@
+{
+  "LILY-ARMOR_CLASS.title": "护甲等级 (AC)",
+  "LILY-ARMOR_CLASS.description": "攻击命中检定需满足 1d20 + 攻击加值 >= 目标 AC 才能命中。天然 1 必定失手；天然 20 或最终攻击检定总结果达到重击阈值（默认 20）必定重击（伤害翻倍并无视 AC）。",
+  "LILY-CHARISMA_CHECK.title": "魅力检定",
+  "LILY-CHARISMA_CHECK.description": "战前（普通 DC 16 / 精英 DC 18；天然 20 双倍战利品）与战中敌方阵亡时（第一幕 16/18/20，第二幕 18/21/24，第三幕及以后 20/23/Boss免疫）进行 1d20 魅力检定。通过后以安魂将敌人收为遗物。",
+  "LILY-PERFUME_BOTTLE.title": "调香瓶",
+  "LILY-PERFUME_BOTTLE.description": "莉莉的法术位资源（初始上限 5，每次击败 Boss 上限 +2）。进入休息处回复上限的 2/5（向上取整），在休息处休息或进入先古之民房间时补满。",
+  "LILY-FOCUS.title": "专注",
+  "LILY-FOCUS.description": "默认同一时间仅能维持一个专注技能。每次受击（无论是否被格挡挡下；攻击失手不触发）都要进行专注检定：1d20 对抗 max(floor(伤害/2), 10)（若受击前生命值>50%最大生命值则 DC -2）。专注检定比较你与攻击者的优势层数。",
+  "LILY-ADVANTAGE.title": "优势层数",
+  "LILY-ADVANTAGE.description": "层数可为负。攻击、豁免和专注检定比较双方层数（差值 N）。掷 (1+|N|) 颗 d20，较高者取最高，较低者取最低，相同则掷一次。指定效果保底掷两骰且可互相抵消。魅力独立。",
+  "LILY-PRE_ROLLED_DICE.title": "预掷骰队列",
+  "LILY-PRE_ROLLED_DICE.description": "每轮开始掷 10 颗 d20 从右至左排列（最右为下一掷）。所有战斗内 d20 检定均从最右侧连续消耗 1+|N| 颗（无上限），消耗后从左侧补掷；玩家与敌方回合共用，敌方回合结束时清空。黄金 0 骰被使用时自动取对玩家最有利的结果。",
+  "LILY-SAVING_THROW.title": "豁免检定",
+  "LILY-SAVING_THROW.description": "目标掷 1d20 + 豁免加值对抗技能 DC。天然 1 或最终结果 ≤ 21 − 重击阈值（默认 1）时技能重击并强制失败；否则总结果 ≥ DC 即豁免成功。"
+}

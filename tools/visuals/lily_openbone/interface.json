@@ -1,0 +1,260 @@
+{
+  "width": 1280,
+  "height": 720,
+  "frames": 886,
+  "fps": 60,
+  "sha256": {
+    "lily.dll": "1f0de0d7cd527c79b3e5fd8bb6554e96981780b5af88c2f4cb6513fbe960cb24",
+    "lily.pck": "82b60f222f460880f517aa6894d698c737d2a726badd3dfc1fcb3e8a4666df75",
+    "lily.json": "b19815a48bb81747771ebc6ce630830c021a160ff32e3176db08ce1a36ba9d20",
+    "interface.mp4": "1bbc6ac27c6cc2ba1aa64c4dfa6e7a4b89d9820ab85936a9a65e81f5756349b6"
+  },
+  "segments": [
+    {
+      "section": "before",
+      "first": 0,
+      "end": 29,
+      "startSeconds": 0.0,
+      "states": {
+        "before": 29
+      }
+    },
+    {
+      "section": "pointer",
+      "first": 29,
+      "end": 33,
+      "startSeconds": 0.483333,
+      "states": {
+        "pointer": 4
+      }
+    },
+    {
+      "section": "character",
+      "first": 33,
+      "end": 67,
+      "startSeconds": 0.55,
+      "states": {
+        "character": 34
+      }
+    },
+    {
+      "section": "away",
+      "first": 67,
+      "end": 86,
+      "startSeconds": 1.116667,
+      "states": {
+        "away": 19
+      }
+    },
+    {
+      "section": "card-pointer",
+      "first": 86,
+      "end": 90,
+      "startSeconds": 1.433333,
+      "states": {
+        "card-pointer": 4
+      }
+    },
+    {
+      "section": "card",
+      "first": 90,
+      "end": 136,
+      "startSeconds": 1.5,
+      "states": {
+        "card": 46
+      }
+    },
+    {
+      "section": "away-card",
+      "first": 136,
+      "end": 150,
+      "startSeconds": 2.266667,
+      "states": {
+        "away-card": 14
+      }
+    },
+    {
+      "section": "three-two",
+      "first": 150,
+      "end": 178,
+      "startSeconds": 2.5,
+      "states": {
+        "three-two": 28
+      }
+    },
+    {
+      "section": "three-one",
+      "first": 178,
+      "end": 206,
+      "startSeconds": 2.966667,
+      "states": {
+        "three-one": 28
+      }
+    },
+    {
+      "section": "three-zero",
+      "first": 206,
+      "end": 241,
+      "startSeconds": 3.433333,
+      "states": {
+        "three-zero": 35
+      }
+    },
+    {
+      "section": "three-full",
+      "first": 241,
+      "end": 292,
+      "startSeconds": 4.016667,
+      "states": {
+        "three-full": 51
+      }
+    },
+    {
+      "section": "four-full",
+      "first": 292,
+      "end": 326,
+      "startSeconds": 4.866667,
+      "states": {
+        "four-full": 34
+      }
+    },
+    {
+      "section": "four-three",
+      "first": 326,
+      "end": 356,
+      "startSeconds": 5.433333,
+      "states": {
+        "four-three": 30
+      }
+    },
+    {
+      "section": "four-two",
+      "first": 356,
+      "end": 386,
+      "startSeconds": 5.933333,
+      "states": {
+        "four-two": 30
+      }
+    },
+    {
+      "section": "four-one",
+      "first": 386,
+      "end": 416,
+      "startSeconds": 6.433333,
+      "states": {
+        "four-one": 30
+      }
+    },
+    {
+      "section": "four-zero",
+      "first": 416,
+      "end": 447,
+      "startSeconds": 6.933333,
+      "states": {
+        "four-zero": 31
+      }
+    },
+    {
+      "section": "gain-one",
+      "first": 447,
+      "end": 478,
+      "startSeconds": 7.45,
+      "states": {
+        "gain-one": 31
+      }
+    },
+    {
+      "section": "gain-two",
+      "first": 478,
+      "end": 509,
+      "startSeconds": 7.966667,
+      "states": {
+        "gain-two": 31
+      }
+    },
+    {
+      "section": "gain-three",
+      "first": 509,
+      "end": 540,
+      "startSeconds": 8.483333,
+      "states": {
+        "gain-three": 31
+      }
+    },
+    {
+      "section": "gain-four",
+      "first": 540,
+      "end": 572,
+      "startSeconds": 9.0,
+      "states": {
+        "gain-four": 32
+      }
+    },
+    {
+      "section": "surplus",
+      "first": 572,
+      "end": 595,
+      "startSeconds": 9.533333,
+      "states": {
+        "surplus": 23
+      }
+    },
+    {
+      "section": "back-to-max",
+      "first": 595,
+      "end": 618,
+      "startSeconds": 9.916667,
+      "states": {
+        "back-to-max": 23
+      }
+    },
+    {
+      "section": "chain",
+      "first": 618,
+      "end": 648,
+      "startSeconds": 10.3,
+      "states": {
+        "chain": 30
+      }
+    },
+    {
+      "section": "chain-recovery",
+      "first": 648,
+      "end": 698,
+      "startSeconds": 10.8,
+      "states": {
+        "chain-recovery": 50
+      }
+    },
+    {
+      "section": "settle",
+      "first": 698,
+      "end": 821,
+      "startSeconds": 11.633333,
+      "states": {
+        "settle": 123
+      }
+    },
+    {
+      "section": "turn-opens",
+      "first": 821,
+      "end": 886,
+      "startSeconds": 13.683333,
+      "states": {
+        "turn-opens": 65
+      }
+    }
+  ],
+  "events": [],
+  "audio": "48 kHz mod Ogg files at observed game event frames and gains. No desktop capture.",
+  "gain": 0.87,
+  "source": {
+    "run": "oval196-ui/ui",
+    "sha256": {
+      "capture.mp4": "81fc3f81f43e389bd912d12a06b3ed8560337c81222eb3afbce93d42f05943ab",
+      "timeline.tsv": "046b0220336b4a5f17d5de1c759f72fb069ea770c11a420e5dcef487ab6e77e8",
+      "events.tsv": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "capture-hashes.json": "7ebca7aa5778fd44b151025058f79e865e9600925cebab4d6f86033f16a1651a"
+    }
+  }
+}

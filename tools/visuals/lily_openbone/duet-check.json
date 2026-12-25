@@ -1,0 +1,132 @@
+{
+  "sha256": {
+    "lily.dll": "a8218312f1e13875353771c937d26856cd87f9dc1157a076fb4d9287ac8d18c4",
+    "lily.pck": "2ae28f82b784d68048b0ca9ddabec070e03d350ec82dd3b50621b8b6e4a00d94",
+    "lily.json": "b19815a48bb81747771ebc6ce630830c021a160ff32e3176db08ce1a36ba9d20"
+  },
+  "signer": {
+    "host": {
+      "folder": "vesper-host",
+      "results": {
+        "host": [
+          "Chinese recording language",
+          "Started ENet host on port 33817",
+          "Both ENet players selected Lily (1, 1000)",
+          "Both players start without a warrant",
+          "Two ready actors",
+          "Only the client holds the launcher",
+          "Rocket reached the enemies",
+          "host played Execute the War Criminals",
+          "Only the host signs the warrant",
+          "Warrant and deck change restricted to host",
+          "Separate Architect dialogues",
+          "Only the warranted player sees the letter",
+          "Native victory on this peer",
+          "Native ash before host's settlement",
+          "Proceed remains enabled on both players",
+          "No divergent state after cards and victory. 4 checksums."
+        ],
+        "client": [
+          "Chinese recording language",
+          "Joined ENet host as player 1000",
+          "Both ENet players selected Lily (1, 1000)",
+          "Both players start without a warrant",
+          "Two ready actors",
+          "client played RPG",
+          "Only the client holds the launcher",
+          "Rocket reached the enemies",
+          "Only the host signs the warrant",
+          "Warrant and deck change restricted to host",
+          "Separate Architect dialogues",
+          "client still has ordinary proceed option 0",
+          "client still has ordinary proceed option 1",
+          "client still has ordinary proceed option 2",
+          "Only the warranted player sees the letter",
+          "Native victory on this peer",
+          "Proceed remains enabled on both players",
+          "No divergent state after cards and victory. 4 checksums."
+        ]
+      },
+      "checksums": [
+        [
+          "0",
+          "1141144549"
+        ],
+        [
+          "1",
+          "3580104383"
+        ],
+        [
+          "2",
+          "4283825970"
+        ],
+        [
+          "3",
+          "62587950"
+        ]
+      ]
+    },
+    "client": {
+      "folder": "vesper-client",
+      "results": {
+        "host": [
+          "Chinese recording language",
+          "Started ENet host on port 33817",
+          "Both ENet players selected Lily (1, 1000)",
+          "Both players start without a warrant",
+          "Two ready actors",
+          "host played RPG",
+          "Only the host holds the launcher",
+          "Rocket reached the enemies",
+          "Only the client signs the warrant",
+          "Warrant and deck change restricted to client",
+          "Separate Architect dialogues",
+          "host still has ordinary proceed option 0",
+          "host still has ordinary proceed option 1",
+          "host still has ordinary proceed option 2",
+          "Only the warranted player sees the letter",
+          "Native victory on this peer",
+          "Proceed remains enabled on both players",
+          "No divergent state after cards and victory. 4 checksums."
+        ],
+        "client": [
+          "Chinese recording language",
+          "Joined ENet host as player 1000",
+          "Both ENet players selected Lily (1, 1000)",
+          "Both players start without a warrant",
+          "Two ready actors",
+          "Only the host holds the launcher",
+          "Rocket reached the enemies",
+          "client played Execute the War Criminals",
+          "Only the client signs the warrant",
+          "Warrant and deck change restricted to client",
+          "Separate Architect dialogues",
+          "Only the warranted player sees the letter",
+          "Native victory on this peer",
+          "Native ash before client's settlement",
+          "Proceed remains enabled on both players",
+          "No divergent state after cards and victory. 4 checksums."
+        ]
+      },
+      "checksums": [
+        [
+          "0",
+          "2695375077"
+        ],
+        [
+          "1",
+          "2115978732"
+        ],
+        [
+          "2",
+          "2704869447"
+        ],
+        [
+          "3",
+          "1896403177"
+        ]
+      ]
+    }
+  },
+  "board": "90393f501d33333f512958ca3fbb483c6d2462f48d103da5a1954dd406774038"
+}

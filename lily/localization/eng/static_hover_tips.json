@@ -1,0 +1,16 @@
+{
+  "LILY-ARMOR_CLASS.title": "Armor Class (AC)",
+  "LILY-ARMOR_CLASS.description": "Attack Rolls against a creature must meet or exceed its [gold]AC[/gold] (1d20 + attacker bonus >= AC). A natural [blue]1[/blue] always misses; a natural [blue]20[/blue] or a final Attack Roll meeting the crit threshold (default [blue]20[/blue]) always critically hits.",
+  "LILY-CHARISMA_CHECK.title": "Charisma Check",
+  "LILY-CHARISMA_CHECK.description": "Roll [blue]1d20[/blue] on Normal/Elite battle entry (DC 16 / 18) or when an enemy dies in battle (Act 1: 16/18/20, Act 2: 18/21/24, Act 3+: 20/23/Boss immune). Natural 20 before battle grants double loot.",
+  "LILY-PERFUME_BOTTLE.title": "Perfume Bottle",
+  "LILY-PERFUME_BOTTLE.description": "Lily's spell slot resource (max starts at 5, +2 per Boss defeated). Replenishes 2/5 of the max (rounded up) on entering a Rest Site, and fully when Resting or entering an Ancient room.",
+  "LILY-FOCUS.title": "Focus (Concentration)",
+  "LILY-FOCUS.description": "Normally only one Focus effect can be active at a time. When hit (whether blocked or not; misses do not trigger), roll 1d20 against DC max(floor(dmg/2), 10) (-2 DC if pre-hit HP > 50% max). Failure or natural 1 ends Focus. Compare your Advantage stacks with the attacker’s for Focus Checks.",
+  "LILY-ADVANTAGE.title": "Advantage stacks",
+  "LILY-ADVANTAGE.description": "Stacks can be negative. For attacks, saves and Focus, compare stacks with the opposing creature (difference N). Roll (1 + |N|) dice and keep the highest die if ahead or the lowest if behind; ties roll once. Explicit effects ensure at least 2 dice (and cancel each other). Charisma is independent.",
+  "LILY-PRE_ROLLED_DICE.title": "Pre-Rolled Dice",
+  "LILY-PRE_ROLLED_DICE.description": "Each round rolls 10 d20s arranged right-to-left (rightmost is next). In-combat d20 checks consume 1+|N| consecutive dice from the right (no cap) and refill from the left. Shared across player and enemy turns; cleared at end of enemy turn. Golden 0 Dice always resolve to the most favorable outcome for the player.",
+  "LILY-SAVING_THROW.title": "Saving Throw",
+  "LILY-SAVING_THROW.description": "Target rolls 1d20 + save bonus against skill DC. On a natural 1 or final total ≤ 21 − crit threshold (default 1), the skill crits and forces failure; otherwise meeting or beating DC succeeds."
+}

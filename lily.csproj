@@ -1,0 +1,40 @@
+<Project Sdk="Godot.NET.Sdk/4.5.1">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <LangVersion>13.0</LangVersion>
+    <AssemblyName>lily</AssemblyName>
+    <RootNamespace>Lily</RootNamespace>
+    <Version>0.1.0</Version>
+    <DefaultItemExcludes>$(DefaultItemExcludes);.cache/**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Sts2GameDir Condition="'$(Sts2GameDir)' == '' and Exists('F:\SteamLibrary\steamapps\common\Slay the Spire 2\data_sts2_windows_x86_64\sts2.dll')">F:\SteamLibrary\steamapps\common\Slay the Spire 2\data_sts2_windows_x86_64</Sts2GameDir>
+    <Sts2GameDir Condition="'$(Sts2GameDir)' == ''">/mnt/f/SteamLibrary/steamapps/common/Slay the Spire 2/data_sts2_windows_x86_64</Sts2GameDir>
+    <Sts2DllPath Condition="'$(STS2_DLL)' != ''">$(STS2_DLL)</Sts2DllPath>
+    <Sts2DllPath Condition="'$(Sts2DllPath)' == ''">$(Sts2GameDir)/sts2.dll</Sts2DllPath>
+    <HarmonyDllPath Condition="'$(HARMONY_DLL)' != ''">$(HARMONY_DLL)</HarmonyDllPath>
+    <HarmonyDllPath Condition="'$(HarmonyDllPath)' == ''">$(Sts2GameDir)/0Harmony.dll</HarmonyDllPath>
+    <BaseLibDllPath Condition="'$(BASELIB_DLL)' != '' and Exists('$(BASELIB_DLL)')">$(BASELIB_DLL)</BaseLibDllPath>
+    <BaseLibDllPath Condition="'$(BaseLibDllPath)' == '' and Exists('F:\SteamLibrary\steamapps\workshop\content\2868840\3737335127\BaseLib\BaseLib.dll')">F:\SteamLibrary\steamapps\workshop\content\2868840\3737335127\BaseLib\BaseLib.dll</BaseLibDllPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="sts2">
+      <HintPath>$(Sts2DllPath)</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(HarmonyDllPath)</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BaseLib">
+      <HintPath>$(BaseLibDllPath)</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

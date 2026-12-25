@@ -1,0 +1,13 @@
+{
+  "sha256": {
+    "lily.dll": "1f0de0d7cd527c79b3e5fd8bb6554e96981780b5af88c2f4cb6513fbe960cb24",
+    "lily.json": "b19815a48bb81747771ebc6ce630830c021a160ff32e3176db08ce1a36ba9d20",
+    "lily.pck": "82b60f222f460880f517aa6894d698c737d2a726badd3dfc1fcb3e8a4666df75",
+    "lily_atlas.html": "9a77d41ec62ff96e44d0feb6f89802cc80b9bb72bb5825a3a34c11340a4bb33e"
+  },
+  "pckEntries": 608,
+  "portraits": 82,
+  "audioClips": 92,
+  "verifiedImports": 284,
+  "matchingSecondInstall": true
+}

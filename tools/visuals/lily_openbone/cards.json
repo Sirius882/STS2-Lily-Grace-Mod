@@ -1,0 +1,1357 @@
+{
+  "width": 1360,
+  "height": 920,
+  "frames": 9276,
+  "fps": 60,
+  "sha256": {
+    "lily.dll": "0aa430f081f29a58e64862cde2c31d9f79867e0713fcdbba6e18a763f2fbf81d",
+    "lily.pck": "231315bcf532eff0b2318d7cca22c11c5c1ee7a5025171dbc8af2c5598ff978d",
+    "lily.json": "b19815a48bb81747771ebc6ce630830c021a160ff32e3176db08ce1a36ba9d20",
+    "cards.mp4": "562d6b930cccf20d076d5489c23fda279e03c5eb1c4e32e9f2fcfc6edd4d756c"
+  },
+  "segments": [
+    {
+      "section": "ready",
+      "first": 0,
+      "end": 26,
+      "startSeconds": 0.0,
+      "states": {
+        "idle_loop": 26
+      }
+    },
+    {
+      "section": "Strike",
+      "first": 26,
+      "end": 131,
+      "startSeconds": 0.433333,
+      "states": {
+        "card_Strike": 83,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "Defend",
+      "first": 131,
+      "end": 230,
+      "startSeconds": 2.183333,
+      "states": {
+        "card_Defend": 77,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "Smell",
+      "first": 230,
+      "end": 340,
+      "startSeconds": 3.833333,
+      "states": {
+        "card_Smell": 88,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "Recover",
+      "first": 340,
+      "end": 445,
+      "startSeconds": 5.666667,
+      "states": {
+        "card_Recover": 83,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "SurpriseStrike",
+      "first": 445,
+      "end": 543,
+      "startSeconds": 7.416667,
+      "states": {
+        "card_SurpriseStrike": 76,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "SleepyPerfume",
+      "first": 543,
+      "end": 656,
+      "startSeconds": 9.05,
+      "states": {
+        "card_SleepyPerfume": 92,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "AimedShot",
+      "first": 656,
+      "end": 767,
+      "startSeconds": 10.933333,
+      "states": {
+        "card_AimedShot": 89,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "Rpg",
+      "first": 767,
+      "end": 899,
+      "startSeconds": 12.783333,
+      "states": {
+        "card_Rpg": 110,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "DreamPerfume",
+      "first": 899,
+      "end": 1008,
+      "startSeconds": 14.983333,
+      "states": {
+        "card_DreamPerfume": 87,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "BlindShot",
+      "first": 1008,
+      "end": 1110,
+      "startSeconds": 16.8,
+      "states": {
+        "card_BlindShot": 80,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "GroupHeal",
+      "first": 1110,
+      "end": 1226,
+      "startSeconds": 18.5,
+      "states": {
+        "card_GroupHeal": 94,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "BladeWard",
+      "first": 1226,
+      "end": 1327,
+      "startSeconds": 20.433333,
+      "states": {
+        "card_BladeWard": 79,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "LilysBlessing",
+      "first": 1327,
+      "end": 1439,
+      "startSeconds": 22.116667,
+      "states": {
+        "card_LilysBlessing": 90,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "MendAndCleanse",
+      "first": 1439,
+      "end": 1552,
+      "startSeconds": 23.983333,
+      "states": {
+        "card_MendAndCleanse": 92,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "NonexistentWarZone",
+      "first": 1552,
+      "end": 1664,
+      "startSeconds": 25.866667,
+      "states": {
+        "card_NonexistentWarZone": 91,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "Refill",
+      "first": 1664,
+      "end": 1762,
+      "startSeconds": 27.733333,
+      "states": {
+        "card_Refill": 77,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "StrongWill",
+      "first": 1762,
+      "end": 1867,
+      "startSeconds": 29.366667,
+      "states": {
+        "card_StrongWill": 83,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "FirstMeet",
+      "first": 1867,
+      "end": 1973,
+      "startSeconds": 31.116667,
+      "states": {
+        "card_FirstMeet": 85,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "LilyWantsLilyGets",
+      "first": 1973,
+      "end": 2083,
+      "startSeconds": 32.883333,
+      "states": {
+        "card_LilyWantsLilyGets": 88,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "MayYouWanderNoMore",
+      "first": 2083,
+      "end": 2200,
+      "startSeconds": 34.716667,
+      "states": {
+        "card_MayYouWanderNoMore": 95,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "RunLilyRun",
+      "first": 2200,
+      "end": 2301,
+      "startSeconds": 36.666667,
+      "states": {
+        "card_RunLilyRun": 80,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "DeathWard",
+      "first": 2301,
+      "end": 2417,
+      "startSeconds": 38.35,
+      "states": {
+        "card_DeathWard": 94,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "CureFear",
+      "first": 2417,
+      "end": 2524,
+      "startSeconds": 40.283333,
+      "states": {
+        "card_CureFear": 85,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "Extraction",
+      "first": 2524,
+      "end": 2624,
+      "startSeconds": 42.066667,
+      "states": {
+        "card_Extraction": 79,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "PerfumeShield",
+      "first": 2624,
+      "end": 2722,
+      "startSeconds": 43.733333,
+      "states": {
+        "card_PerfumeShield": 76,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "DreamDistillation",
+      "first": 2722,
+      "end": 2837,
+      "startSeconds": 45.366667,
+      "states": {
+        "card_DreamDistillation": 93,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "TwinBlend",
+      "first": 2837,
+      "end": 2949,
+      "startSeconds": 47.283333,
+      "states": {
+        "card_TwinBlend": 91,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "PhantasmsEnd",
+      "first": 2949,
+      "end": 3064,
+      "startSeconds": 49.15,
+      "states": {
+        "card_PhantasmsEnd": 93,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "MiasmaCloud",
+      "first": 3064,
+      "end": 3174,
+      "startSeconds": 51.066667,
+      "states": {
+        "card_MiasmaCloud": 89,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "Intimidate",
+      "first": 3174,
+      "end": 3272,
+      "startSeconds": 52.9,
+      "states": {
+        "card_Intimidate": 77,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "Panic",
+      "first": 3272,
+      "end": 3390,
+      "startSeconds": 54.533333,
+      "states": {
+        "card_Panic": 96,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "CreepCloser",
+      "first": 3390,
+      "end": 3499,
+      "startSeconds": 56.5,
+      "states": {
+        "card_CreepCloser": 87,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "BraverThisTime",
+      "first": 3499,
+      "end": 3605,
+      "startSeconds": 58.316667,
+      "states": {
+        "card_BraverThisTime": 85,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "PiercingRound",
+      "first": 3605,
+      "end": 3714,
+      "startSeconds": 60.083333,
+      "states": {
+        "card_PiercingRound": 87,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "QuickPerfume",
+      "first": 3714,
+      "end": 3808,
+      "startSeconds": 61.9,
+      "states": {
+        "card_QuickPerfume": 72,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "Shoot",
+      "first": 3808,
+      "end": 3932,
+      "startSeconds": 63.466667,
+      "states": {
+        "card_Shoot": 102,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "IMustLookAhead",
+      "first": 3932,
+      "end": 4042,
+      "startSeconds": 65.533333,
+      "states": {
+        "card_IMustLookAhead": 89,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "TrainFromThePast",
+      "first": 4042,
+      "end": 4158,
+      "startSeconds": 67.366667,
+      "states": {
+        "card_TrainFromThePast": 94,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "RequiemInADream",
+      "first": 4158,
+      "end": 4281,
+      "startSeconds": 69.3,
+      "states": {
+        "card_RequiemInADream": 101,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "PerfumeOfDeath",
+      "first": 4281,
+      "end": 4393,
+      "startSeconds": 71.35,
+      "states": {
+        "card_PerfumeOfDeath": 91,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "GuiltyVerdict",
+      "first": 4393,
+      "end": 4509,
+      "startSeconds": 73.216667,
+      "states": {
+        "card_GuiltyVerdict": 95,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "OpulentRevival",
+      "first": 4509,
+      "end": 4631,
+      "startSeconds": 75.15,
+      "states": {
+        "card_OpulentRevival": 101,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "BottledPortent",
+      "first": 4631,
+      "end": 4747,
+      "startSeconds": 77.183333,
+      "states": {
+        "card_BottledPortent": 94,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "MetasIntervention",
+      "first": 4747,
+      "end": 4869,
+      "startSeconds": 79.116667,
+      "states": {
+        "card_MetasIntervention": 100,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "TimeToWakeUp",
+      "first": 4869,
+      "end": 4972,
+      "startSeconds": 81.15,
+      "states": {
+        "card_TimeToWakeUp": 82,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "ThenCloseYourEyes",
+      "first": 4972,
+      "end": 5087,
+      "startSeconds": 82.866667,
+      "states": {
+        "card_ThenCloseYourEyes": 94,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "IntoTheDreamCradle",
+      "first": 5087,
+      "end": 5213,
+      "startSeconds": 84.783333,
+      "states": {
+        "card_IntoTheDreamCradle": 104,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "YouStaySafeToo",
+      "first": 5213,
+      "end": 5321,
+      "startSeconds": 86.883333,
+      "states": {
+        "card_YouStaySafeToo": 86,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "HoldOnToThisLuck",
+      "first": 5321,
+      "end": 5431,
+      "startSeconds": 88.683333,
+      "states": {
+        "card_HoldOnToThisLuck": 89,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "Ready",
+      "first": 5431,
+      "end": 5534,
+      "startSeconds": 90.516667,
+      "states": {
+        "card_Ready": 82,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "WovenPhantasm",
+      "first": 5534,
+      "end": 5651,
+      "startSeconds": 92.233333,
+      "states": {
+        "card_WovenPhantasm": 95,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "WovenFairytale",
+      "first": 5651,
+      "end": 5767,
+      "startSeconds": 94.183333,
+      "states": {
+        "card_WovenFairytale": 95,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "RestInEndlessLight",
+      "first": 5767,
+      "end": 5890,
+      "startSeconds": 96.116667,
+      "states": {
+        "card_RestInEndlessLight": 101,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "FairytalesFinale",
+      "first": 5890,
+      "end": 6015,
+      "startSeconds": 98.166667,
+      "states": {
+        "card_FairytalesFinale": 104,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "HollowPoint",
+      "first": 6015,
+      "end": 6119,
+      "startSeconds": 100.25,
+      "states": {
+        "card_HollowPoint": 82,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "MassHeal",
+      "first": 6119,
+      "end": 6239,
+      "startSeconds": 101.983333,
+      "states": {
+        "card_MassHeal": 98,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "ThroughTheirEyes",
+      "first": 6239,
+      "end": 6355,
+      "startSeconds": 103.983333,
+      "states": {
+        "card_ThroughTheirEyes": 94,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "ExplosiveRound",
+      "first": 6355,
+      "end": 6459,
+      "startSeconds": 105.916667,
+      "states": {
+        "card_ExplosiveRound": 83,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "FinalAct",
+      "first": 6459,
+      "end": 6581,
+      "startSeconds": 107.65,
+      "states": {
+        "card_FinalAct": 101,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "DreamlandOfFlowers",
+      "first": 6581,
+      "end": 6702,
+      "startSeconds": 109.683333,
+      "states": {
+        "card_DreamlandOfFlowers": 100,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "EbonyGatekeeper",
+      "first": 6702,
+      "end": 6802,
+      "startSeconds": 111.7,
+      "states": {
+        "card_EbonyGatekeeper": 79,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "IvoryGatekeeper",
+      "first": 6802,
+      "end": 6908,
+      "startSeconds": 113.366667,
+      "states": {
+        "card_IvoryGatekeeper": 84,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "DreambellChime",
+      "first": 6908,
+      "end": 7020,
+      "startSeconds": 115.133333,
+      "states": {
+        "card_DreambellChime": 90,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "DreamBlend",
+      "first": 7020,
+      "end": 7130,
+      "startSeconds": 117.0,
+      "states": {
+        "card_DreamBlend": 89,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "AThousandLights",
+      "first": 7130,
+      "end": 7249,
+      "startSeconds": 118.833333,
+      "states": {
+        "card_AThousandLights": 97,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "EnderLilies",
+      "first": 7249,
+      "end": 7374,
+      "startSeconds": 120.816667,
+      "states": {
+        "card_EnderLilies": 103,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "NightTrainToTheStars",
+      "first": 7374,
+      "end": 7499,
+      "startSeconds": 122.9,
+      "states": {
+        "card_NightTrainToTheStars": 104,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "HereAmongTheLiving",
+      "first": 7499,
+      "end": 7612,
+      "startSeconds": 124.983333,
+      "states": {
+        "card_HereAmongTheLiving": 91,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "WhiteBloomInRuins",
+      "first": 7612,
+      "end": 7727,
+      "startSeconds": 126.866667,
+      "states": {
+        "card_WhiteBloomInRuins": 94,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "DawnShedsItsBlue",
+      "first": 7727,
+      "end": 7846,
+      "startSeconds": 128.783333,
+      "states": {
+        "card_DawnShedsItsBlue": 97,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "MayMyReverieNeverEnd",
+      "first": 7846,
+      "end": 7969,
+      "startSeconds": 130.766667,
+      "states": {
+        "card_MayMyReverieNeverEnd": 101,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "DontBeAfraidWereHere",
+      "first": 7969,
+      "end": 8087,
+      "startSeconds": 132.816667,
+      "states": {
+        "card_DontBeAfraidWereHere": 96,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "TheBlueNight",
+      "first": 8087,
+      "end": 8204,
+      "startSeconds": 134.783333,
+      "states": {
+        "card_TheBlueNight": 95,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "StationPutsch",
+      "first": 8204,
+      "end": 8326,
+      "startSeconds": 136.733333,
+      "states": {
+        "card_StationPutsch": 101,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "ScienceInPeace",
+      "first": 8326,
+      "end": 8435,
+      "startSeconds": 138.766667,
+      "states": {
+        "card_ScienceInPeace": 88,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "LastCall",
+      "first": 8435,
+      "end": 8556,
+      "startSeconds": 140.583333,
+      "states": {
+        "card_LastCall": 99,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "MetaOwnerOfSomnoire",
+      "first": 8556,
+      "end": 8683,
+      "startSeconds": 142.6,
+      "states": {
+        "card_MetaOwnerOfSomnoire": 105,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "Encirclement",
+      "first": 8683,
+      "end": 8794,
+      "startSeconds": 144.716667,
+      "states": {
+        "card_Encirclement": 89,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "NoReasonWeWar",
+      "first": 8794,
+      "end": 8915,
+      "startSeconds": 146.566667,
+      "states": {
+        "card_NoReasonWeWar": 99,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "CherishYourInstrument",
+      "first": 8915,
+      "end": 9031,
+      "startSeconds": 148.583333,
+      "states": {
+        "card_CherishYourInstrument": 94,
+        "idle_loop": 22
+      }
+    },
+    {
+      "section": "AllDelivered",
+      "first": 9031,
+      "end": 9147,
+      "startSeconds": 150.516667,
+      "states": {
+        "card_AllDelivered": 95,
+        "idle_loop": 21
+      }
+    },
+    {
+      "section": "ExecuteTheWarCriminals",
+      "first": 9147,
+      "end": 9276,
+      "startSeconds": 152.45,
+      "states": {
+        "card_ExecuteTheWarCriminals": 107,
+        "idle_loop": 22
+      }
+    }
+  ],
+  "events": [
+    [
+      55,
+      "Strike",
+      "lily_fire"
+    ],
+    [
+      55,
+      "Strike",
+      "contact@-5.00"
+    ],
+    [
+      157,
+      "Defend",
+      "Defend@-2.40"
+    ],
+    [
+      261,
+      "Smell",
+      "Smell@-2.40"
+    ],
+    [
+      372,
+      "Recover",
+      "Recover@-2.40"
+    ],
+    [
+      474,
+      "SurpriseStrike",
+      "lily_fire"
+    ],
+    [
+      474,
+      "SurpriseStrike",
+      "contact@-5.00"
+    ],
+    [
+      578,
+      "SleepyPerfume",
+      "SleepyPerfume@-2.40"
+    ],
+    [
+      685,
+      "AimedShot",
+      "lily_fire"
+    ],
+    [
+      685,
+      "AimedShot",
+      "contact@-5.00"
+    ],
+    [
+      803,
+      "Rpg",
+      "Rpg@-2.40"
+    ],
+    [
+      816,
+      "Rpg",
+      "blast@-1.00"
+    ],
+    [
+      929,
+      "DreamPerfume",
+      "DreamPerfume@-2.40"
+    ],
+    [
+      1037,
+      "BlindShot",
+      "lily_fire"
+    ],
+    [
+      1037,
+      "BlindShot",
+      "contact@-5.00"
+    ],
+    [
+      1142,
+      "GroupHeal",
+      "GroupHeal@-2.40"
+    ],
+    [
+      1254,
+      "BladeWard",
+      "BladeWard@-2.40"
+    ],
+    [
+      1358,
+      "LilysBlessing",
+      "LilysBlessing@-2.40"
+    ],
+    [
+      1473,
+      "MendAndCleanse",
+      "MendAndCleanse@-2.40"
+    ],
+    [
+      1584,
+      "NonexistentWarZone",
+      "NonexistentWarZone@-2.40"
+    ],
+    [
+      1695,
+      "Refill",
+      "Refill@-2.40"
+    ],
+    [
+      1795,
+      "StrongWill",
+      "StrongWill@-2.40"
+    ],
+    [
+      1895,
+      "FirstMeet",
+      "FirstMeet@-2.40"
+    ],
+    [
+      2002,
+      "LilyWantsLilyGets",
+      "LilyWantsLilyGets@-2.40"
+    ],
+    [
+      2117,
+      "MayYouWanderNoMore",
+      "MayYouWanderNoMore@-2.40"
+    ],
+    [
+      2225,
+      "RunLilyRun",
+      "RunLilyRun@-2.40"
+    ],
+    [
+      2334,
+      "DeathWard",
+      "DeathWard@-2.40"
+    ],
+    [
+      2446,
+      "CureFear",
+      "CureFear@-2.40"
+    ],
+    [
+      2553,
+      "Extraction",
+      "Extraction@-2.40"
+    ],
+    [
+      2553,
+      "Extraction",
+      "shard@-5.00"
+    ],
+    [
+      2654,
+      "PerfumeShield",
+      "PerfumeShield@-2.40"
+    ],
+    [
+      2756,
+      "DreamDistillation",
+      "DreamDistillation@-2.40"
+    ],
+    [
+      2869,
+      "TwinBlend",
+      "TwinBlend@-2.40"
+    ],
+    [
+      2978,
+      "PhantasmsEnd",
+      "PhantasmsEnd@-2.40"
+    ],
+    [
+      2978,
+      "PhantasmsEnd",
+      "chord@-5.00"
+    ],
+    [
+      3095,
+      "MiasmaCloud",
+      "MiasmaCloud@-2.40"
+    ],
+    [
+      3198,
+      "Intimidate",
+      "Intimidate@-2.40"
+    ],
+    [
+      3301,
+      "Panic",
+      "lily_fire"
+    ],
+    [
+      3301,
+      "Panic",
+      "contact@-5.00"
+    ],
+    [
+      3313,
+      "Panic",
+      "repeat@-3.40"
+    ],
+    [
+      3313,
+      "Panic",
+      "contact@-6.80"
+    ],
+    [
+      3326,
+      "Panic",
+      "repeat@-3.40"
+    ],
+    [
+      3326,
+      "Panic",
+      "contact@-6.80"
+    ],
+    [
+      3418,
+      "CreepCloser",
+      "CreepCloser@-2.40"
+    ],
+    [
+      3527,
+      "BraverThisTime",
+      "BraverThisTime@-2.40"
+    ],
+    [
+      3634,
+      "PiercingRound",
+      "lily_fire"
+    ],
+    [
+      3634,
+      "PiercingRound",
+      "shard@-5.00"
+    ],
+    [
+      3736,
+      "QuickPerfume",
+      "QuickPerfume@-2.40"
+    ],
+    [
+      3837,
+      "Shoot",
+      "lily_fire"
+    ],
+    [
+      3837,
+      "Shoot",
+      "contact@-5.00"
+    ],
+    [
+      3961,
+      "IMustLookAhead",
+      "IMustLookAhead@-2.40"
+    ],
+    [
+      4074,
+      "TrainFromThePast",
+      "TrainFromThePast@-2.40"
+    ],
+    [
+      4193,
+      "RequiemInADream",
+      "RequiemInADream@-2.40"
+    ],
+    [
+      4193,
+      "RequiemInADream",
+      "chord@-5.00"
+    ],
+    [
+      4312,
+      "PerfumeOfDeath",
+      "PerfumeOfDeath@-2.40"
+    ],
+    [
+      4426,
+      "GuiltyVerdict",
+      "GuiltyVerdict@-2.40"
+    ],
+    [
+      4545,
+      "OpulentRevival",
+      "OpulentRevival@-2.40"
+    ],
+    [
+      4660,
+      "BottledPortent",
+      "BottledPortent@-2.40"
+    ],
+    [
+      4785,
+      "MetasIntervention",
+      "MetasIntervention@-2.40"
+    ],
+    [
+      4897,
+      "TimeToWakeUp",
+      "TimeToWakeUp@-2.40"
+    ],
+    [
+      5005,
+      "ThenCloseYourEyes",
+      "ThenCloseYourEyes@-2.40"
+    ],
+    [
+      5126,
+      "IntoTheDreamCradle",
+      "IntoTheDreamCradle@-2.40"
+    ],
+    [
+      5242,
+      "YouStaySafeToo",
+      "YouStaySafeToo@-2.40"
+    ],
+    [
+      5352,
+      "HoldOnToThisLuck",
+      "HoldOnToThisLuck@-2.40"
+    ],
+    [
+      5460,
+      "Ready",
+      "Ready@-2.40"
+    ],
+    [
+      5567,
+      "WovenPhantasm",
+      "WovenPhantasm@-2.40"
+    ],
+    [
+      5684,
+      "WovenFairytale",
+      "WovenFairytale@-2.40"
+    ],
+    [
+      5804,
+      "RestInEndlessLight",
+      "RestInEndlessLight@-2.40"
+    ],
+    [
+      5804,
+      "RestInEndlessLight",
+      "chord@-5.00"
+    ],
+    [
+      5928,
+      "FairytalesFinale",
+      "FairytalesFinale@-2.40"
+    ],
+    [
+      6043,
+      "HollowPoint",
+      "HollowPoint@-2.40"
+    ],
+    [
+      6154,
+      "MassHeal",
+      "MassHeal@-2.40"
+    ],
+    [
+      6270,
+      "ThroughTheirEyes",
+      "ThroughTheirEyes@-2.40"
+    ],
+    [
+      6383,
+      "ExplosiveRound",
+      "ExplosiveRound@-2.40"
+    ],
+    [
+      6488,
+      "FinalAct",
+      "FinalAct@-2.40"
+    ],
+    [
+      6488,
+      "FinalAct",
+      "chord@-5.00"
+    ],
+    [
+      6618,
+      "DreamlandOfFlowers",
+      "DreamlandOfFlowers@-2.40"
+    ],
+    [
+      6728,
+      "EbonyGatekeeper",
+      "EbonyGatekeeper@-2.40"
+    ],
+    [
+      6831,
+      "IvoryGatekeeper",
+      "IvoryGatekeeper@-2.40"
+    ],
+    [
+      6831,
+      "IvoryGatekeeper",
+      "paw@-5.00"
+    ],
+    [
+      6940,
+      "DreambellChime",
+      "DreambellChime@-2.40"
+    ],
+    [
+      7050,
+      "DreamBlend",
+      "DreamBlend@-2.40"
+    ],
+    [
+      7164,
+      "AThousandLights",
+      "AThousandLights@-2.40"
+    ],
+    [
+      7286,
+      "EnderLilies",
+      "EnderLilies@-2.40"
+    ],
+    [
+      7411,
+      "NightTrainToTheStars",
+      "NightTrainToTheStars@-2.40"
+    ],
+    [
+      7531,
+      "HereAmongTheLiving",
+      "HereAmongTheLiving@-2.40"
+    ],
+    [
+      7646,
+      "WhiteBloomInRuins",
+      "WhiteBloomInRuins@-2.40"
+    ],
+    [
+      7760,
+      "DawnShedsItsBlue",
+      "DawnShedsItsBlue@-2.40"
+    ],
+    [
+      7882,
+      "MayMyReverieNeverEnd",
+      "MayMyReverieNeverEnd@-2.40"
+    ],
+    [
+      8001,
+      "DontBeAfraidWereHere",
+      "DontBeAfraidWereHere@-2.40"
+    ],
+    [
+      8121,
+      "TheBlueNight",
+      "TheBlueNight@-2.40"
+    ],
+    [
+      8238,
+      "StationPutsch",
+      "StationPutsch@-2.40"
+    ],
+    [
+      8238,
+      "StationPutsch",
+      "shard@-5.00"
+    ],
+    [
+      8357,
+      "ScienceInPeace",
+      "ScienceInPeace@-2.40"
+    ],
+    [
+      8469,
+      "LastCall",
+      "LastCall@-2.40"
+    ],
+    [
+      8596,
+      "MetaOwnerOfSomnoire",
+      "MetaOwnerOfSomnoire@-2.40"
+    ],
+    [
+      8712,
+      "Encirclement",
+      "Encirclement@-2.40"
+    ],
+    [
+      8712,
+      "Encirclement",
+      "chord@-5.00"
+    ],
+    [
+      8829,
+      "NoReasonWeWar",
+      "NoReasonWeWar@-2.40"
+    ],
+    [
+      8948,
+      "CherishYourInstrument",
+      "CherishYourInstrument@-2.40"
+    ],
+    [
+      9065,
+      "AllDelivered",
+      "AllDelivered@-2.40"
+    ],
+    [
+      9185,
+      "ExecuteTheWarCriminals",
+      "ExecuteTheWarCriminals@-2.40"
+    ]
+  ],
+  "audio": "48 kHz mod Ogg files at observed game event frames and gains. No desktop capture.",
+  "gain": 0.8066432915771705
+}

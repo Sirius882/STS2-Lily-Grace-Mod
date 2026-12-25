@@ -1,0 +1,7 @@
+{
+  "LILY-LILY.mod_title": "莉莉 (Lily)",
+  "LILY-ShowDiceRollCallouts.title": "显示 D&D 掷骰提示",
+  "LILY-ShowDiceRollCallouts.description": "在攻击命中、豁免检定、专注检定与魅力检定时显示简洁的掷骰结果浮动提示。",
+  "LILY-AllowAtlasCedarFallbackPool.title": "大西洋雪松空池时允许通用回退",
+  "LILY-AllowAtlasCedarFallbackPool.description": "当 大西洋雪松遗物.md 尚为空时，大西洋雪松触发计数满 4 后临时回退到通用遗物三选一。"
+}

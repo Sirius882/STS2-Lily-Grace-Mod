@@ -1,0 +1,695 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Lily.Powers;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Random;
+
+namespace Lily.Mechanics;
+
+/// <summary>
+/// 检定类别（供遗物/能力按检定种类授予优势或加值）。
+/// </summary>
+public enum LilyRollKind
+{
+    AttackRoll = 0,
+    Save = 1,
+    CharismaCheck = 2,
+    FocusCheck = 3
+}
+
+/// <summary>
+/// 生物的 D&amp;D 战斗数值档案（缺失项默认全部为 0；支持骰子表达式加值与 CCiB 免疫覆盖）。
+/// </summary>
+public readonly record struct LilyCreatureCombatProfile(
+    int ArmorClass = 0,
+    int AttackBonus = 0,
+    int SaveBonus = 0,
+    int Adv = 0,
+    int DcModifier = 0,
+    int FocusCheckBonus = 0,
+    LilyDiceExpression AttackBonusDice = default,
+    bool? CcibImmune = null)
+{
+    public LilyDiceExpression EffectiveAttackBonus => CombineBonus(AttackBonus, AttackBonusDice);
+    private static LilyDiceExpression CombineBonus(int flat, LilyDiceExpression dice)
+    {
+        return dice.HasDice
+            ? new LilyDiceExpression(dice.DiceCount, dice.DiceSides, dice.FlatBonus + flat)
+            : new LilyDiceExpression(0, 0, flat);
+    }
+}
+
+/// <summary>
+/// 可扩展接口：由遗物、能力或临时状态实现，用于修正生物的 D&amp;D 属性（AC、命中加值、豁免加值、DC 修正等）。
+/// </summary>
+public interface ILilyStatModifier
+{
+    int GetArmorClassBonus(Creature owner) => 0;
+    int GetArmorClassFloor(Creature owner) => 0;
+    int GetAttackBonusModifier(Creature owner) => 0;
+    int GetSaveBonusModifier(Creature owner) => 0;
+    int GetDcModifierBonus(Creature owner) => 0;
+    int GetFocusCheckBonusModifier(Creature owner) => 0;
+    int GetCritThresholdModifier(Creature owner) => 0;
+    int GetTargetCritThresholdModifier(Creature attacker, Creature target) => 0;
+    decimal GetCritDamageMultiplier(Creature owner) => 2m;
+}
+
+/// <summary>
+/// 可扩展接口：授予或施加某种检定的优势/劣势来源计数。
+/// </summary>
+public interface ILilyAdvantageProvider
+{
+    int GetAdvantageSources(Player? player, Creature creature, LilyRollKind kind) => 0;
+    int GetDisadvantageSources(Player? player, Creature creature, LilyRollKind kind) => 0;
+}
+
+/// <summary>
+/// 可扩展接口：当持有者作为检定对手（受击方或豁免要求方）时，向掷骰者施加优势/劣势来源。
+/// </summary>
+public interface ILilyOpponentAdvantageProvider
+{
+    int GetOpponentAdvantageSources(Creature holder, Creature roller, LilyRollKind kind) => 0;
+    int GetOpponentDisadvantageSources(Creature holder, Creature roller, LilyRollKind kind) => 0;
+}
+
+/// <summary>
+/// 仅在战前魅力检定（CCbB）生效的永久或状态加值提供者（如 Through Their Eyes）。
+/// </summary>
+public interface ILilyPreBattleCharismaBonusProvider
+{
+    int GetPreBattleCharismaBonus(Player player) => 0;
+}
+
+/// <summary>
+/// 临时优势层与来源能力同生共灭，各自计时。负值降低持有者的优势。
+/// </summary>
+public interface ILilyAdvantageLayers
+{
+    int AdvantageLayers { get; }
+}
+
+/// <summary>
+/// 天然 1 重投遗物/能力接口（如灌铅二十面骰）。
+/// </summary>
+public interface ILilyNat1RerollProvider
+{
+    bool TryRerollNat1(Player? player, Creature creature, Rng rng, out int newNaturalRoll);
+    bool TryRerollNat1(Player? player, Creature creature, Rng rng, Func<int>? rollDie, out int newNaturalRoll) =>
+        TryRerollNat1(player, creature, rng, out newNaturalRoll);
+}
+
+/// <summary>
+/// 可扩展接口：判定对目标的攻击是否必定重击（MUST CRIT）。
+/// </summary>
+public interface ILilyGuaranteedCritProvider
+{
+    bool IsAttackGuaranteedCrit(Player? attackerPlayer, Creature attacker, Creature target) => false;
+}
+
+/// <summary>
+/// 可扩展接口：为各类骰子检定提供动态骰式或固定加值（魅力检定、攻击检定、伤害检定）。
+/// </summary>
+public interface ILilyRollBonusProvider
+{
+    /// <summary>若该加值已直接作用于 Attack Check（如 Une vie à rêver），Pain 不再重复叠加。</summary>
+    bool AlreadyAppliesToAttackRoll => false;
+
+    int RollCharismaBonus(Player player, Rng rng, bool consume) => 0;
+    int RollAttackBonus(Player? player, Creature attacker, Rng rng) => 0;
+    int RollDamageBonus(Player? player, Creature attacker, Creature? target, Rng rng, bool isCrit) => 0;
+    int RollSaveBonus(Creature creature, Rng rng) => 0;
+    int RollFocusCheckBonus(Creature creature, Rng rng) => 0;
+}
+
+/// <summary>
+/// 标记遗物/能力可将魅力检定加值同步应用到伤害检定（如 Pain）。
+/// </summary>
+public interface ILilyCharismaBonusToDamageMarker
+{
+}
+
+/// <summary>
+/// 战斗内主动替换下一次 d20 自然骰结果的接口（如 Bottled Portent）。
+/// </summary>
+public interface ILilyD20OverrideProvider
+{
+    bool TryConsumeArmedD20(out int naturalRoll);
+}
+
+/// <summary>
+/// 敌方 D&amp;D 属性配置库。
+/// 优先查表官方怪物 / 外部模组扩展提供器，未配置的任何怪物字段安全回退为 0（符合 角色基础.md §5 &amp; §6）。
+/// </summary>
+public static partial class LilyEnemyStatsDatabase
+{
+    private static readonly Dictionary<string, LilyCreatureCombatProfile> ConfiguredById = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly List<Func<MonsterModel, LilyCreatureCombatProfile?>> ExternalProviders = new();
+
+    static LilyEnemyStatsDatabase()
+    {
+        RegisterGeneratedEntries();
+    }
+
+    static partial void RegisterGeneratedEntries();
+
+    public static void Register(string monsterIdEntry, LilyCreatureCombatProfile profile)
+    {
+        ConfiguredById[monsterIdEntry] = profile;
+    }
+
+    public static void RegisterExternalProvider(Func<MonsterModel, LilyCreatureCombatProfile?> provider)
+    {
+        ArgumentNullException.ThrowIfNull(provider);
+        ExternalProviders.Add(provider);
+    }
+
+    public static LilyCreatureCombatProfile GetProfile(MonsterModel? monster)
+    {
+        if (monster == null)
+        {
+            return default;
+        }
+
+        foreach (Func<MonsterModel, LilyCreatureCombatProfile?> provider in ExternalProviders)
+        {
+            LilyCreatureCombatProfile? provided = provider(monster);
+            if (provided.HasValue)
+            {
+                return provided.Value;
+            }
+        }
+
+        string entry = monster.Id.Entry;
+        if (ConfiguredById.TryGetValue(entry, out LilyCreatureCombatProfile profile))
+        {
+            return profile;
+        }
+
+        // 兼容带命名空间前缀的 Id（例如某些模组怪物 "MOD-ID"）
+        int dashIdx = entry.IndexOf('-');
+        if (dashIdx >= 0 && ConfiguredById.TryGetValue(entry[(dashIdx + 1)..], out profile))
+        {
+            return profile;
+        }
+
+        return default; // 缺失字段全部严格默认为 0
+    }
+
+    public static int GetArmorClass(Creature creature)
+    {
+        int value = GetProfile(creature.Monster).ArmorClass;
+        value += SumCreatureModifiers(creature, m => m.GetArmorClassBonus(creature));
+        return Math.Max(0, value);
+    }
+
+    public static int GetAttackBonus(Creature creature)
+    {
+        int value = GetProfile(creature.Monster).AttackBonus;
+        value += SumCreatureModifiers(creature, m => m.GetAttackBonusModifier(creature));
+        return value;
+    }
+
+    public static bool? GetCcibImmuneOverride(MonsterModel? monster)
+    {
+        return monster == null ? null : GetProfile(monster).CcibImmune;
+    }
+
+    public static int RollAttackBonusDice(Creature creature, Rng rng)
+    {
+        return creature.Monster == null
+            ? 0
+            : LilyDice.RollDiceOnly(rng, GetProfile(creature.Monster).AttackBonusDice);
+    }
+
+    public static int GetDc(Creature creature)
+    {
+        int value = GetProfile(creature.Monster).DcModifier;
+        value += SumCreatureModifiers(creature, m => m.GetDcModifierBonus(creature));
+        return value;
+    }
+
+    public static int GetSaveBonus(Creature creature) =>
+        GetProfile(creature.Monster).SaveBonus + SumCreatureModifiers(creature, m => m.GetSaveBonusModifier(creature));
+
+    private static int SumCreatureModifiers(Creature creature, Func<ILilyStatModifier, int> selector)
+    {
+        int sum = 0;
+        foreach (PowerModel power in creature.Powers)
+        {
+            if (power is ILilyStatModifier mod)
+            {
+                sum += selector(mod);
+            }
+        }
+        return sum;
+    }
+}
+
+/// <summary>
+/// 统一查询任意生物（莉莉玩家或敌方怪物）的 D&amp;D 战斗数值与检定优劣势。
+/// Note: 明确隔离模组的豁免加值与 STS2 原版 Dexterity 能力。
+/// </summary>
+public static class LilyStatService
+{
+    public static int GetArmorClass(Creature creature)
+    {
+        if (creature.IsMonster && creature.Player == null)
+        {
+            if (creature.Monster is MegaCrit.Sts2.Core.Models.Monsters.Osty && creature.PetOwner?.Character is Lily.Core.Lily)
+            {
+                return GetArmorClass(creature.PetOwner.Creature);
+            }
+            return LilyEnemyStatsDatabase.GetArmorClass(creature);
+        }
+        int total = 0;
+        int floor = 0;
+        foreach (AbstractModel contributor in EnumerateContributors(creature))
+        {
+            if (contributor is ILilyStatModifier mod)
+            {
+                total += mod.GetArmorClassBonus(creature);
+                floor = Math.Max(floor, mod.GetArmorClassFloor(creature));
+            }
+        }
+        return Math.Max(floor, Math.Max(0, total));
+    }
+
+    public static int GetAttackBonus(Creature creature, int cardOffset = 0)
+    {
+        if (creature.IsMonster && creature.Player == null)
+        {
+            return LilyEnemyStatsDatabase.GetAttackBonus(creature) + cardOffset;
+        }
+        int total = cardOffset;
+        foreach (AbstractModel contributor in EnumerateContributors(creature))
+        {
+            if (contributor is ILilyStatModifier mod)
+            {
+                total += mod.GetAttackBonusModifier(creature);
+            }
+        }
+        return total;
+    }
+
+    public static int GetSaveBonus(Creature creature)
+    {
+        // 注意：故意完全不读取 DexterityPower（原版敏捷）！
+        if (creature.IsMonster && creature.Player == null)
+        {
+            return LilyEnemyStatsDatabase.GetSaveBonus(creature);
+        }
+        int total = 0;
+        foreach (AbstractModel contributor in EnumerateContributors(creature))
+        {
+            if (contributor is ILilyStatModifier mod)
+            {
+                total += mod.GetSaveBonusModifier(creature);
+            }
+        }
+        return total;
+    }
+
+    public static int GetDcModifier(Creature creature)
+    {
+        if (creature.IsMonster && creature.Player == null)
+        {
+            return LilyEnemyStatsDatabase.GetDc(creature);
+        }
+        int total = 0;
+        foreach (AbstractModel contributor in EnumerateContributors(creature))
+        {
+            if (contributor is ILilyStatModifier mod)
+            {
+                total += mod.GetDcModifierBonus(creature);
+            }
+        }
+        return total;
+    }
+
+    public static int GetFocusCheckBonus(Creature creature)
+    {
+        int total = 0;
+        foreach (AbstractModel contributor in EnumerateContributors(creature))
+        {
+            if (contributor is ILilyStatModifier mod)
+            {
+                total += mod.GetFocusCheckBonusModifier(creature);
+            }
+        }
+        return total;
+    }
+
+    public static int GetAttackCritThreshold(Creature attacker) =>
+        GetAttackCritThreshold(attacker, null);
+
+    public static int GetAttackCritThreshold(Creature attacker, Creature? target)
+    {
+        int threshold = 20;
+        foreach (AbstractModel contributor in EnumerateContributors(attacker))
+        {
+            if (contributor is ILilyStatModifier mod)
+            {
+                threshold += mod.GetCritThresholdModifier(attacker);
+            }
+        }
+        if (target != null && target != attacker)
+        {
+            foreach (AbstractModel contributor in EnumerateContributors(target))
+            {
+                if (contributor is ILilyStatModifier mod)
+                {
+                    threshold += mod.GetTargetCritThresholdModifier(attacker, target);
+                }
+            }
+        }
+        return Math.Clamp(threshold, 2, 20);
+    }
+
+    public static decimal GetCritDamageMultiplier(Creature attacker)
+    {
+        decimal mult = 2m;
+        foreach (AbstractModel contributor in EnumerateContributors(attacker))
+        {
+            if (contributor is ILilyStatModifier mod)
+            {
+                mult = Math.Max(mult, mod.GetCritDamageMultiplier(attacker));
+            }
+        }
+        return mult;
+    }
+
+    public static int GetPreBattleCharismaFlatBonus(Player player)
+    {
+        int total = 0;
+        foreach (AbstractModel contributor in EnumeratePlayerAndCreatureContributors(player, player.Creature))
+        {
+            if (contributor is ILilyPreBattleCharismaBonusProvider provider)
+            {
+                total += provider.GetPreBattleCharismaBonus(player);
+            }
+        }
+        return total;
+    }
+
+    public static int RollSaveBonus(Creature creature, Rng rng)
+    {
+        int total = 0;
+        foreach (AbstractModel contributor in EnumerateContributors(creature))
+        {
+            if (contributor is ILilyRollBonusProvider provider)
+            {
+                total += provider.RollSaveBonus(creature, rng);
+            }
+        }
+        return total;
+    }
+
+    public static int RollFocusCheckBonus(Creature creature, Rng rng)
+    {
+        int total = 0;
+        foreach (AbstractModel contributor in EnumerateContributors(creature))
+        {
+            if (contributor is ILilyRollBonusProvider provider)
+            {
+                total += provider.RollFocusCheckBonus(creature, rng);
+            }
+        }
+        return total;
+    }
+
+    public static LilyD20RollResult RollD20WithRelics(
+        Player? player,
+        Creature creature,
+        Rng rng,
+        LilyRollAdvantage mode = LilyRollAdvantage.Normal,
+        int modifier = 0,
+        int dc = 0)
+    {
+        int level = mode switch
+        {
+            LilyRollAdvantage.Advantage => 1,
+            LilyRollAdvantage.Disadvantage => -1,
+            _ => 0
+        };
+        return RollD20WithAdvantageLevel(player, creature, rng, level, modifier, dc);
+    }
+
+    public static LilyD20RollResult RollD20WithAdvantageLevel(
+        Player? player,
+        Creature creature,
+        Rng rng,
+        int advantageLevel,
+        int modifier = 0,
+        int dc = 0,
+        bool usePreRolledQueue = true,
+        Player? queueOwner = null,
+        bool higherIsBetterForPlayer = true) =>
+        RollD20WithAdvantageLevel(
+            player,
+            creature,
+            rng,
+            advantageLevel,
+            modifier,
+            dc,
+            out _,
+            usePreRolledQueue,
+            queueOwner,
+            higherIsBetterForPlayer);
+
+    public static LilyD20RollResult RollD20WithAdvantageLevel(
+        Player? player,
+        Creature creature,
+        Rng rng,
+        int advantageLevel,
+        int modifier,
+        int dc,
+        out bool anyGateMarked,
+        bool usePreRolledQueue = true,
+        Player? queueOwner = null,
+        bool higherIsBetterForPlayer = true)
+    {
+        anyGateMarked = false;
+        ICombatState? combatState = creature.CombatState ?? player?.Creature.CombatState;
+        Player? effectiveQueueOwner = queueOwner;
+        if (effectiveQueueOwner == null)
+        {
+            if (player?.Character is Lily.Core.Lily)
+            {
+                effectiveQueueOwner = player;
+            }
+            else if (creature.Player?.Character is Lily.Core.Lily)
+            {
+                effectiveQueueOwner = creature.Player;
+            }
+            else if (creature.PetOwner?.Character is Lily.Core.Lily)
+            {
+                effectiveQueueOwner = creature.PetOwner;
+            }
+        }
+
+        Lily.Relics.LilyPreRolledDiceController? queue =
+            usePreRolledQueue && combatState != null && combatState.Players.Any(p => p.Character is Lily.Core.Lily)
+                ? Lily.Relics.LilyPreRolledDiceController.GetOrAttachShared(combatState)
+                : null;
+
+        LilyD20RollResult roll;
+        if (queue != null)
+        {
+            int rollCount = 1 + Math.Abs(advantageLevel);
+            int[] dice = queue.ConsumeDice(rollCount, rng, combatState, out anyGateMarked);
+            roll = LilyDice.EvaluateD20Rolls(dice, advantageLevel, modifier, dc, higherIsBetterForPlayer);
+        }
+        else
+        {
+            roll = LilyDice.RollD20WithLevel(rng, advantageLevel, modifier, dc);
+        }
+
+        if (roll.IsNat1)
+        {
+            Func<int>? rerollFromQueue = queue != null
+                ? () => LilyDice.ResolveWildDie(queue.ConsumeDice(1, rng, combatState)[0], higherIsBetterForPlayer)
+                : null;
+            foreach (AbstractModel contributor in EnumeratePlayerAndCreatureContributors(player, creature))
+            {
+                if (contributor is ILilyNat1RerollProvider reroller &&
+                    reroller.TryRerollNat1(player, creature, rng, rerollFromQueue, out int newNatural))
+                {
+                    roll = roll with { NaturalRoll = newNatural };
+                    break;
+                }
+            }
+        }
+        return roll;
+    }
+
+    public static int GetAdvantage(Creature creature) =>
+        creature.GetPower<LilyAdvantagePower>()?.Amount ?? CalculateAdvantageLayers(creature);
+
+    internal static int CalculateAdvantageLayers(Creature creature) =>
+        LilyEnemyStatsDatabase.GetProfile(creature.Monster).Adv +
+        creature.Powers.OfType<ILilyAdvantageLayers>().Sum(p => p.AdvantageLayers);
+
+    // 比较掷骰者与对手的签名优势层数差值（roller - opponent），投掷 1 + |diff| 颗 d20。
+    // 指定优劣势效果保底提供 ±1（至少两骰）并保留更高的层数差；正负指定效果互相抵消返回 0（单骰）。
+    // 来自过往的列车对攻击与豁免强制施加至少 -1 劣势并保留更深的层数差。魅力检定与优势层数无关且指定效果不叠加骰数。
+    public static int GetAdvantageLevel(Player? player, Creature creature, LilyRollKind kind, Creature? opponent = null)
+    {
+        int adv = 0, dis = 0;
+        foreach (var provider in EnumeratePlayerAndCreatureContributors(player, creature).OfType<ILilyAdvantageProvider>())
+        {
+            adv += provider.GetAdvantageSources(player, creature, kind);
+            dis += provider.GetDisadvantageSources(player, creature, kind);
+        }
+        if (opponent != null && opponent != creature)
+        {
+            foreach (var provider in EnumeratePlayerAndCreatureContributors(opponent.Player, opponent).OfType<ILilyOpponentAdvantageProvider>())
+            {
+                adv += provider.GetOpponentAdvantageSources(opponent, creature, kind);
+                dis += provider.GetOpponentDisadvantageSources(opponent, creature, kind);
+            }
+        }
+
+        int stackDiff = kind == LilyRollKind.CharismaCheck
+            ? 0
+            : LilyDice.ResolveAdvantageLevel(GetAdvantage(creature), opponent == null ? 0 : GetAdvantage(opponent));
+
+        if ((kind is LilyRollKind.AttackRoll or LilyRollKind.Save) && creature.GetPowerAmount<LilyTrainDisadvantagePower>() > 0)
+        {
+            return Math.Min(-1, stackDiff);
+        }
+        if (adv > 0 || dis > 0)
+        {
+            if (adv == dis)
+            {
+                return 0;
+            }
+            if (adv > dis)
+            {
+                return kind == LilyRollKind.CharismaCheck ? 1 : Math.Max(1, stackDiff);
+            }
+            return kind == LilyRollKind.CharismaCheck ? -1 : Math.Min(-1, stackDiff);
+        }
+        return stackDiff;
+    }
+
+    public static LilyRollAdvantage GetAdvantageMode(Player? player, Creature creature, LilyRollKind kind, Creature? opponent = null) =>
+        LilyDice.ToRollAdvantage(GetAdvantageLevel(player, creature, kind, opponent));
+
+    public static int GetAttackAdvantageLevel(Player? player, Creature attacker, Creature? target) =>
+        GetAdvantageLevel(player, attacker, LilyRollKind.AttackRoll, target);
+
+    public static LilyRollAdvantage GetAttackAdvantageMode(Player? player, Creature attacker, Creature? target) =>
+        GetAdvantageMode(player, attacker, LilyRollKind.AttackRoll, target);
+
+    public static bool IsAttackMustCrit(Player? player, Creature attacker, Creature? target)
+    {
+        if (target == null)
+        {
+            return false;
+        }
+        foreach (AbstractModel contributor in EnumeratePlayerAndCreatureContributors(player, attacker))
+        {
+            if (contributor is ILilyGuaranteedCritProvider p && p.IsAttackGuaranteedCrit(player, attacker, target))
+            {
+                return true;
+            }
+        }
+        foreach (AbstractModel contributor in EnumeratePlayerAndCreatureContributors(target.Player, target))
+        {
+            if (contributor is ILilyGuaranteedCritProvider p && p.IsAttackGuaranteedCrit(player, attacker, target))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static int GetCharismaCheckAdvantageLevel(Player player) =>
+        GetAdvantageLevel(player, player.Creature, LilyRollKind.CharismaCheck);
+
+    public static LilyRollAdvantage GetCharismaCheckAdvantage(Player player) =>
+        GetAdvantageMode(player, player.Creature, LilyRollKind.CharismaCheck);
+
+    public static int RollCharismaBonus(Player player, Rng rng, bool consume = true)
+    {
+        int total = 0;
+        foreach (AbstractModel contributor in EnumeratePlayerAndCreatureContributors(player, player.Creature))
+        {
+            if (contributor is ILilyRollBonusProvider provider)
+            {
+                total += provider.RollCharismaBonus(player, rng, consume);
+            }
+        }
+        return total;
+    }
+
+    public static int RollAttackRollBonus(Player? player, Creature attacker, Rng rng)
+    {
+        int total = attacker.IsMonster && attacker.Player == null
+            ? LilyEnemyStatsDatabase.RollAttackBonusDice(attacker, rng)
+            : 0;
+        foreach (AbstractModel contributor in EnumeratePlayerAndCreatureContributors(player, attacker))
+        {
+            if (contributor is ILilyRollBonusProvider provider)
+            {
+                total += provider.RollAttackBonus(player, attacker, rng);
+            }
+        }
+        return total;
+    }
+
+    public static int RollDamageRollBonus(Player? player, Creature attacker, Creature? target, Rng rng, bool isCrit)
+    {
+        int total = 0;
+        bool hasPain = false;
+        List<AbstractModel> contributors = EnumeratePlayerAndCreatureContributors(player, attacker).ToList();
+        foreach (AbstractModel contributor in contributors)
+        {
+            if (contributor is ILilyRollBonusProvider provider)
+            {
+                total += provider.RollDamageBonus(player, attacker, target, rng, isCrit);
+            }
+            if (contributor is ILilyCharismaBonusToDamageMarker)
+            {
+                hasPain = true;
+            }
+        }
+
+        if (hasPain && player != null && attacker == player.Creature)
+        {
+            int charismaBonus = RollCharismaBonus(player, rng, consume: false);
+            if (charismaBonus > 0)
+            {
+                total += isCrit
+                    ? LilyDice.ScaleCritDamage(charismaBonus, GetCritDamageMultiplier(attacker))
+                    : charismaBonus;
+            }
+        }
+        return total;
+    }
+
+    private static IEnumerable<AbstractModel> EnumerateContributors(Creature creature)
+    {
+        return EnumeratePlayerAndCreatureContributors(creature.Player, creature);
+    }
+
+    private static IEnumerable<AbstractModel> EnumeratePlayerAndCreatureContributors(Player? player, Creature creature)
+    {
+        if (player != null)
+        {
+            foreach (RelicModel relic in player.Relics)
+            {
+                yield return relic;
+            }
+        }
+        foreach (PowerModel power in creature.Powers)
+        {
+            yield return power;
+        }
+    }
+}

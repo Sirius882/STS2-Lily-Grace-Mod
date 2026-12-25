@@ -1,0 +1,6 @@
+*.bat text eol=crlf
+*.cs text eol=lf
+*.json text eol=lf
+*.csproj text eol=lf
+*.spine-json filter=lfs diff=lfs merge=lfs -text
+*.obone filter=lfs diff=lfs merge=lfs -text

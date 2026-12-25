@@ -1,0 +1,324 @@
+{
+  "width": 1280,
+  "height": 720,
+  "frames": 1193,
+  "fps": 60,
+  "sha256": {
+    "lily.dll": "1f0de0d7cd527c79b3e5fd8bb6554e96981780b5af88c2f4cb6513fbe960cb24",
+    "lily.pck": "82b60f222f460880f517aa6894d698c737d2a726badd3dfc1fcb3e8a4666df75",
+    "lily.json": "b19815a48bb81747771ebc6ce630830c021a160ff32e3176db08ce1a36ba9d20",
+    "moods.mp4": "07ae5963292dfd560d0e415e02b7b1d894f101dd09595a34685efa6566848db4"
+  },
+  "segments": [
+    {
+      "section": "Warm",
+      "first": 0,
+      "end": 48,
+      "startSeconds": 0.0,
+      "states": {
+        "Warm": 48
+      }
+    },
+    {
+      "section": "blink",
+      "first": 48,
+      "end": 142,
+      "startSeconds": 0.8,
+      "states": {
+        "blink": 94
+      }
+    },
+    {
+      "section": "exit",
+      "first": 142,
+      "end": 157,
+      "startSeconds": 2.366667,
+      "states": {
+        "exit": 15
+      }
+    },
+    {
+      "section": "in-Defend",
+      "first": 157,
+      "end": 160,
+      "startSeconds": 2.616667,
+      "states": {
+        "in-Defend": 3
+      }
+    },
+    {
+      "section": "Calm",
+      "first": 160,
+      "end": 203,
+      "startSeconds": 2.666667,
+      "states": {
+        "Calm": 43
+      }
+    },
+    {
+      "section": "in-SurpriseStrike",
+      "first": 203,
+      "end": 206,
+      "startSeconds": 3.383333,
+      "states": {
+        "in-SurpriseStrike": 3
+      }
+    },
+    {
+      "section": "Cheer",
+      "first": 206,
+      "end": 249,
+      "startSeconds": 3.433333,
+      "states": {
+        "Cheer": 43
+      }
+    },
+    {
+      "section": "in-Strike",
+      "first": 249,
+      "end": 252,
+      "startSeconds": 4.15,
+      "states": {
+        "in-Strike": 3
+      }
+    },
+    {
+      "section": "Resolve",
+      "first": 252,
+      "end": 295,
+      "startSeconds": 4.2,
+      "states": {
+        "Resolve": 43
+      }
+    },
+    {
+      "section": "in-ThenCloseYourEyes",
+      "first": 295,
+      "end": 298,
+      "startSeconds": 4.916667,
+      "states": {
+        "in-ThenCloseYourEyes": 3
+      }
+    },
+    {
+      "section": "Sleep",
+      "first": 298,
+      "end": 341,
+      "startSeconds": 4.966667,
+      "states": {
+        "Sleep": 43
+      }
+    },
+    {
+      "section": "in-Recover",
+      "first": 341,
+      "end": 344,
+      "startSeconds": 5.683333,
+      "states": {
+        "in-Recover": 3
+      }
+    },
+    {
+      "section": "Tender",
+      "first": 344,
+      "end": 387,
+      "startSeconds": 5.733333,
+      "states": {
+        "Tender": 43
+      }
+    },
+    {
+      "section": "out-Defend",
+      "first": 387,
+      "end": 402,
+      "startSeconds": 6.45,
+      "states": {
+        "out-Defend": 15
+      }
+    },
+    {
+      "section": "in-Panic",
+      "first": 402,
+      "end": 405,
+      "startSeconds": 6.7,
+      "states": {
+        "in-Panic": 3
+      }
+    },
+    {
+      "section": "Surprised",
+      "first": 405,
+      "end": 448,
+      "startSeconds": 6.75,
+      "states": {
+        "Surprised": 43
+      }
+    },
+    {
+      "section": "in-StrongWill",
+      "first": 448,
+      "end": 451,
+      "startSeconds": 7.466667,
+      "states": {
+        "in-StrongWill": 3
+      }
+    },
+    {
+      "section": "Brave",
+      "first": 451,
+      "end": 494,
+      "startSeconds": 7.516667,
+      "states": {
+        "Brave": 43
+      }
+    },
+    {
+      "section": "in-Smell",
+      "first": 494,
+      "end": 497,
+      "startSeconds": 8.233333,
+      "states": {
+        "in-Smell": 3
+      }
+    },
+    {
+      "section": "Scent",
+      "first": 497,
+      "end": 540,
+      "startSeconds": 8.283333,
+      "states": {
+        "Scent": 43
+      }
+    },
+    {
+      "section": "in-GuiltyVerdict",
+      "first": 540,
+      "end": 543,
+      "startSeconds": 9.0,
+      "states": {
+        "in-GuiltyVerdict": 3
+      }
+    },
+    {
+      "section": "Stern",
+      "first": 543,
+      "end": 586,
+      "startSeconds": 9.05,
+      "states": {
+        "Stern": 43
+      }
+    },
+    {
+      "section": "in-EnderLilies",
+      "first": 586,
+      "end": 589,
+      "startSeconds": 9.766667,
+      "states": {
+        "in-EnderLilies": 3
+      }
+    },
+    {
+      "section": "Memory",
+      "first": 589,
+      "end": 632,
+      "startSeconds": 9.816667,
+      "states": {
+        "Memory": 43
+      }
+    },
+    {
+      "section": "out-Panic",
+      "first": 632,
+      "end": 647,
+      "startSeconds": 10.533333,
+      "states": {
+        "out-Panic": 15
+      }
+    },
+    {
+      "section": "in-SleepyPerfume",
+      "first": 647,
+      "end": 650,
+      "startSeconds": 10.783333,
+      "states": {
+        "in-SleepyPerfume": 3
+      }
+    },
+    {
+      "section": "Drowsy",
+      "first": 650,
+      "end": 806,
+      "startSeconds": 10.833333,
+      "states": {
+        "Drowsy": 156
+      }
+    },
+    {
+      "section": "in-MayMyReverieNeverEnd",
+      "first": 806,
+      "end": 809,
+      "startSeconds": 13.433333,
+      "states": {
+        "in-MayMyReverieNeverEnd": 3
+      }
+    },
+    {
+      "section": "Reverie",
+      "first": 809,
+      "end": 965,
+      "startSeconds": 13.483333,
+      "states": {
+        "Reverie": 156
+      }
+    },
+    {
+      "section": "in-TimeToWakeUp",
+      "first": 965,
+      "end": 968,
+      "startSeconds": 16.083333,
+      "states": {
+        "in-TimeToWakeUp": 3
+      }
+    },
+    {
+      "section": "Waking",
+      "first": 968,
+      "end": 1124,
+      "startSeconds": 16.133333,
+      "states": {
+        "Waking": 156
+      }
+    },
+    {
+      "section": "out-SleepyPerfume",
+      "first": 1124,
+      "end": 1139,
+      "startSeconds": 18.733333,
+      "states": {
+        "out-SleepyPerfume": 15
+      }
+    },
+    {
+      "section": "Pained",
+      "first": 1139,
+      "end": 1193,
+      "startSeconds": 18.983333,
+      "states": {
+        "Pained": 54
+      }
+    }
+  ],
+  "events": [],
+  "audio": "48 kHz mod Ogg files at observed game event frames and gains. No desktop capture.",
+  "gain": 0.87,
+  "source": {
+    "run": "oval196-faces/faces",
+    "sha256": {
+      "capture.mp4": "84365d641a0c68be472278ec743b367141b336a4d8d5f21c29de3921267c5ec3",
+      "timeline.tsv": "da463eebeeca11c0d74cccdaf5b0d636f7cc57585244907ed234f0ccf2ec8048",
+      "events.tsv": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "capture-hashes.json": "7ebca7aa5778fd44b151025058f79e865e9600925cebab4d6f86033f16a1651a",
+      "eye-transition.tsv": "0b7918019804d60149015c9e05c646cbe5250865e2e42e264c3c796673ba8204"
+    }
+  }
+}

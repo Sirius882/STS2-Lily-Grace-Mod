@@ -1,0 +1,215 @@
+{
+  "width": 1080,
+  "height": 790,
+  "frames": 5065,
+  "fps": 60,
+  "sha256": {
+    "lily.dll": "f8b9463a9537f9320fb09069b6762e857cfd84f1df98bf0a0a99a7030364dcf2",
+    "lily.pck": "8cad86c8426187f6688130d87125ffa43243ed7a05537c435c8cae5c57c42953",
+    "lily.json": "b19815a48bb81747771ebc6ce630830c021a160ff32e3176db08ce1a36ba9d20",
+    "native.mp4": "64cfab313233011dac2d479eeae0460bbaa83dc57f987dc5240d2b792414f3b2"
+  },
+  "segments": [
+    {
+      "section": "idle",
+      "first": 0,
+      "end": 972,
+      "startSeconds": 0.0,
+      "states": {
+        "idle_loop": 972
+      }
+    },
+    {
+      "section": "exhausted",
+      "first": 972,
+      "end": 1872,
+      "startSeconds": 16.2,
+      "states": {
+        "low_health_loop": 900
+      }
+    },
+    {
+      "section": "heal",
+      "first": 1872,
+      "end": 1927,
+      "startSeconds": 31.2,
+      "states": {
+        "idle_loop": 55
+      }
+    },
+    {
+      "section": "shoot",
+      "first": 1927,
+      "end": 2074,
+      "startSeconds": 32.116667,
+      "states": {
+        "attack": 83,
+        "idle_loop": 64
+      }
+    },
+    {
+      "section": "offer",
+      "first": 2074,
+      "end": 2213,
+      "startSeconds": 34.566667,
+      "states": {
+        "cast": 77,
+        "idle_loop": 62
+      }
+    },
+    {
+      "section": "hit",
+      "first": 2213,
+      "end": 2296,
+      "startSeconds": 36.883333,
+      "states": {
+        "hurt": 39,
+        "idle_loop": 44
+      }
+    },
+    {
+      "section": "fatigue",
+      "first": 2296,
+      "end": 2349,
+      "startSeconds": 38.266667,
+      "states": {
+        "low_health_loop": 53
+      }
+    },
+    {
+      "section": "tired-cast",
+      "first": 2349,
+      "end": 2473,
+      "startSeconds": 39.15,
+      "states": {
+        "cast": 77,
+        "low_health_loop": 47
+      }
+    },
+    {
+      "section": "tired-shot",
+      "first": 2473,
+      "end": 2608,
+      "startSeconds": 41.216667,
+      "states": {
+        "attack": 83,
+        "low_health_loop": 52
+      }
+    },
+    {
+      "section": "collapse",
+      "first": 2608,
+      "end": 2817,
+      "startSeconds": 43.466667,
+      "states": {
+        "die": 209
+      }
+    },
+    {
+      "section": "camp",
+      "first": 2817,
+      "end": 3748,
+      "startSeconds": 46.95,
+      "states": {
+        "rest_loop": 931
+      }
+    },
+    {
+      "section": "perfume",
+      "first": 3748,
+      "end": 4633,
+      "startSeconds": 62.466667,
+      "states": {
+        "relaxed_loop": 885
+      }
+    },
+    {
+      "section": "interrupt-lead",
+      "first": 4633,
+      "end": 4680,
+      "startSeconds": 77.216667,
+      "states": {
+        "idle_loop": 47
+      }
+    },
+    {
+      "section": "cancel-shot",
+      "first": 4680,
+      "end": 4700,
+      "startSeconds": 78.0,
+      "states": {
+        "attack": 20
+      }
+    },
+    {
+      "section": "stagger",
+      "first": 4700,
+      "end": 4765,
+      "startSeconds": 78.333333,
+      "states": {
+        "hurt": 39,
+        "idle_loop": 26
+      }
+    },
+    {
+      "section": "cancel-cast",
+      "first": 4765,
+      "end": 4796,
+      "startSeconds": 79.416667,
+      "states": {
+        "cast": 31
+      }
+    },
+    {
+      "section": "stagger-again",
+      "first": 4796,
+      "end": 4855,
+      "startSeconds": 79.933333,
+      "states": {
+        "hurt": 39,
+        "idle_loop": 20
+      }
+    },
+    {
+      "section": "fatal-draw",
+      "first": 4855,
+      "end": 4874,
+      "startSeconds": 80.916667,
+      "states": {
+        "attack": 19
+      }
+    },
+    {
+      "section": "interrupted-death",
+      "first": 4874,
+      "end": 5065,
+      "startSeconds": 81.233333,
+      "states": {
+        "die": 191
+      }
+    }
+  ],
+  "events": [
+    [
+      1956,
+      "shoot",
+      "lily_fire"
+    ],
+    [
+      2502,
+      "tired-shot",
+      "lily_fire"
+    ]
+  ],
+  "audio": "48 kHz mod Ogg files at observed game event frames and gains. No desktop capture.",
+  "gain": 0.87,
+  "source": {
+    "run": "iris196-reel/reel",
+    "sha256": {
+      "capture.mp4": "132ea0b5669df7e82aa9bb97628cadfebaf4bb87b843f2c496cad8feb7a07cc3",
+      "timeline.tsv": "e5aeea2472092bff2236fdd45a6f5f43ceb09e69484b308b953d551564dbb3a6",
+      "events.tsv": "bf865a7af332c651d57863170b48b74cc96fcaa0105312d6d29e922c47e9a4b3",
+      "capture-hashes.json": "02d86faec1535a0c4b59ae63b093897cd1a212a8804a13f93f5e21062399e2f2"
+    }
+  }
+}
