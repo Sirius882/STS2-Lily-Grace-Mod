@@ -24,9 +24,8 @@ public sealed class LilyShiftTheDice : LilyCardModel
     {
     }
 
-    // 暂用瓶中预言卡面作为占位图，待专属原图到位后替换。
     public override string PortraitPath =>
-        "res://lily/images/packed/card_portraits/lily/LilyBottledPortent.webp";
+        "res://lily/images/packed/card_portraits/lily/LilyShiftTheDice.webp";
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         LilyCardBuffHelpers.BuildStaticTips("LILY-PRE_ROLLED_DICE");

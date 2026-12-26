@@ -25,6 +25,7 @@ CENTERS = {
     "LilyThenCloseYourEyes": (0.5, 0.31),
     "LilyMassHeal": (0.46, 0.5),
     "LilyRestInEndlessLight": (0.21, 0.5),
+    "LilyShiftTheDice": (0.55, 0.48),
 }
 
 
