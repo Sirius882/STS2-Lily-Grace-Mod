@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -7,6 +8,7 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 
@@ -39,21 +41,19 @@ public sealed class LilyReady : LilyCardModel
         LilyPreRolledDiceController? queue = LilyPreRolledDiceController.GetFor(Owner);
         if (queue != null && queue.Queue.Count > 0)
         {
-            List<CardModel> choices = new(queue.Queue.Count);
-            for (int i = 0; i < queue.Queue.Count; i++)
+            List<int> picked = await Lily.Mechanics.LilyQueueInteractionSystem.RequestFreePickAsync(
+                Owner,
+                choiceContext,
+                queue,
+                minPick: 1,
+                maxPick: 1,
+                prompt: Lily.Mechanics.LilyQueueInteractionSystem.ResolveUiText(
+                    "QUEUE_OP_INVERT_PROMPT",
+                    "Click 1 die to invert (21 − x), then click Confirm"),
+                invertPreview: true);
+            if (picked.Count > 0)
             {
-                int val = queue.Queue[i];
-                LilyQueueSlotChoiceToken opt = (LilyQueueSlotChoiceToken)ModelDb.Card<LilyQueueSlotChoiceToken>().ToMutable();
-                opt.Owner = Owner;
-                opt.Configure(i, val, val == Lily.Mechanics.LilyDice.WildZeroDie ? 0 : 21 - val, isInvertMode: true);
-                choices.Add(opt);
-            }
-
-            CardSelectorPrefs prefs = new(SelectionScreenPrompt, 1, 1);
-            CardModel? picked = (await CardSelectCmd.FromSimpleGrid(choiceContext, choices, Owner, prefs)).FirstOrDefault();
-            if (picked is LilyQueueSlotChoiceToken slotChoice)
-            {
-                await queue.InvertDieAtAsync(choiceContext, slotChoice.SlotIndex, Owner.Creature);
+                await queue.InvertDieAtAsync(choiceContext, picked[0], Owner.Creature);
             }
         }
 
@@ -67,6 +67,7 @@ public sealed class LilyReady : LilyCardModel
 public sealed class LilyQueueSlotChoiceToken : LilyChoiceTokenCard
 {
     public int SlotIndex { get; private set; }
+    public int DieValue { get; private set; }
     public bool IsInvertMode { get; private set; }
 
     public override string PortraitPath => IsInvertMode
@@ -82,10 +83,28 @@ public sealed class LilyQueueSlotChoiceToken : LilyChoiceTokenCard
             new IntVar("ShowInvert", 0)
         };
 
+    public override string Title
+    {
+        get
+        {
+            if (IsCanonical)
+            {
+                return base.Title;
+            }
+            string? lang = LocManager.Instance?.Language;
+            if (string.Equals(lang, "zhs", StringComparison.OrdinalIgnoreCase))
+            {
+                return $"骰位 #{SlotIndex + 1}：{DieValue}";
+            }
+            return $"Slot #{SlotIndex + 1}: {DieValue}";
+        }
+    }
+
     public void Configure(int slotIndex, int value, int inverted, bool isInvertMode)
     {
         AssertMutable();
         SlotIndex = slotIndex;
+        DieValue = value;
         IsInvertMode = isInvertMode;
         DynamicVars["Position"].BaseValue = slotIndex + 1;
         DynamicVars["Value"].BaseValue = value;

@@ -240,13 +240,164 @@ public sealed class SculptPerfumeBlending : LilyAtlasCedarRelicBase
 }
 
 /// <summary>
-/// 3. Grape（葡萄）：魅力检定获得 +2d8 加值。
+/// 3. Grape（葡萄）：
+/// - 每拥有 3 件安魂可召唤遗物，战中魅力检定（CCiB）加值 +1；
+/// - 战斗中每打出一张描述包含“所有友方（all allies）”的卡牌，本场战斗剩余时间内战中魅力检定加值 +1。
 /// </summary>
 public sealed class Grape : LilyAtlasCedarRelicBase, ILilyRollBonusProvider
 {
-    public int RollCharismaBonus(Player player, Rng rng, bool consume)
+    public const int RelicsPerBonus = 3;
+
+    private int _combatAllAlliesBonus;
+
+    public override bool ShowCounter => true;
+
+    public override int DisplayAmount => GetTotalInBattleCharismaBonus();
+
+    protected override System.Collections.Generic.IEnumerable<MegaCrit.Sts2.Core.Localization.DynamicVars.DynamicVar> CanonicalVars =>
+        new MegaCrit.Sts2.Core.Localization.DynamicVars.DynamicVar[]
+        {
+            new MegaCrit.Sts2.Core.Localization.DynamicVars.IntVar("RelicBonus", 0),
+            new MegaCrit.Sts2.Core.Localization.DynamicVars.IntVar("CombatBonus", 0),
+            new MegaCrit.Sts2.Core.Localization.DynamicVars.IntVar("TotalBonus", 0)
+        };
+
+    protected override void DeepCloneFields()
     {
-        return IsMutable && Owner != null && player == Owner ? rng.NextInt(1, 9) + rng.NextInt(1, 9) : 0;
+        base.DeepCloneFields();
+        _combatAllAlliesBonus = 0;
+    }
+
+    protected override void AfterCloned()
+    {
+        base.AfterCloned();
+        SyncDynamicVars();
+    }
+
+    protected override System.Collections.Generic.IEnumerable<IHoverTip> ExtraHoverTips =>
+        VeilRelicHelpers.BuildCharismaTips();
+
+    public int GetRelicCountBonus()
+    {
+        if (!IsMutable || Owner == null)
+        {
+            return 0;
+        }
+        return Owner.Relics.OfType<LilyCapturedEnemyRelic>().Count() / RelicsPerBonus;
+    }
+
+    public int GetCombatAllAlliesBonus() => _combatAllAlliesBonus;
+
+    public int GetTotalInBattleCharismaBonus() => GetRelicCountBonus() + _combatAllAlliesBonus;
+
+    public void SyncDynamicVars()
+    {
+        int relicBonus = GetRelicCountBonus();
+        int combatBonus = _combatAllAlliesBonus;
+        if (DynamicVars.ContainsKey("RelicBonus"))
+        {
+            DynamicVars["RelicBonus"].BaseValue = relicBonus;
+        }
+        if (DynamicVars.ContainsKey("CombatBonus"))
+        {
+            DynamicVars["CombatBonus"].BaseValue = combatBonus;
+        }
+        if (DynamicVars.ContainsKey("TotalBonus"))
+        {
+            DynamicVars["TotalBonus"].BaseValue = relicBonus + combatBonus;
+        }
+    }
+
+    public override Task BeforeCombatStart()
+    {
+        _combatAllAlliesBonus = 0;
+        Status = RelicStatus.Normal;
+        SyncDynamicVars();
+        InvokeDisplayAmountChanged();
+        return Task.CompletedTask;
+    }
+
+    public override Task AfterCombatEnd(CombatRoom room)
+    {
+        _combatAllAlliesBonus = 0;
+        Status = RelicStatus.Normal;
+        SyncDynamicVars();
+        InvokeDisplayAmountChanged();
+        return Task.CompletedTask;
+    }
+
+    public override Task AfterCardPlayed(PlayerChoiceContext context, MegaCrit.Sts2.Core.Entities.Cards.CardPlay cardPlay)
+    {
+        if (!IsMutable ||
+            Owner == null ||
+            cardPlay?.Card == null ||
+            cardPlay.Card.Owner != Owner ||
+            !CombatManager.Instance.IsInProgress ||
+            CombatManager.Instance.IsOverOrEnding)
+        {
+            return Task.CompletedTask;
+        }
+        if (LilyStatService.IsAllAlliesCard(cardPlay.Card))
+        {
+            GrantCombatAllAlliesStack();
+        }
+        return Task.CompletedTask;
+    }
+
+    public static void RefreshAllForPlayer(Player? player)
+    {
+        if (player == null)
+        {
+            return;
+        }
+        foreach (Grape grape in player.Relics.OfType<Grape>())
+        {
+            if (grape.IsMutable)
+            {
+                grape.SyncDynamicVars();
+                grape.InvokeDisplayAmountChanged();
+            }
+        }
+    }
+
+    public static void OnAllAlliesCardPlayed(Player? player)
+    {
+        if (player == null || !CombatManager.Instance.IsInProgress || CombatManager.Instance.IsOverOrEnding)
+        {
+            return;
+        }
+        foreach (Grape grape in player.Relics.OfType<Grape>().ToList())
+        {
+            if (grape.IsMutable)
+            {
+                grape.GrantCombatAllAlliesStack();
+            }
+        }
+    }
+
+    private void GrantCombatAllAlliesStack()
+    {
+        _combatAllAlliesBonus++;
+        Status = RelicStatus.Active;
+        SyncDynamicVars();
+        InvokeDisplayAmountChanged();
+        Flash();
+        if (Owner != null)
+        {
+            LilyCalloutHelper.ShowKey(Owner.Creature, "GRAPE_CCIB_GAIN", ("Total", GetTotalInBattleCharismaBonus()));
+        }
+    }
+
+    public int RollInBattleCharismaBonus(Player player, Rng rng, bool consume)
+    {
+        if (!IsMutable || Owner == null || player != Owner)
+        {
+            return 0;
+        }
+        int total = GetTotalInBattleCharismaBonus();
+        SyncDynamicVars();
+        InvokeDisplayAmountChanged();
+        return total;
     }
 }
 
@@ -319,13 +470,14 @@ public sealed class Bewilderment : LilyAtlasCedarRelicBase, ILilyAdvantageProvid
 }
 
 /// <summary>
-/// 5. Garden in Heart（心中的花园）：莉莉的所有豁免检定获得优势。
+/// 5. Garden in Heart（心中的花园）：预掷骰队列始终至少包含 4 颗 ≥16 的骰子与 4 颗 ≤4 的骰子。
+/// 具体生成/补骰约束由 LilyPreRolledDiceController 查询 HasFor / 直接检测此遗物实现。
 /// </summary>
-public sealed class GardenInHeart : LilyAtlasCedarRelicBase, ILilyAdvantageProvider
+public sealed class GardenInHeart : LilyAtlasCedarRelicBase
 {
-    public int GetAdvantageSources(Player? player, Creature creature, LilyRollKind kind)
+    public static bool HasFor(Player? player)
     {
-        return IsMutable && Owner != null && player == Owner && kind == LilyRollKind.Save ? 1 : 0;
+        return player?.Relics.OfType<GardenInHeart>().Any() == true;
     }
 }
 
@@ -364,12 +516,14 @@ public sealed class CriticalVail : LilyAtlasCedarRelicBase
 }
 
 /// <summary>
-/// 9. Blue shirt（蓝色衣装）：你的暴击阈值 -1（同时适用于攻击检定与豁免技能）。
+/// 9. Blue shirt（蓝色衣装）：你的暴击阈值 -2（同时适用于攻击检定与敌方豁免检定）。
 /// </summary>
 public sealed class BlueShirt : LilyAtlasCedarRelicBase, ILilyStatModifier
 {
+    public const int CritThresholdReduction = 2;
+
     public int GetCritThresholdModifier(Creature owner) =>
-        IsMutable && Owner != null && owner == Owner.Creature ? -1 : 0;
+        IsMutable && Owner != null && owner == Owner.Creature ? -CritThresholdReduction : 0;
 }
 
 /// <summary>

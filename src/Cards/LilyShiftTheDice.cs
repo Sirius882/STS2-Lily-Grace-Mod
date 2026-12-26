@@ -55,23 +55,16 @@ public sealed class LilyShiftTheDice : LilyCardModel
             return;
         }
 
-        List<CardModel> choices = new(queue.Queue.Count);
-        for (int i = 0; i < queue.Queue.Count; i++)
+        (int IndexA, int IndexB)? pair = await LilyQueueInteractionSystem.RequestSwapTwoAsync(
+            Owner,
+            choiceContext,
+            queue,
+            LilyQueueInteractionSystem.ResolveUiText(
+                "QUEUE_OP_SWAP_TWO_PROMPT",
+                "Drag any die onto another die to swap them, then click Confirm"));
+        if (pair.HasValue)
         {
-            int val = queue.Queue[i];
-            LilyQueueSlotChoiceToken opt = (LilyQueueSlotChoiceToken)ModelDb.Card<LilyQueueSlotChoiceToken>().ToMutable();
-            opt.Owner = Owner;
-            opt.Configure(i, val, val == LilyDice.WildZeroDie ? 0 : 21 - val, isInvertMode: false);
-            choices.Add(opt);
-        }
-
-        CardSelectorPrefs prefs = new(SelectionScreenPrompt, 2, 2);
-        List<CardModel> picked = (await CardSelectCmd.FromSimpleGrid(choiceContext, choices, Owner, prefs)).ToList();
-        if (picked.Count == 2 &&
-            picked[0] is LilyQueueSlotChoiceToken a &&
-            picked[1] is LilyQueueSlotChoiceToken b)
-        {
-            await queue.SwapDiceAsync(choiceContext, a.SlotIndex, b.SlotIndex, Owner.Creature);
+            await queue.SwapDiceAsync(choiceContext, pair.Value.IndexA, pair.Value.IndexB, Owner.Creature);
         }
         await CardPileCmd.Draw(choiceContext, 1m, Owner);
     }

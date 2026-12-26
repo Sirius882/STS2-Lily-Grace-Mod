@@ -104,16 +104,15 @@ public sealed class LilySurpriseStrike : LilyCardModel
         bool toRightmost = false;
         if (IsUpgraded)
         {
-            LilySurpriseStrikeSideChoiceToken rightOpt = (LilySurpriseStrikeSideChoiceToken)ModelDb.Card<LilySurpriseStrikeSideChoiceToken>().ToMutable();
-            rightOpt.Owner = Owner;
-            rightOpt.Configure(lowestRaw, toRightmost: true);
-
-            LilySurpriseStrikeSideChoiceToken leftOpt = (LilySurpriseStrikeSideChoiceToken)ModelDb.Card<LilySurpriseStrikeSideChoiceToken>().ToMutable();
-            leftOpt.Owner = Owner;
-            leftOpt.Configure(lowestRaw, toRightmost: false);
-
-            CardModel? picked = await CardSelectCmd.FromChooseACardScreen(choiceContext, new CardModel[] { rightOpt, leftOpt }, Owner, canSkip: false);
-            toRightmost = picked is LilySurpriseStrikeSideChoiceToken sideChoice && sideChoice.ToRightmost;
+            toRightmost = await LilyQueueInteractionSystem.RequestPickEndSlotAsync(
+                Owner,
+                choiceContext,
+                queue,
+                lowestRaw,
+                LilyQueueInteractionSystem.ResolveUiText(
+                    "QUEUE_OP_PICK_END_PROMPT",
+                    $"Click the rightmost or leftmost slot to return die ({lowestRaw}), then click Confirm",
+                    ("Value", lowestRaw)));
         }
 
         await queue.PutBackDieAsync(choiceContext, lowestRaw, toRightmost, Owner.Creature);

@@ -839,11 +839,10 @@ def _grand_piano_profile(n: int = 44) -> list[tuple[float, float]]:
         (0.00, 0.00),
         (0.00, 1.08),
     ]
-    # Rounded tail end (x: 0 -> 0.40, peak y ~ 1.32)
-    tail = ip.bezier_points((0.00, 1.08), (0.04, 1.34), (0.42, 1.36), (0.50, 1.12), steps=14)
+    # Smooth rounded grand tail curving seamlessly into gentle concave bight (zero pinch/swallowtail when lid lifts!)
+    tail = ip.bezier_points((0.00, 1.08), (0.02, 1.34), (0.42, 1.38), (0.58, 1.06), steps=14)
     pts.extend(tail[1:])
-    # Iconic concave S-curve treble bight sweeping smoothly into treble cheek
-    bight = ip.bezier_points((0.50, 1.12), (0.58, 0.80), (0.94, 0.66), (1.00, 0.34), steps=18)
+    bight = ip.bezier_points((0.58, 1.06), (0.68, 0.86), (0.96, 0.68), (1.00, 0.34), steps=18)
     pts.extend(bight[1:])
     pts.append((1.00, 0.00))
     return pts
@@ -925,12 +924,19 @@ def draw_cherish_instrument_power() -> Image.Image:
         ip.draw_stroke(c, [pr0, pr1], ip.INK, 10)
         ip.draw_stroke(c, [pr0, pr1], ip.GOLD_HI, 4.5)
 
-    # 2. Soaring propped open grand piano lid (high 64° sail exposing lacquer underside clearly!)
-    lid_3d = [lid_pt(x, y, z_base=z_rim + 0.015, theta_deg=lid_theta) for (x, y) in profile]
+    # 2. Soaring propped open grand piano lid (clean smooth wing curve — zero pinch notch when foreshortened!)
+    lid_plan = [
+        (0.00, 0.00),
+        (0.00, 1.06),
+    ] + ip.bezier_points((0.00, 1.06), (0.04, 1.32), (0.44, 1.34), (0.64, 1.02), steps=14)[1:] \
+      + ip.bezier_points((0.64, 1.02), (0.86, 0.72), (1.00, 0.42), (1.00, 0.00), steps=14)[1:]
+    lid_3d = [lid_pt(x, y, z_base=z_rim + 0.015, theta_deg=lid_theta) for (x, y) in lid_plan]
     lid_2d = proj_list(lid_3d)
-    # Thick outer chamfered gold-beveled lid thickness rim
-    lid_outer_3d = [(x - 0.022, y + 0.008, z + 0.036) for (x, y, z) in lid_3d]
-    lid_outer_2d = proj_list(lid_outer_3d)
+    # Uniform smooth lacquer rim bevel (zero swallowtail notch at tip)
+    lid_outer_2d = [
+        (px, py) if i == 0 else (px - 5.0, py - 9.0)
+        for i, (px, py) in enumerate(lid_2d)
+    ]
     ip.draw_polygon(
         c, lid_outer_2d,
         [ip.GOLD_HI, ip.GOLD_MID, "#78405e", "#2b122b"],
@@ -958,9 +964,7 @@ def draw_cherish_instrument_power() -> Image.Image:
         proj(*lid_pt(0.55, 0.10, z_rim + 0.015, lid_theta)),
         proj(*lid_pt(0.32, 1.02, z_rim + 0.015, lid_theta)),
     )
-    # Crisp champagne-gold pinstripe tracing the sweeping curved lid rim
-    lid_trim = proj_list([lid_pt(x, y, z_base=z_rim + 0.017, theta_deg=lid_theta) for (x, y) in profile[2:]])
-    ip.draw_stroke(c, lid_trim, ip.GOLD_LIGHT, 4.5, opacity=0.92)
+    ip.draw_stroke(c, lid_2d[1:], ip.GOLD_LIGHT, 4.5, opacity=0.92)
 
     # 3. Piano soundbox outer rim wall (rich glossy burgundy-mahogany lacquer)
     rim_top_2d = proj_list([(x, y, z_rim) for (x, y) in profile])
@@ -1007,9 +1011,9 @@ def draw_cherish_instrument_power() -> Image.Image:
     ip.draw_stroke(c, proj_list([(x, y, z_rim) for (x, y) in bridge_curve]), [ip.GOLD_HI, ip.GOLD_MID], 4.8)
     ip.draw_stroke(c, rim_top_2d[1:], ip.GOLD_LIGHT, 4.2, opacity=0.88)
 
-    # 5. Gleaming brass prop stick seated cleanly from treble rim edge straight into underside of lid
-    prop_base = proj(0.86, 0.36, z_rim)
-    prop_top = proj(*lid_pt(0.82, 0.36, z_base=z_rim + 0.015, theta_deg=lid_theta))
+    # 5. Gleaming brass prop stick seated cleanly from treble rim edge straight into the raised lid edge!
+    prop_base = proj(0.90, 0.24, z_rim)
+    prop_top = proj(*lid_pt(0.96, 0.24, z_base=z_rim + 0.015, theta_deg=lid_theta))
     ip.draw_stroke(c, [prop_base, prop_top], ip.INK, 12)
     ip.draw_stroke(c, [prop_base, prop_top], [ip.GOLD_HI, ip.GOLD, ip.GOLD_DARK], 5.5, start=prop_top, end=prop_base)
     ip.draw_ellipse(c, (prop_base[0] - 6, prop_base[1] - 6, prop_base[0] + 6, prop_base[1] + 6), ip.GOLD_HI, edge=ip.INK, width=2.5)
@@ -1065,29 +1069,23 @@ def draw_cherish_instrument_power() -> Image.Image:
         ba, bb = xc - bk_w * 0.5, xc + bk_w * 0.5
         ip.draw_polygon(
             c, proj_list([(ba, bk_y0, bk_z_top), (bb, bk_y0, bk_z_top), (bb, bk_y0, z_key_top), (ba, bk_y0, z_key_top)]),
-            ["#442b52", "#170b21"], edge=ip.INK, width=4.0,
+            ["#5d3e6e", "#20102b"], edge=ip.INK, width=4.0,
         )
         ip.draw_polygon(
             c, proj_list([(bb, bk_y0, bk_z_top), (bb, ky1, bk_z_top), (bb, ky1, z_key_top), (bb, bk_y0, z_key_top)]),
-            ["#1e1029", "#0f0717"], edge=ip.INK, width=3.5,
+            ["#2c183b", "#11081a"], edge=ip.INK, width=3.5,
         )
         b_top = proj_list([(ba, bk_y0, bk_z_top), (bb, bk_y0, bk_z_top), (bb, ky1, bk_z_top), (ba, ky1, bk_z_top)])
-        ip.draw_polygon(c, b_top, ["#624275", "#291636", "#14091d"], start=b_top[0], end=b_top[3], edge=ip.INK, width=4.0)
-        ip.draw_stroke(c, [proj(ba + 0.012, bk_y0 + 0.014, bk_z_top), proj(bb - 0.012, bk_y0 + 0.014, bk_z_top)], "#d4bfeb", 2.6, opacity=0.78)
+        ip.draw_polygon(c, b_top, ["#78558f", "#341d42", "#170a21"], start=b_top[0], end=b_top[3], edge=ip.INK, width=4.0)
+        ip.draw_stroke(c, [proj(ba + 0.012, bk_y0 + 0.014, bk_z_top), proj(bb - 0.012, bk_y0 + 0.014, bk_z_top)], "#e0cef5", 2.8, opacity=0.84)
 
-    # 8. One bold golden eighth-note resting right ON the melody ribbon upper-right (unified single silhouette!)
+    # 8. One bold golden eighth-note resting right ON the melody ribbon upper-right (clean unified silhouette!)
     nx, ny = 406.0, 148.0
-    ip.draw_ellipse(c, (nx - 22, ny - 15, nx + 18, ny + 15), ip.GOLD_RAMP, edge=ip.INK, width=6)
-    ip.draw_stroke(c, [(nx + 14, ny - 2), (nx + 14, ny - 62)], ip.INK, 12)
-    ip.draw_stroke(c, [(nx + 14, ny - 2), (nx + 14, ny - 62)], ip.GOLD_LIGHT, 5.5)
-    flag_pts = ip.bezier_points((nx + 14, ny - 60), (nx + 44, ny - 50), (nx + 50, ny - 26), steps=14)
-    ip.draw_ribbon(c, flag_pts, [13, 9, 4], [ip.GOLD_HI, ip.GOLD, ip.GOLD_DARK], edge=ip.INK, edge_width=4)
-
-    # Subtle smaller note tucked onto left side of ribbon
-    nx2, ny2 = 128.0, 178.0
-    ip.draw_ellipse(c, (nx2 - 15, ny2 - 11, nx2 + 13, ny2 + 11), ip.GOLD_RAMP, edge=ip.INK, width=5)
-    ip.draw_stroke(c, [(nx2 + 10, ny2 - 1), (nx2 + 10, ny2 - 44), (nx2 + 30, ny2 - 34)], ip.INK, 10)
-    ip.draw_stroke(c, [(nx2 + 10, ny2 - 1), (nx2 + 10, ny2 - 44), (nx2 + 30, ny2 - 34)], ip.GOLD_LIGHT, 4.5)
+    ip.draw_ellipse(c, (nx - 24, ny - 16, nx + 18, ny + 16), ip.GOLD_RAMP, edge=ip.INK, width=6)
+    ip.draw_stroke(c, [(nx + 14, ny - 2), (nx + 14, ny - 64)], ip.INK, 13)
+    ip.draw_stroke(c, [(nx + 14, ny - 2), (nx + 14, ny - 64)], ip.GOLD_LIGHT, 5.8)
+    flag_pts = ip.bezier_points((nx + 14, ny - 62), (nx + 46, ny - 52), (nx + 52, ny - 26), steps=14)
+    ip.draw_ribbon(c, flag_pts, [14, 9, 4], [ip.GOLD_HI, ip.GOLD, ip.GOLD_DARK], edge=ip.INK, edge_width=4.5)
 
     ip.draw_glint(c, (292, 92), 22, 28, "#fffce6", glow=False)
     ip.draw_glint(c, (238, 224), 16, 20, "#fffdf0", glow=False)

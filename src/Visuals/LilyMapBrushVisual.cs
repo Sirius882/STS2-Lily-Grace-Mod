@@ -2,7 +2,7 @@ using Godot;
 
 namespace Lily.Visuals;
 
-/// <summary>莉莉地图画笔样式：黑-红-紫-白四段 Oklab 三次插值渐变，保留原版柔边遮罩纹理并适度加宽以消除半分辨率锯齿。</summary>
+/// <summary>莉莉地图画笔样式：红-紫-白三段 Oklab 三次插值渐变，保留原版柔边遮罩纹理并适度加宽以消除半分辨率锯齿。</summary>
 public static class LilyMapBrushVisual
 {
     public const float LineWidth = 6f;
@@ -11,8 +11,8 @@ public static class LilyMapBrushVisual
 
     public static Gradient BrushGradient => _gradient ??= new Gradient
     {
-        Offsets = [0f, 0.32f, 0.66f, 1f],
-        Colors = [new("0B060D"), new("C81E37"), new("7C32C4"), new("FFFFFF")],
+        Offsets = [0f, 0.5f, 1f],
+        Colors = [new("C81E37"), new("7C32C4"), new("FFFFFF")],
         InterpolationMode = Gradient.InterpolationModeEnum.Cubic,
         InterpolationColorSpace = Gradient.ColorSpace.Oklab,
     };

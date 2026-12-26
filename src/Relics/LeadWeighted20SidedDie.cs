@@ -265,6 +265,30 @@ public sealed class LeadWeighted20SidedDie : CustomRelicModel, ILilyRightClickRe
         }
     }
 
+    public void CommitAdjustmentLocalAndNet(
+        Player owner,
+        int queueIndex,
+        int delta,
+        int roundNumber,
+        int expectedValue)
+    {
+        if (RunManager.Instance != null &&
+            !RunManager.Instance.IsSingleplayerOrFakeMultiplayer &&
+            RunManager.Instance.NetService != null)
+        {
+            CustomMessageWrapper.Send(new LilyLeadDieModifyNetMessage
+            {
+                PlayerNetId = owner.NetId,
+                RoundNumber = roundNumber,
+                QueueIndex = queueIndex,
+                Delta = delta,
+                ExpectedValue = expectedValue
+            }, RunManager.Instance.NetService);
+        }
+
+        TaskHelper.RunSafely(ApplyDieAdjustmentAsync(owner, queueIndex, delta, roundNumber, expectedValue));
+    }
+
     internal async Task ApplyDieAdjustmentAsync(
         Player owner,
         int queueIndex,

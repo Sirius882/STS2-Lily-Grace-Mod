@@ -18,7 +18,7 @@ namespace Lily.Relics;
 
 /// <summary>
 /// 盛放的百合（凋零的百合经 奥罗巴斯之触 升级后的专属形态）：
-/// - 拾取时使调香瓶上限 +2，并将 白色头纱 替换为 黑色头纱；
+/// - 拾取时使调香瓶上限 +2，并将 白色头纱 替换为 黑色头纱（完整继承进度并触发 +5 积分）；
 /// - 进入休息处时回复最大生命值的 1/3；
 /// - 进行魅力检定（CCbB / CCiB）时获得优势。
 /// </summary>
@@ -61,7 +61,9 @@ public sealed class LilyInFullBloom : CustomRelicModel, ILilyAdvantageProvider
         WhiteVeil? whiteVeil = Owner.Relics.OfType<WhiteVeil>().FirstOrDefault();
         if (whiteVeil != null)
         {
-            await RelicCmd.Replace(whiteVeil, ModelDb.Relic<BlackVeil>().ToMutable());
+            BlackVeil blackVeil = (BlackVeil)ModelDb.Relic<BlackVeil>().ToMutable();
+            blackVeil.CopyProgressionFrom(whiteVeil);
+            await RelicCmd.Replace(whiteVeil, blackVeil);
         }
         else if (!Owner.Relics.OfType<BlackVeil>().Any())
         {

@@ -60,20 +60,19 @@ public sealed class LilyScienceInPeace : LilyCardModel
         }
 
         int cap = Math.Min(2, queue.Queue.Count);
-        List<CardModel> choices = new(cap + 1);
-        for (int n = 0; n <= cap; n++)
-        {
-            LilyQueueDiscardChoiceToken opt = (LilyQueueDiscardChoiceToken)ModelDb.Card<LilyQueueDiscardChoiceToken>().ToMutable();
-            opt.Owner = Owner;
-            opt.Configure(n, queue.Queue.Take(n).ToArray());
-            choices.Add(opt);
-        }
-
-        CardModel? picked = await CardSelectCmd.FromChooseACardScreen(choiceContext, choices, Owner, canSkip: true);
-        if (picked is LilyQueueDiscardChoiceToken choice && choice.DiscardCount > 0)
+        int discardCount = await LilyQueueInteractionSystem.RequestDiscardRightmostAsync(
+            Owner,
+            choiceContext,
+            queue,
+            maxDiscard: cap,
+            promptOverride: LilyQueueInteractionSystem.ResolveUiText(
+                "QUEUE_OP_DISCARD_SCIENCE_PROMPT",
+                $"Optionally discard up to 2 rightmost dice (+3 AC per die ≥{threshold}), then confirm",
+                ("Threshold", threshold)));
+        if (discardCount > 0)
         {
             Rng rng = LilyDice.GetDeterministicRng(CombatState?.RunState ?? Owner.RunState);
-            int[] discarded = await queue.DiscardRightmostAsync(choiceContext, choice.DiscardCount, rng, Owner.Creature);
+            int[] discarded = await queue.DiscardRightmostAsync(choiceContext, discardCount, rng, Owner.Creature);
             int bonusAc = 0;
             foreach (int raw in discarded)
             {

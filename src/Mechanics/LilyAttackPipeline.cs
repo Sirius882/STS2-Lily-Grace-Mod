@@ -525,8 +525,9 @@ public static class LilyAttackPipeline
                 else if (attacker.Monster is Lily.Monsters.LilyPhantomComrade phantom)
                 {
                     decimal rolledPhantomDamage = LilyDice.RollDamage(rng, phantom.DamageDice, isCrit: atkRoll.IsCrit, critMultiplier: critMult);
+                    int advBonus = LilyStatService.RollAdvantageDamageBonus(attacker, target, rng, atkRoll.IsCrit);
                     decimal delta = baseDamage - phantom.NominalDamage;
-                    strikeDamage = Math.Max(0m, rolledPhantomDamage + (atkRoll.IsCrit ? delta * critMult : delta));
+                    strikeDamage = Math.Max(0m, rolledPhantomDamage + advBonus + (atkRoll.IsCrit ? delta * critMult : delta));
                 }
                 else
                 {
@@ -579,12 +580,11 @@ public static class LilyAttackPipeline
                     LilyExplosiveBulletPower? explosiveBullet = attacker.GetPower<LilyExplosiveBulletPower>();
                     if (explosiveBullet != null && explosiveBullet.Amount > 0)
                     {
-                        await LilyTargetCritVulnerabilityPower.ApplyToTargetAsync(
+                        await explosiveBullet.ApplyHitToTargetAsync(
                             resolvedChoiceContext,
                             target,
                             attacker,
                             attacker.Player,
-                            explosiveBullet.Amount,
                             cardSource);
                     }
                 }

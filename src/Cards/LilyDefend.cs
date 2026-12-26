@@ -65,20 +65,18 @@ public sealed class LilyDefend : LilyCardModel
             return;
         }
 
-        List<CardModel> choices = new(2);
-        for (int n = 0; n <= 1; n++)
-        {
-            LilyQueueDiscardChoiceToken opt = (LilyQueueDiscardChoiceToken)ModelDb.Card<LilyQueueDiscardChoiceToken>().ToMutable();
-            opt.Owner = Owner;
-            opt.Configure(n, queue.Queue.Take(n).ToArray());
-            choices.Add(opt);
-        }
-
-        CardModel? picked = await CardSelectCmd.FromChooseACardScreen(choiceContext, choices, Owner, canSkip: true);
-        if (picked is LilyQueueDiscardChoiceToken choice && choice.DiscardCount > 0)
+        int discardCount = await LilyQueueInteractionSystem.RequestDiscardRightmostAsync(
+            Owner,
+            choiceContext,
+            queue,
+            maxDiscard: 1,
+            promptOverride: LilyQueueInteractionSystem.ResolveUiText(
+                "QUEUE_OP_DISCARD_DEFEND_PROMPT",
+                "Optionally discard the rightmost die, then click Confirm"));
+        if (discardCount > 0)
         {
             Rng rng = LilyDice.GetDeterministicRng(CombatState?.RunState ?? Owner.RunState);
-            await queue.DiscardRightmostAsync(choiceContext, 1, rng, Owner.Creature);
+            await queue.DiscardRightmostAsync(choiceContext, discardCount, rng, Owner.Creature);
         }
     }
 }

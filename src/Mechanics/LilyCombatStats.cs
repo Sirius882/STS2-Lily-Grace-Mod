@@ -5,6 +5,7 @@ using Lily.Powers;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Random;
 
@@ -120,6 +121,8 @@ public interface ILilyRollBonusProvider
     bool AlreadyAppliesToAttackRoll => false;
 
     int RollCharismaBonus(Player player, Rng rng, bool consume) => 0;
+    /// <summary>仅在战斗内魅力检定（CCiB、战斗内卡牌魅力检定及痛苦伤害映射）生效的加值（如葡萄 Grape）。</summary>
+    int RollInBattleCharismaBonus(Player player, Rng rng, bool consume) => 0;
     int RollAttackBonus(Player? player, Creature attacker, Rng rng) => 0;
     int RollDamageBonus(Player? player, Creature attacker, Creature? target, Rng rng, bool isCrit) => 0;
     int RollSaveBonus(Creature creature, Rng rng) => 0;
@@ -130,6 +133,13 @@ public interface ILilyRollBonusProvider
 /// 标记遗物/能力可将魅力检定加值同步应用到伤害检定（如 Pain）。
 /// </summary>
 public interface ILilyCharismaBonusToDamageMarker
+{
+}
+
+/// <summary>
+/// 标记卡牌描述涵盖“所有友方”（all allies），供葡萄（Grape）等遗物可靠识别。
+/// </summary>
+public interface ILilyAllAlliesCard
 {
 }
 
@@ -532,12 +542,19 @@ public static class LilyStatService
 
     internal static int CalculateAdvantageLayers(Creature creature) =>
         LilyEnemyStatsDatabase.GetProfile(creature.Monster).Adv +
-        creature.Powers.OfType<ILilyAdvantageLayers>().Sum(p => p.AdvantageLayers);
+        creature.Powers.OfType<ILilyAdvantageLayers>().Sum(p => p.AdvantageLayers) +
+        (creature.Player?.Relics.OfType<ILilyAdvantageLayers>().Sum(r => r.AdvantageLayers) ?? 0);
 
     // 比较掷骰者与对手的签名优势层数差值（roller - opponent），投掷 1 + |diff| 颗 d20。
     // 指定优劣势效果保底提供 ±1（至少两骰）并保留更高的层数差；正负指定效果互相抵消返回 0（单骰）。
     // 来自过往的列车对攻击与豁免强制施加至少 -1 劣势并保留更深的层数差。魅力检定与优势层数无关且指定效果不叠加骰数。
-    public static int GetAdvantageLevel(Player? player, Creature creature, LilyRollKind kind, Creature? opponent = null)
+    public static int GetAdvantageLevel(Player? player, Creature creature, LilyRollKind kind, Creature? opponent = null) =>
+        GetAdvantageLevelCore(player, creature, kind, opponent, opponentMonster: null);
+
+    public static int GetAdvantageLevelAgainstMonster(Player? player, Creature creature, LilyRollKind kind, MonsterModel? opponentMonster) =>
+        GetAdvantageLevelCore(player, creature, kind, opponent: null, opponentMonster);
+
+    private static int GetAdvantageLevelCore(Player? player, Creature creature, LilyRollKind kind, Creature? opponent, MonsterModel? opponentMonster)
     {
         int adv = 0, dis = 0;
         foreach (var provider in EnumeratePlayerAndCreatureContributors(player, creature).OfType<ILilyAdvantageProvider>())
@@ -554,9 +571,12 @@ public static class LilyStatService
             }
         }
 
+        int opponentAdv = opponent != null
+            ? GetAdvantage(opponent)
+            : (opponentMonster != null ? LilyEnemyStatsDatabase.GetProfile(opponentMonster).Adv : 0);
         int stackDiff = kind == LilyRollKind.CharismaCheck
             ? 0
-            : LilyDice.ResolveAdvantageLevel(GetAdvantage(creature), opponent == null ? 0 : GetAdvantage(opponent));
+            : LilyDice.ResolveAdvantageLevel(GetAdvantage(creature), opponentAdv);
 
         if ((kind is LilyRollKind.AttackRoll or LilyRollKind.Save) && creature.GetPowerAmount<LilyTrainDisadvantagePower>() > 0)
         {
@@ -615,7 +635,75 @@ public static class LilyStatService
     public static LilyRollAdvantage GetCharismaCheckAdvantage(Player player) =>
         GetAdvantageMode(player, player.Creature, LilyRollKind.CharismaCheck);
 
-    public static int RollCharismaBonus(Player player, Rng rng, bool consume = true)
+    private static readonly HashSet<string> KnownAllAlliesCardEntries = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "LILY_GROUP_HEAL",
+        "LILY_NONEXISTENT_WAR_ZONE",
+        "LILY_MASS_HEAL",
+        "LILY_A_THOUSAND_LIGHTS",
+        "LILY_DEATH_WARD",
+        "LILY_WISH",
+        "LILY-LILY_GROUP_HEAL",
+        "LILY-LILY_NONEXISTENT_WAR_ZONE",
+        "LILY-LILY_MASS_HEAL",
+        "LILY-LILY_A_THOUSAND_LIGHTS",
+        "LILY-LILY_DEATH_WARD",
+        "LILY-LILY_WISH"
+    };
+
+    private static readonly string[] AllAlliesPhrases =
+    {
+        "all allies",
+        "all your allies",
+        "所有友方",
+        "全体友方",
+        "全部友方",
+        "所有存活友方",
+        "全体队友"
+    };
+
+    /// <summary>
+    /// 判断卡牌是否属于描述中提及“所有友方”（all allies）的卡牌（供葡萄 Grape 等遗物使用）。
+    /// 优先检查 <see cref="ILilyAllAlliesCard"/> 标记接口与已知卡牌 ID，再回退到中英文原始文本匹配。
+    /// </summary>
+    public static bool IsAllAlliesCard(CardModel? card)
+    {
+        if (card == null)
+        {
+            return false;
+        }
+        if (card is ILilyAllAlliesCard)
+        {
+            return true;
+        }
+        if (KnownAllAlliesCardEntries.Contains(card.Id.Entry))
+        {
+            return true;
+        }
+        try
+        {
+            string desc = card.Description.GetRawText();
+            if (!string.IsNullOrEmpty(desc))
+            {
+                foreach (string phrase in AllAlliesPhrases)
+                {
+                    if (desc.Contains(phrase, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+        catch
+        {
+        }
+        return false;
+    }
+
+    public static int RollCharismaBonus(Player player, Rng rng, bool consume = true) =>
+        RollCharismaBonus(player, rng, consume, isInBattle: true);
+
+    public static int RollCharismaBonus(Player player, Rng rng, bool consume, bool isInBattle)
     {
         int total = 0;
         foreach (AbstractModel contributor in EnumeratePlayerAndCreatureContributors(player, player.Creature))
@@ -623,6 +711,10 @@ public static class LilyStatService
             if (contributor is ILilyRollBonusProvider provider)
             {
                 total += provider.RollCharismaBonus(player, rng, consume);
+                if (isInBattle)
+                {
+                    total += provider.RollInBattleCharismaBonus(player, rng, consume);
+                }
             }
         }
         return total;
@@ -643,7 +735,30 @@ public static class LilyStatService
         return total;
     }
 
-    public static int RollDamageRollBonus(Player? player, Creature attacker, Creature? target, Rng rng, bool isCrit)
+    /// <summary>
+    /// 相对优势伤害加值（角色基础.md §1，26-12-26.1）：攻击者优势层数每领先目标 1 层，伤害检定额外 +1d6；重击时按重击倍率缩放。
+    /// </summary>
+    public static int RollAdvantageDamageBonus(Creature attacker, Creature? target, Rng rng, bool isCrit)
+    {
+        if (target == null || target == attacker)
+        {
+            return 0;
+        }
+        int relativeAdv = Math.Max(0, GetAdvantage(attacker) - GetAdvantage(target));
+        if (relativeAdv <= 0)
+        {
+            return 0;
+        }
+        int bonus = LilyDice.RollDiceOnly(rng, new LilyDiceExpression(relativeAdv, 6));
+        int scaled = isCrit ? LilyDice.ScaleCritDamage(bonus, GetCritDamageMultiplier(attacker)) : bonus;
+        Log.Info($"[Lily Damage] Relative Advantage +{relativeAdv} ({attacker.Name} -> {target.Name}): +{relativeAdv}d6 => {bonus}{(isCrit ? $" (crit => {scaled})" : string.Empty)}");
+        return scaled;
+    }
+
+    public static int RollDamageRollBonus(Player? player, Creature attacker, Creature? target, Rng rng, bool isCrit) =>
+        RollDamageRollBonus(player, attacker, target, rng, isCrit, includeAdvantageBonus: true);
+
+    public static int RollDamageRollBonus(Player? player, Creature attacker, Creature? target, Rng rng, bool isCrit, bool includeAdvantageBonus)
     {
         int total = 0;
         bool hasPain = false;
@@ -669,6 +784,10 @@ public static class LilyStatService
                     ? LilyDice.ScaleCritDamage(charismaBonus, GetCritDamageMultiplier(attacker))
                     : charismaBonus;
             }
+        }
+        if (includeAdvantageBonus)
+        {
+            total += RollAdvantageDamageBonus(attacker, target, rng, isCrit);
         }
         return total;
     }

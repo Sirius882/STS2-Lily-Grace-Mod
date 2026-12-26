@@ -71,34 +71,19 @@ public sealed class LilyDreamPerfume : LilyCardModel
         }
 
         int cap = Math.Min(maxDiscard, queue.Queue.Count);
-        List<CardModel> choices = new(cap + 1);
-        for (int n = 0; n <= cap; n++)
-        {
-            LilyQueueDiscardChoiceToken opt = (LilyQueueDiscardChoiceToken)ModelDb.Card<LilyQueueDiscardChoiceToken>().ToMutable();
-            opt.Owner = Owner;
-            opt.Configure(n, queue.Queue.Take(n).ToArray());
-            choices.Add(opt);
-        }
-
-        CardModel? picked;
-        if (choices.Count <= 3)
-        {
-            picked = await CardSelectCmd.FromChooseACardScreen(choiceContext, choices, Owner, canSkip: true);
-        }
-        else
-        {
-            LocString header = new("lily_ui", "QUEUE_DISCARD_SELECT_HEADER");
-            if (!header.Exists())
-            {
-                header = new LocString("cards", "LILY-LILY_DREAM_PERFUME.title");
-            }
-            CardSelectorPrefs prefs = new(header, 0, 1);
-            picked = (await CardSelectCmd.FromSimpleGrid(choiceContext, choices, Owner, prefs)).FirstOrDefault();
-        }
-        if (picked is LilyQueueDiscardChoiceToken choice && choice.DiscardCount > 0)
+        int discardCount = await LilyQueueInteractionSystem.RequestDiscardRightmostAsync(
+            Owner,
+            choiceContext,
+            queue,
+            maxDiscard: cap,
+            promptOverride: LilyQueueInteractionSystem.ResolveUiText(
+                "QUEUE_OP_DISCARD_PERFUME_PROMPT",
+                $"Optionally discard up to {cap} rightmost dice (≤5 and ≥16 refunds 1 Energy), then confirm",
+                ("Max", cap)));
+        if (discardCount > 0)
         {
             Rng rng = LilyDice.GetDeterministicRng(CombatState?.RunState ?? Owner.RunState);
-            int[] discarded = await queue.DiscardRightmostAsync(choiceContext, choice.DiscardCount, rng, Owner.Creature);
+            int[] discarded = await queue.DiscardRightmostAsync(choiceContext, discardCount, rng, Owner.Creature);
             if (LilyDice.MatchesHighLowPair(discarded, lowMax: 5, highMin: 16))
             {
                 await PlayerCmd.GainEnergy(1m, Owner);
@@ -123,6 +108,30 @@ public sealed class LilyQueueDiscardChoiceToken : LilyChoiceTokenCard
             new IntVar("Count", 0),
             new StringVar("DiceText", "-")
         };
+
+    public override string Title
+    {
+        get
+        {
+            if (IsCanonical)
+            {
+                return base.Title;
+            }
+            string? lang = LocManager.Instance?.Language;
+            if (string.Equals(lang, "zhs", StringComparison.OrdinalIgnoreCase))
+            {
+                return DiscardCount == 0
+                    ? "不丢弃预掷骰"
+                    : $"丢弃 {DiscardCount} 颗预掷骰";
+            }
+            return DiscardCount switch
+            {
+                0 => "Keep All Dice",
+                1 => "Discard 1 Die",
+                _ => $"Discard {DiscardCount} Dice"
+            };
+        }
+    }
 
     public void Configure(int count, int[] diceValues)
     {

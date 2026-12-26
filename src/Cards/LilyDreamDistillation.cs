@@ -110,21 +110,21 @@ public sealed class LilyDreamDistillation : LilyCardModel
             LilyPreRolledDiceController? queue = LilyPreRolledDiceController.GetFor(Owner);
             if (queue != null && queue.Queue.Count > 0)
             {
-                List<CardModel> slotChoices = new(queue.Queue.Count);
-                for (int i = 0; i < queue.Queue.Count; i++)
+                int leftmostSlot = queue.Queue.Count - 1;
+                int? pickedIndex = await LilyQueueInteractionSystem.RequestClickMoveToSlotAsync(
+                    Owner,
+                    choiceContext,
+                    queue,
+                    destinationSlot: leftmostSlot,
+                    prompt: LilyQueueInteractionSystem.ResolveUiText(
+                        "QUEUE_OP_MOVE_LEFT_PROMPT",
+                        "Choose 1 die to move to the leftmost slot."),
+                    allowNoOp: false,
+                    canPickDie: null,
+                    highlightLeftmostDropZone: true);
+                if (pickedIndex.HasValue && pickedIndex.Value != leftmostSlot)
                 {
-                    int val = queue.Queue[i];
-                    LilyQueueSlotChoiceToken opt = (LilyQueueSlotChoiceToken)ModelDb.Card<LilyQueueSlotChoiceToken>().ToMutable();
-                    opt.Owner = Owner;
-                    opt.Configure(i, val, val == LilyDice.WildZeroDie ? 0 : 21 - val, isInvertMode: false);
-                    slotChoices.Add(opt);
-                }
-
-                CardSelectorPrefs prefs = new(SelectionScreenPrompt, 1, 1);
-                CardModel? chosenSlot = (await CardSelectCmd.FromSimpleGrid(choiceContext, slotChoices, Owner, prefs)).FirstOrDefault();
-                if (chosenSlot is LilyQueueSlotChoiceToken slotToken)
-                {
-                    await queue.MoveDieToAsync(choiceContext, slotToken.SlotIndex, queue.Queue.Count - 1, Owner.Creature);
+                    await queue.MoveDieToAsync(choiceContext, pickedIndex.Value, leftmostSlot, Owner.Creature);
                 }
             }
         }

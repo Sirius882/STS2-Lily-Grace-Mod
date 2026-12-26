@@ -22,7 +22,7 @@ namespace Lily.Cards;
 
 /// <summary>
 /// 55. Hollow Point（中空弹）：稀有能力，1 费；
-/// 当你的攻击命中敌人时，使该敌人在本轮剩余时间内受你触发的重击阈值 -2（升级后 -3，每次命中可叠加）。
+/// 每当你命中敌人时，使你对该敌人的重击阈值在本轮内 -1（升级后 -2），且在本场战斗剩余时间内 -1（每名敌人战斗内至多叠加 2 次，升级后 3 次）。
 /// </summary>
 public sealed class LilyHollowPoint : LilyCardModel
 {
@@ -35,16 +35,33 @@ public sealed class LilyHollowPoint : LilyCardModel
         "res://lily/images/packed/card_portraits/lily/LilyHollowPoint.webp";
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        new DynamicVar[] { new IntVar("CritReduction", 2) };
+        new DynamicVar[]
+        {
+            new IntVar("CritReduction", 1),
+            new IntVar("CombatCap", 2)
+        };
 
     protected override void OnUpgrade()
     {
         DynamicVars["CritReduction"].UpgradeValueBy(1m);
+        DynamicVars["CombatCap"].UpgradeValueBy(1m);
     }
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        int amount = IsUpgraded ? 3 : 2;
-        await PowerCmd.Apply<LilyExplosiveBulletPower>(choiceContext, Owner.Creature, amount, Owner.Creature, this);
+        int roundReduction = IsUpgraded ? 2 : 1;
+        int combatCap = IsUpgraded ? 3 : 2;
+        LilyExplosiveBulletPower? existing = Owner.Creature.GetPower<LilyExplosiveBulletPower>();
+        if (existing != null)
+        {
+            existing.ConfigureCombatCap(combatCap);
+            await PowerCmd.Apply(choiceContext, existing, Owner.Creature, roundReduction, Owner.Creature, this);
+        }
+        else
+        {
+            LilyExplosiveBulletPower power = (LilyExplosiveBulletPower)ModelDb.Power<LilyExplosiveBulletPower>().ToMutable();
+            power.ConfigureCombatCap(combatCap);
+            await PowerCmd.Apply(choiceContext, power, Owner.Creature, roundReduction, Owner.Creature, this);
+        }
     }
 }

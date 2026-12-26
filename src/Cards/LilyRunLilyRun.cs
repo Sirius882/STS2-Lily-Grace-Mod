@@ -69,40 +69,20 @@ public sealed class LilyRunLilyRun : LilyCardModel
         if (isAttackIntent && queue != null && queue.Queue.Count >= 2)
         {
             int srcCount = Math.Min(3, queue.Queue.Count);
-            List<CardModel> srcChoices = new(srcCount);
-            for (int i = 0; i < srcCount; i++)
+            (int FromIndex, int ToIndex)? moved = await LilyQueueInteractionSystem.RequestDragMoveAsync(
+                Owner,
+                choiceContext,
+                queue,
+                prompt: LilyQueueInteractionSystem.ResolveUiText(
+                    "QUEUE_OP_RUN_LILY_PROMPT",
+                    "Optionally drag one of the rightmost 3 dice to any slot, then click Confirm"),
+                allowNoOp: true,
+                canGrabDie: (idx, _) => idx < srcCount,
+                canDropAt: null,
+                highlightLeftmostDropZone: false);
+            if (moved.HasValue && moved.Value.FromIndex != moved.Value.ToIndex)
             {
-                int val = queue.Queue[i];
-                LilyQueueSlotChoiceToken opt = (LilyQueueSlotChoiceToken)ModelDb.Card<LilyQueueSlotChoiceToken>().ToMutable();
-                opt.Owner = Owner;
-                opt.Configure(i, val, val == LilyDice.WildZeroDie ? 0 : 21 - val, isInvertMode: false);
-                srcChoices.Add(opt);
-            }
-
-            CardModel? pickedSrc = await CardSelectCmd.FromChooseACardScreen(choiceContext, srcChoices, Owner, canSkip: true);
-            if (pickedSrc is LilyQueueSlotChoiceToken srcToken)
-            {
-                int qCount = queue.Queue.Count;
-                List<CardModel> dstChoices = new(qCount);
-                for (int dst = 0; dst < qCount; dst++)
-                {
-                    LilyQueuePositionChoiceToken posOpt = (LilyQueuePositionChoiceToken)ModelDb.Card<LilyQueuePositionChoiceToken>().ToMutable();
-                    posOpt.Owner = Owner;
-                    posOpt.Configure(dst, qCount, srcToken.SlotIndex, queue.Queue[srcToken.SlotIndex]);
-                    dstChoices.Add(posOpt);
-                }
-
-                LocString header = new("lily_ui", "QUEUE_POSITION_SELECT_HEADER");
-                if (!header.Exists())
-                {
-                    header = SelectionScreenPrompt;
-                }
-                CardSelectorPrefs prefs = new(header, 0, 1);
-                CardModel? pickedDst = (await CardSelectCmd.FromSimpleGrid(choiceContext, dstChoices, Owner, prefs)).FirstOrDefault();
-                if (pickedDst is LilyQueuePositionChoiceToken dstToken && dstToken.TargetIndex != srcToken.SlotIndex)
-                {
-                    await queue.MoveDieToAsync(choiceContext, srcToken.SlotIndex, dstToken.TargetIndex, Owner.Creature);
-                }
+                await queue.MoveDieToAsync(choiceContext, moved.Value.FromIndex, moved.Value.ToIndex, Owner.Creature);
             }
         }
 

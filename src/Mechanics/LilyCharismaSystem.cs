@@ -170,7 +170,7 @@ public static class LilyCharismaSystem
             int advLevel = lily.Relics.OfType<DreamsFromNetherYears>().Any()
                 ? 1
                 : LilyStatService.GetCharismaCheckAdvantageLevel(lily);
-            int bonus = LilyStatService.RollCharismaBonus(lily, rng, consume: false)
+            int bonus = LilyStatService.RollCharismaBonus(lily, rng, consume: false, isInBattle: false)
                 + LilyStatService.GetPreBattleCharismaFlatBonus(lily);
             LilyD20RollResult roll = LilyStatService.RollD20WithAdvantageLevel(lily, lily.Creature, rng, advLevel, modifier: bonus, dc: dc, usePreRolledQueue: false);
             bool success = roll.IsSuccess(useCriticalRules: true);
@@ -258,7 +258,7 @@ public static class LilyCharismaSystem
             }
             foreach (Creature enemy in enemies)
             {
-                await GrantCapturedEnemyRelicAsync(lily, enemy);
+                await GrantCapturedEnemyRelicAsync(lily, enemy, combatRoom.Encounter?.RoomType == RoomType.Boss ? RoomType.Boss : combatRoom.RoomType);
             }
         }
 
@@ -336,7 +336,7 @@ public static class LilyCharismaSystem
         {
             // 注意规则：即使莉莉已阵亡仍独立进行 CCiB
             int advLevel = LilyStatService.GetCharismaCheckAdvantageLevel(lily);
-            int bonus = LilyStatService.RollCharismaBonus(lily, rng, consume: true);
+            int bonus = LilyStatService.RollCharismaBonus(lily, rng, consume: true, isInBattle: true);
             LilyD20RollResult roll = LilyStatService.RollD20WithAdvantageLevel(lily, lily.Creature, rng, advLevel, modifier: bonus, dc: dc, usePreRolledQueue: true, queueOwner: lily);
             bool success = roll.IsSuccess(useCriticalRules: true);
 
@@ -346,7 +346,7 @@ public static class LilyCharismaSystem
 
             if (success && lily.Relics.OfType<Requiem>().Any())
             {
-                await GrantCapturedEnemyRelicAsync(lily, deadCreature);
+                await GrantCapturedEnemyRelicAsync(lily, deadCreature, enemyRoomType);
                 LilyCalloutHelper.ShowKey(
                     lily.Creature.IsAlive ? lily.Creature : deadCreature,
                     "CHARISMA_IN_PASS",
@@ -357,10 +357,18 @@ public static class LilyCharismaSystem
         }
     }
 
-    public static async Task<LilyCapturedEnemyRelic> GrantCapturedEnemyRelicAsync(Player lily, Creature enemy)
+    public static async Task<LilyCapturedEnemyRelic> GrantCapturedEnemyRelicAsync(
+        Player lily,
+        Creature enemy,
+        RoomType? enemyTierOverride = null)
     {
         LilyCapturedEnemyRelic captured = LilyCapturedEnemyRelic.CreateForEnemy(enemy);
         await RelicCmd.Obtain(captured, lily);
+        RoomType enemyTier = enemyTierOverride ??
+            (enemy.CombatState != null
+                ? ResolveEnemyRoomTypeForCcib(lily.RunState, enemy.CombatState)
+                : (lily.RunState.BaseRoom?.RoomType ?? RoomType.Monster));
+        LilyVeilBase.OnEnemyCaptured(lily, enemyTier);
         return captured;
     }
 

@@ -10,6 +10,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Random;
 
@@ -145,15 +146,87 @@ public sealed class LilyExpressBulletPower : CustomPowerModel, ILilyStatModifier
 }
 
 /// <summary>
-/// 中空弹（Hollow Point）：每次攻击命中目标后，在本轮剩余时间内使该敌人受你触发的重击阈值额外 -{Amount}（每次命中可叠加）。
+/// 中空弹（Hollow Point）：每次攻击命中目标后，在本轮剩余时间内使该敌人受你触发的重击阈值 -{Amount}，
+/// 并在本场战斗剩余时间内额外 -1（每名敌人战斗内至多叠加 {CombatCap} 层）。
 /// </summary>
 public sealed class LilyExplosiveBulletPower : CustomPowerModel
 {
+    private int _combatCap = 2;
+
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
     public override string CustomPackedIconPath => "res://lily/images/powers/explosive_bullet_power.png";
     public override string CustomBigIconPath => "res://lily/images/powers/explosive_bullet_power.png";
 
+    public int CombatCap
+    {
+        get => _combatCap;
+        private set
+        {
+            AssertMutable();
+            _combatCap = Math.Max(0, value);
+            SyncVars();
+        }
+    }
+
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+        new DynamicVar[] { new IntVar("CombatCap", 2) };
+
+    protected override void DeepCloneFields()
+    {
+        base.DeepCloneFields();
+        SyncVars();
+    }
+
+    public void ConfigureCombatCap(int cap)
+    {
+        CombatCap = Math.Max(_combatCap, cap);
+    }
+
+    private void SyncVars()
+    {
+        if (DynamicVars.ContainsKey("CombatCap"))
+        {
+            DynamicVars["CombatCap"].BaseValue = _combatCap;
+        }
+    }
+
+    /// <summary>
+    /// 命中敌人时同时施加本轮重击破绽（Amount）与本场战斗永久重击破绽（每次 +1，受 CombatCap 上限约束）。
+    /// </summary>
+    public async Task ApplyHitToTargetAsync(
+        PlayerChoiceContext choiceContext,
+        Creature target,
+        Creature attacker,
+        Player casterPlayer,
+        CardModel? cardSource)
+    {
+        if (!IsMutable || target.IsDead)
+        {
+            return;
+        }
+        if (Amount > 0)
+        {
+            await LilyTargetCritVulnerabilityPower.ApplyToTargetAsync(
+                choiceContext,
+                target,
+                attacker,
+                casterPlayer,
+                Amount,
+                cardSource);
+        }
+        if (_combatCap > 0)
+        {
+            await LilyHollowPointCombatCritPower.ApplyToTargetCappedAsync(
+                choiceContext,
+                target,
+                attacker,
+                casterPlayer,
+                1,
+                _combatCap,
+                cardSource);
+        }
+    }
 }
 
 /// <summary>

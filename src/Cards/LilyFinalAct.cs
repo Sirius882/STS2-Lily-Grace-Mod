@@ -68,35 +68,19 @@ public sealed class LilyFinalAct : LilyCardModel, ILilySharedAttackRollCard
         if (queue != null && queue.Queue.Count > 0)
         {
             int cap = Math.Min(xValue, queue.Queue.Count);
-            List<CardModel> choices = new(cap + 1);
-            for (int n = 0; n <= cap; n++)
-            {
-                LilyQueueDiscardChoiceToken opt = (LilyQueueDiscardChoiceToken)ModelDb.Card<LilyQueueDiscardChoiceToken>().ToMutable();
-                opt.Owner = Owner;
-                opt.Configure(n, queue.Queue.Take(n).ToArray());
-                choices.Add(opt);
-            }
-
-            CardModel? picked;
-            if (choices.Count <= 3)
-            {
-                picked = await CardSelectCmd.FromChooseACardScreen(choiceContext, choices, Owner, canSkip: true);
-            }
-            else
-            {
-                LocString header = new("lily_ui", "QUEUE_DISCARD_SELECT_HEADER");
-                if (!header.Exists())
-                {
-                    header = new LocString("cards", "LILY-LILY_FINAL_ACT.title");
-                }
-                CardSelectorPrefs prefs = new(header, 0, 1);
-                picked = (await CardSelectCmd.FromSimpleGrid(choiceContext, choices, Owner, prefs)).FirstOrDefault();
-            }
-
-            if (picked is LilyQueueDiscardChoiceToken choice && choice.DiscardCount > 0)
+            int discardCount = await LilyQueueInteractionSystem.RequestDiscardRightmostAsync(
+                Owner,
+                choiceContext,
+                queue,
+                maxDiscard: cap,
+                promptOverride: LilyQueueInteractionSystem.ResolveUiText(
+                    "QUEUE_OP_DISCARD_FINAL_ACT_PROMPT",
+                    $"Optionally discard up to {cap} rightmost dice, then click Confirm",
+                    ("Max", cap)));
+            if (discardCount > 0)
             {
                 Rng rng = LilyDice.GetDeterministicRng(CombatState?.RunState ?? Owner.RunState);
-                await queue.DiscardRightmostAsync(choiceContext, choice.DiscardCount, rng, Owner.Creature);
+                await queue.DiscardRightmostAsync(choiceContext, discardCount, rng, Owner.Creature);
             }
         }
 

@@ -1,0 +1,35 @@
+{
+  "sheet": "d20_spin_sheet.png",
+  "frame_count": 48,
+  "cols": 8,
+  "rows": 6,
+  "cell_width": 192,
+  "cell_height": 192,
+  "sheet_width": 1536,
+  "sheet_height": 1152,
+  "fps": 28,
+  "duration_s": 1.7143,
+  "loop": true,
+  "physics_model": "Coupled Gyroscopic Precession + Torque-Free Asymmetric Rigid Body (Euler/Poinsot Dzhanibekov)",
+  "seam_metrics": {
+    "orientation_closure_deg": 0.0,
+    "angular_velocity_closure_err": 9.478177549544182e-10,
+    "energy_rel_drift": 6.5681622573657215e-15,
+    "wrap_step_deg": 23.162,
+    "step_deg_range": [
+      20.65,
+      24.391
+    ],
+    "step_deg_mean": 22.698,
+    "max_spin_axis_sweep_deg": 163.13,
+    "rgba_rmse_adjacent_mean": 0.264,
+    "rgba_rmse_adjacent_range": [
+      0.24346,
+      0.28605
+    ],
+    "rgba_rmse_wrap": 0.28942,
+    "rgba_rmse_wrap_to_mean_ratio": 1.0963,
+    "min_border_margin_px": 7,
+    "clip_warnings": 0
+  }
+}

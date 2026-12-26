@@ -30,13 +30,20 @@ namespace Lily.Relics;
 public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenRelic
 {
     public const int QueueSize = 10;
+    public const int GardenMinHighCount = 4;
+    public const int GardenHighThreshold = 16;
+    public const int GardenMinLowCount = 4;
+    public const int GardenLowThreshold = 4;
 
     private List<int> _queue = new(QueueSize);
     private List<bool> _gateMarks = new(QueueSize);
+    private List<bool> _gardenMarks = new(QueueSize);
     private int _activeRoundNumber = -1;
     private int _gateMarksRoundNumber = -1;
 
     public static event Action? GlobalQueueStateChanged;
+    /// <summary>祈愿（Wish）选项 A 改写队列提交后触发，参数为实际发生变化的槽位索引列表。</summary>
+    public static event Action<IReadOnlyList<int>>? QueueRewritten;
 
     public override RelicRarity Rarity => RelicRarity.None;
     public override bool IsAllowedInShops => false;
@@ -50,6 +57,14 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
     public IReadOnlyList<bool> GateMarks => _gateMarks;
 
     public bool IsGateMarkedAt(int index) => index >= 0 && index < _gateMarks.Count && _gateMarks[index];
+
+    public IReadOnlyList<bool> GardenMarks => _gardenMarks;
+
+    public bool IsGardenMarkedAt(int index) => index >= 0 && index < _gardenMarks.Count && _gardenMarks[index];
+
+    public static bool HasGardenInHeart(ICombatState? combatState) =>
+        combatState != null && combatState.Players.Any(p =>
+            p.Creature.IsAlive && p.Relics.OfType<GardenInHeart>().Any());
 
     public int ActiveRoundNumber => _activeRoundNumber;
 
@@ -76,6 +91,7 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
         base.DeepCloneFields();
         _queue = _queue.ToList();
         _gateMarks = _gateMarks.ToList();
+        _gardenMarks = _gardenMarks.ToList();
     }
 
     public static LilyPreRolledDiceController GetOrAttach(Player player)
@@ -151,6 +167,7 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
         AssertMutable();
         _queue.Clear();
         _gateMarks.Clear();
+        _gardenMarks.Clear();
         _activeRoundNumber = combatState.RoundNumber;
         _gateMarksRoundNumber = -1;
         Rng rng = LilyDice.GetDeterministicRng(combatState.RunState);
@@ -158,9 +175,11 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
         {
             _queue.Add(rng.NextInt(1, 21));
             _gateMarks.Add(false);
+            _gardenMarks.Add(false);
         }
+        EnforceGardenInHeartFullQueue(combatState, rng);
         RefreshGateOfHeartMarks(combatState, rng);
-        Log.Debug($"[Lily Queue] Round {_activeRoundNumber} shared queue (R->L): [{string.Join(",", _queue)}] marks=[{string.Join(",", Enumerable.Range(0, _gateMarks.Count).Where(i => _gateMarks[i]))}]");
+        Log.Debug($"[Lily Queue] Round {_activeRoundNumber} shared queue (R->L): [{string.Join(",", _queue)}] marks=[{string.Join(",", Enumerable.Range(0, _gateMarks.Count).Where(i => _gateMarks[i]))}] garden=[{string.Join(",", Enumerable.Range(0, _gardenMarks.Count).Where(i => _gardenMarks[i]))}]");
         NotifyStateChanged();
     }
 
@@ -207,6 +226,137 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
     {
         while (_gateMarks.Count < _queue.Count) _gateMarks.Add(false);
         if (_gateMarks.Count > _queue.Count) _gateMarks.RemoveRange(_queue.Count, _gateMarks.Count - _queue.Count);
+        while (_gardenMarks.Count < _queue.Count) _gardenMarks.Add(false);
+        if (_gardenMarks.Count > _queue.Count) _gardenMarks.RemoveRange(_queue.Count, _gardenMarks.Count - _queue.Count);
+    }
+
+    private static bool IsGardenHigh(int value) => value >= GardenHighThreshold;
+    private static bool IsGardenLow(int value) => value != LilyDice.WildZeroDie && value <= GardenLowThreshold;
+
+    /// <summary>
+    /// 心中的花园（Garden in Heart）整队列规则：
+    /// 在回合开始与整队重掷时确定性地确保至少 4 颗骰子 ≥16 且至少 4 颗骰子 ≤4，
+    /// 绝不覆盖黄金零骰（0）；若非零槽位不足 8 颗则尽可能补足。
+    /// </summary>
+    private void EnforceGardenInHeartFullQueue(ICombatState? combatState, Rng rng)
+    {
+        EnsureMarksAligned();
+        if (!HasGardenInHeart(combatState) || _queue.Count == 0)
+        {
+            return;
+        }
+
+        List<int> highIndices = new();
+        List<int> lowIndices = new();
+        List<int> midIndices = new();
+        for (int i = 0; i < _queue.Count; i++)
+        {
+            int val = _queue[i];
+            if (val == LilyDice.WildZeroDie)
+            {
+                continue;
+            }
+            if (IsGardenHigh(val))
+            {
+                highIndices.Add(i);
+            }
+            else if (IsGardenLow(val))
+            {
+                lowIndices.Add(i);
+            }
+            else
+            {
+                midIndices.Add(i);
+            }
+        }
+
+        int highDeficit = Math.Max(0, GardenMinHighCount - highIndices.Count);
+        for (int n = 0; n < highDeficit; n++)
+        {
+            int idx;
+            if (midIndices.Count > 0)
+            {
+                int pick = rng.NextInt(0, midIndices.Count);
+                idx = midIndices[pick];
+                midIndices.RemoveAt(pick);
+            }
+            else if (lowIndices.Count > GardenMinLowCount)
+            {
+                int pick = rng.NextInt(0, lowIndices.Count);
+                idx = lowIndices[pick];
+                lowIndices.RemoveAt(pick);
+            }
+            else
+            {
+                break;
+            }
+            _queue[idx] = rng.NextInt(GardenHighThreshold, 21);
+            _gardenMarks[idx] = true;
+            highIndices.Add(idx);
+        }
+
+        int lowDeficit = Math.Max(0, GardenMinLowCount - lowIndices.Count);
+        for (int n = 0; n < lowDeficit; n++)
+        {
+            int idx;
+            if (midIndices.Count > 0)
+            {
+                int pick = rng.NextInt(0, midIndices.Count);
+                idx = midIndices[pick];
+                midIndices.RemoveAt(pick);
+            }
+            else if (highIndices.Count > GardenMinHighCount)
+            {
+                int pick = rng.NextInt(0, highIndices.Count);
+                idx = highIndices[pick];
+                highIndices.RemoveAt(pick);
+            }
+            else
+            {
+                break;
+            }
+            _queue[idx] = rng.NextInt(1, GardenLowThreshold + 1);
+            _gardenMarks[idx] = true;
+            lowIndices.Add(idx);
+        }
+    }
+
+    /// <summary>
+    /// 部分补骰时优先使用新补入的最左侧骰子弥补心中的花园高/低段缺口，不静默改写玩家未动过的现有骰子。
+    /// </summary>
+    private (int Value, bool GardenMarked) RollRefillDie(ICombatState? combatState, Rng rng)
+    {
+        if (!HasGardenInHeart(combatState))
+        {
+            return (rng.NextInt(1, 21), false);
+        }
+
+        int highCount = 0;
+        int lowCount = 0;
+        for (int i = 0; i < _queue.Count; i++)
+        {
+            int val = _queue[i];
+            if (IsGardenHigh(val))
+            {
+                highCount++;
+            }
+            else if (IsGardenLow(val))
+            {
+                lowCount++;
+            }
+        }
+
+        int highDeficit = Math.Max(0, GardenMinHighCount - highCount);
+        int lowDeficit = Math.Max(0, GardenMinLowCount - lowCount);
+        if (highDeficit > 0 && highDeficit >= lowDeficit)
+        {
+            return (rng.NextInt(GardenHighThreshold, 21), true);
+        }
+        if (lowDeficit > 0)
+        {
+            return (rng.NextInt(1, GardenLowThreshold + 1), true);
+        }
+        return (rng.NextInt(1, 21), false);
     }
 
     public void ClearQueue()
@@ -218,6 +368,7 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
         }
         _queue.Clear();
         _gateMarks.Clear();
+        _gardenMarks.Clear();
         _gateMarksRoundNumber = -1;
         NotifyStateChanged();
     }
@@ -226,6 +377,7 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
     {
         _queue.Clear();
         _gateMarks.Clear();
+        _gardenMarks.Clear();
         _activeRoundNumber = -1;
         _gateMarksRoundNumber = -1;
         if (IsCanonicalHolder(Owner?.Creature.CombatState))
@@ -274,6 +426,7 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
     {
         _queue.Clear();
         _gateMarks.Clear();
+        _gardenMarks.Clear();
         _activeRoundNumber = -1;
         _gateMarksRoundNumber = -1;
         NotifyStateChanged();
@@ -297,8 +450,9 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
         EnsureMarksAligned();
 
         anyGateMarked = false;
+        ICombatState? resolvedCombat = combatState ?? Owner?.Creature.CombatState;
         int[] taken = new int[count];
-        if (count <= _queue.Count)
+        if (count < _queue.Count)
         {
             for (int i = 0; i < count; i++)
             {
@@ -307,10 +461,13 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
             }
             _queue.RemoveRange(0, count);
             _gateMarks.RemoveRange(0, count);
+            _gardenMarks.RemoveRange(0, count);
             for (int i = 0; i < count; i++)
             {
-                _queue.Add(rng.NextInt(1, 21));
+                (int val, bool gardenMarked) = RollRefillDie(resolvedCombat, rng);
+                _queue.Add(val);
                 _gateMarks.Add(false);
+                _gardenMarks.Add(gardenMarked);
             }
         }
         else
@@ -327,11 +484,14 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
             }
             _queue.Clear();
             _gateMarks.Clear();
+            _gardenMarks.Clear();
             for (int i = 0; i < QueueSize; i++)
             {
                 _queue.Add(rng.NextInt(1, 21));
                 _gateMarks.Add(false);
+                _gardenMarks.Add(false);
             }
+            EnforceGardenInHeartFullQueue(resolvedCombat, rng);
         }
 
         NotifyStateChanged();
@@ -367,10 +527,14 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
         int[] discarded = _queue.Take(actual).ToArray();
         _queue.RemoveRange(0, actual);
         _gateMarks.RemoveRange(0, actual);
+        _gardenMarks.RemoveRange(0, actual);
+        ICombatState? combatState = actor?.CombatState ?? Owner?.Creature.CombatState;
         for (int i = 0; i < actual; i++)
         {
-            _queue.Add(rng.NextInt(1, 21));
+            (int val, bool gardenMarked) = RollRefillDie(combatState, rng);
+            _queue.Add(val);
             _gateMarks.Add(false);
+            _gardenMarks.Add(gardenMarked);
         }
         NotifyStateChanged();
         await NotifyQueueManipulatedAsync(choiceContext, actor);
@@ -393,10 +557,13 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
         toIndex = Math.Clamp(toIndex, 0, _queue.Count - 1);
         int die = _queue[fromIndex];
         bool mark = _gateMarks[fromIndex];
+        bool gardenMark = _gardenMarks[fromIndex];
         _queue.RemoveAt(fromIndex);
         _gateMarks.RemoveAt(fromIndex);
+        _gardenMarks.RemoveAt(fromIndex);
         _queue.Insert(toIndex, die);
         _gateMarks.Insert(toIndex, mark);
+        _gardenMarks.Insert(toIndex, gardenMark);
         NotifyStateChanged();
         await NotifyQueueManipulatedAsync(choiceContext, actor);
         return die;
@@ -412,6 +579,7 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
         if (_queue[index] != LilyDice.WildZeroDie)
         {
             _queue[index] = 21 - _queue[index];
+            _gardenMarks[index] = false;
         }
         NotifyStateChanged();
         await NotifyQueueManipulatedAsync(choiceContext, actor);
@@ -428,6 +596,7 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
         }
         (_queue[indexA], _queue[indexB]) = (_queue[indexB], _queue[indexA]);
         (_gateMarks[indexA], _gateMarks[indexB]) = (_gateMarks[indexB], _gateMarks[indexA]);
+        (_gardenMarks[indexA], _gardenMarks[indexB]) = (_gardenMarks[indexB], _gardenMarks[indexA]);
         NotifyStateChanged();
         await NotifyQueueManipulatedAsync(choiceContext, actor);
         return true;
@@ -442,11 +611,17 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
         Creature? actor = null)
     {
         AssertMutable();
+        EnsureMarksAligned();
         if (index < 0 || index >= _queue.Count)
         {
             return false;
         }
-        _queue[index] = LilyDice.ApplyDieDelta(_queue[index], delta, maxCap, preserveExisting20);
+        int nextValue = LilyDice.ApplyDieDelta(_queue[index], delta, maxCap, preserveExisting20);
+        if (nextValue != _queue[index])
+        {
+            _queue[index] = nextValue;
+            _gardenMarks[index] = false;
+        }
         NotifyStateChanged();
         await NotifyQueueManipulatedAsync(choiceContext, actor);
         return true;
@@ -473,10 +648,10 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
             return false;
         }
 
-        List<(int Value, bool Mark)> slice = new(actual);
+        List<(int Value, bool Mark, bool GardenMark)> slice = new(actual);
         for (int i = 0; i < actual; i++)
         {
-            slice.Add((_queue[i], _gateMarks[i]));
+            slice.Add((_queue[i], _gateMarks[i], _gardenMarks[i]));
         }
         // 从右（index 0）到左（index actual-1）降序 => 界面从左到右升序排列。
         slice.Sort((a, b) =>
@@ -488,12 +663,19 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
         for (int i = 0; i < actual; i++)
         {
             int val = slice[i].Value;
+            bool gardenMark = slice[i].GardenMark;
             if (boostDelta != 0 && i < boostCount)
             {
-                val = LilyDice.ApplyDieDelta(val, boostDelta, boostMaxCap, preserveExisting20);
+                int boosted = LilyDice.ApplyDieDelta(val, boostDelta, boostMaxCap, preserveExisting20);
+                if (boosted != val)
+                {
+                    gardenMark = false;
+                }
+                val = boosted;
             }
             _queue[i] = val;
             _gateMarks[i] = slice[i].Mark;
+            _gardenMarks[i] = gardenMark;
         }
 
         NotifyStateChanged();
@@ -504,6 +686,7 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
     public async Task<int> SetRightmostToZeroAsync(PlayerChoiceContext choiceContext, int count, Creature? actor = null)
     {
         AssertMutable();
+        EnsureMarksAligned();
         int actual = Math.Clamp(count, 0, _queue.Count);
         if (actual <= 0)
         {
@@ -512,10 +695,57 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
         for (int i = 0; i < actual; i++)
         {
             _queue[i] = LilyDice.WildZeroDie;
+            _gardenMarks[i] = false;
         }
         NotifyStateChanged();
         await NotifyQueueManipulatedAsync(choiceContext, actor);
         return actual;
+    }
+
+    /// <summary>
+    /// 供「祈愿（Wish）」选项 A 批量改写队列骰面：
+    /// 目标值为 -1 或 0 时保持该槽位原值不变（保留黄金零骰 0）；1..20 则改写至对应点数（暂不被心中的花园立刻覆盖）。
+    /// 返回实际发生变化的骰子数量；若至少有 1 颗发生变化，则触发 <see cref="QueueRewritten"/> 与队列操纵联动。
+    /// </summary>
+    public async Task<int> RewriteQueueValuesAsync(
+        PlayerChoiceContext choiceContext,
+        IReadOnlyList<int> targetValues,
+        Creature? actor = null)
+    {
+        AssertMutable();
+        EnsureMarksAligned();
+        if (targetValues == null || _queue.Count == 0 || targetValues.Count == 0)
+        {
+            return 0;
+        }
+
+        int count = Math.Min(_queue.Count, targetValues.Count);
+        List<int> changedIndices = new();
+        for (int i = 0; i < count; i++)
+        {
+            int requested = targetValues[i];
+            if (requested == -1 || requested == LilyDice.WildZeroDie)
+            {
+                continue;
+            }
+            int clamped = Math.Clamp(requested, 1, 20);
+            if (_queue[i] != clamped)
+            {
+                _queue[i] = clamped;
+                _gardenMarks[i] = false;
+                changedIndices.Add(i);
+            }
+        }
+
+        if (changedIndices.Count == 0)
+        {
+            return 0;
+        }
+
+        NotifyStateChanged();
+        QueueRewritten?.Invoke(changedIndices);
+        await NotifyQueueManipulatedAsync(choiceContext, actor);
+        return changedIndices.Count;
     }
 
     /// <summary>
@@ -529,10 +759,12 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
         {
             _queue.Insert(0, rawValue);
             _gateMarks.Insert(0, false);
+            _gardenMarks.Insert(0, false);
             if (_queue.Count > QueueSize)
             {
                 _queue.RemoveAt(_queue.Count - 1);
                 _gateMarks.RemoveAt(_gateMarks.Count - 1);
+                _gardenMarks.RemoveAt(_gardenMarks.Count - 1);
             }
         }
         else
@@ -541,11 +773,13 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
             {
                 _queue[_queue.Count - 1] = rawValue;
                 _gateMarks[_gateMarks.Count - 1] = false;
+                _gardenMarks[_gardenMarks.Count - 1] = false;
             }
             else
             {
                 _queue.Add(rawValue);
                 _gateMarks.Add(false);
+                _gardenMarks.Add(false);
             }
         }
         NotifyStateChanged();
@@ -564,6 +798,7 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
         bool markFromQueue = _gateMarks[queueIndex];
         _queue[queueIndex] = traySlot.Value;
         _gateMarks[queueIndex] = traySlot.IsGateMarked;
+        _gardenMarks[queueIndex] = false;
         traySlot.Value = fromQueue;
         traySlot.IsGateMarked = markFromQueue;
         NotifyStateChanged();

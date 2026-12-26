@@ -44,6 +44,23 @@ public static class LilyCombatSourceContext
         }
     }
 
+    private sealed class FallbackMonsterFrame : IDisposable
+    {
+        private readonly MonsterModel? _previousMonster;
+        private bool _disposed;
+
+        public FallbackMonsterFrame(MonsterModel? previous) => _previousMonster = previous;
+
+        public void Dispose()
+        {
+            if (!_disposed)
+            {
+                _currentFallbackMonster.Value = _previousMonster;
+                _disposed = true;
+            }
+        }
+    }
+
     private sealed class HealerNode
     {
         public readonly Player? Healer;
@@ -76,9 +93,13 @@ public static class LilyCombatSourceContext
     }
 
     private static readonly System.Threading.AsyncLocal<Creature?> _currentEnemyActor = new();
+    private static readonly System.Threading.AsyncLocal<MonsterModel?> _currentFallbackMonster = new();
     private static readonly System.Threading.AsyncLocal<HealerNode?> _currentHealerNode = new();
 
     public static Creature? CurrentEnemyActor => _currentEnemyActor.Value;
+    public static MonsterModel? CurrentFallbackMonster => _currentFallbackMonster.Value;
+    public static bool HasEnemySource =>
+        _currentEnemyActor.Value?.Side == CombatSide.Enemy || _currentFallbackMonster.Value != null;
     public static Player? CurrentHealer
     {
         get
@@ -97,6 +118,13 @@ public static class LilyCombatSourceContext
         Creature? prev = _currentEnemyActor.Value;
         _currentEnemyActor.Value = enemy;
         return new Frame(prev);
+    }
+
+    public static IDisposable EnterEnemyMonsterContext(MonsterModel monster)
+    {
+        MonsterModel? prev = _currentFallbackMonster.Value;
+        _currentFallbackMonster.Value = monster;
+        return new FallbackMonsterFrame(prev);
     }
 
     public static IDisposable EnterHealer(Player? healer)
@@ -136,7 +164,33 @@ public static class LilySavingThrowSystem
     {
         // 原版 StrengthPower / DexterityPower 的 PowerType 均为 Buff（AllowNegative=true），
         // 当施加值为负数时即为降低原版力量/敏捷，需要豁免（角色基础.md §6）。
-        return power is StrengthPower or DexterityPower ? amount < 0m : power.Type == PowerType.Debuff;
+        // 其余 Debuff 仅在增加层数（amount > 0）时属于施加负面效果；递减（PowerCmd.Decrement）不触发豁免。
+        return power is StrengthPower or DexterityPower ? amount < 0m : (power.Type == PowerType.Debuff && amount > 0m);
+    }
+
+    private static (Creature? Actor, MonsterModel? FallbackMonster) ResolveEnemySource(
+        Creature? explicitEnemy,
+        ICombatState? combat)
+    {
+        if (explicitEnemy?.Side == CombatSide.Enemy)
+        {
+            return (explicitEnemy, null);
+        }
+        Creature? ctxEnemy = LilyCombatSourceContext.CurrentEnemyActor;
+        if (ctxEnemy?.Side == CombatSide.Enemy)
+        {
+            return (ctxEnemy, null);
+        }
+        MonsterModel? fallback = LilyCombatSourceContext.CurrentFallbackMonster;
+        if (fallback != null && combat != null)
+        {
+            Creature? liveMatch = combat.Enemies.FirstOrDefault(e => e.IsAlive && e.Monster?.Id == fallback.Id);
+            if (liveMatch != null)
+            {
+                return (liveMatch, null);
+            }
+        }
+        return (null, fallback);
     }
 
     /// <summary>
@@ -159,11 +213,11 @@ public static class LilySavingThrowSystem
             return false;
         }
 
-        Creature? enemyActor = LilyCombatSourceContext.CurrentEnemyActor;
-        bool isEnemySourced = enemyActor?.Side == CombatSide.Enemy && explicitCreator == null;
+        ICombatState? combat = card.CombatState ?? card.Owner.Creature.CombatState;
+        (Creature? enemyActor, MonsterModel? fallbackMonster) = ResolveEnemySource(explicitEnemy: null, combat);
+        bool isEnemySourced = (enemyActor != null || fallbackMonster != null) && explicitCreator == null;
         if (!isEnemySourced && explicitCreator == null && card.Type is CardType.Status or CardType.Curse && CombatManager.Instance.IsInProgress)
         {
-            ICombatState? combat = card.CombatState ?? card.Owner.Creature.CombatState;
             bool duringEnemyTurnOrAttack = combat != null &&
                 (combat.CurrentSide == CombatSide.Enemy || combat.Allies.Any(a => a.IsAttacking));
             isEnemySourced = duringEnemyTurnOrAttack;
@@ -181,15 +235,20 @@ public static class LilySavingThrowSystem
         }
 
         Creature target = card.Owner.Creature;
-        int dc = enemyActor != null ? LilyEnemyStatsDatabase.GetDc(enemyActor) : 0;
+        int dc = enemyActor != null
+            ? LilyEnemyStatsDatabase.GetDc(enemyActor)
+            : (fallbackMonster != null ? LilyEnemyStatsDatabase.GetProfile(fallbackMonster).DcModifier : 0);
         Rng rng = LilyDice.GetDeterministicRng(card.CombatState?.RunState ?? card.Owner.RunState, rngOverride);
         int bonus = LilyStatService.GetSaveBonus(target) + LilyStatService.RollSaveBonus(target, rng);
-        int advLevel = LilyStatService.GetAdvantageLevel(target.Player, target, LilyRollKind.Save, enemyActor);
+        int advLevel = enemyActor != null
+            ? LilyStatService.GetAdvantageLevel(target.Player, target, LilyRollKind.Save, enemyActor)
+            : LilyStatService.GetAdvantageLevelAgainstMonster(target.Player, target, LilyRollKind.Save, fallbackMonster);
 
         LilyD20RollResult roll = LilyStatService.RollD20WithAdvantageLevel(card.Owner, target, rng, advLevel, bonus, dc);
         bool saved = roll.IsSuccess(useCriticalRules: true);
 
-        Log.Info($"[Lily Save] {target.Name} vs {card.Id.Entry} ({pileType}) rolled {roll.NaturalRoll}+{bonus}={roll.Total}{roll.FormatDiceSuffix()} vs DC {dc} => {(saved ? "NEGATED" : "FAILED")}");
+        string sourceName = enemyActor?.Name ?? fallbackMonster?.Id.Entry ?? "unknown";
+        Log.Info($"[Lily Save] {target.Name} vs {card.Id.Entry} ({pileType}, src={sourceName}) rolled {roll.NaturalRoll}+{bonus}={roll.Total}{roll.FormatDiceSuffix()} vs DC {dc} => {(saved ? "NEGATED" : "FAILED")}");
 
         if (saved)
         {
@@ -215,11 +274,8 @@ public static class LilySavingThrowSystem
             return false;
         }
 
-        Creature? enemyActor = applier?.Side == CombatSide.Enemy
-            ? applier
-            : LilyCombatSourceContext.CurrentEnemyActor;
-
-        if (enemyActor == null || enemyActor.Side != CombatSide.Enemy)
+        (Creature? enemyActor, MonsterModel? fallbackMonster) = ResolveEnemySource(applier, target.CombatState);
+        if (enemyActor == null && fallbackMonster == null)
         {
             return false;
         }
@@ -235,15 +291,20 @@ public static class LilySavingThrowSystem
             return true;
         }
 
-        int dc = LilyEnemyStatsDatabase.GetDc(enemyActor);
+        int dc = enemyActor != null
+            ? LilyEnemyStatsDatabase.GetDc(enemyActor)
+            : LilyEnemyStatsDatabase.GetProfile(fallbackMonster).DcModifier;
         Rng rng = LilyDice.GetDeterministicRng(target.CombatState?.RunState ?? target.Player.RunState, rngOverride);
         int bonus = LilyStatService.GetSaveBonus(target) + LilyStatService.RollSaveBonus(target, rng);
-        int advLevel = LilyStatService.GetAdvantageLevel(target.Player, target, LilyRollKind.Save, enemyActor);
+        int advLevel = enemyActor != null
+            ? LilyStatService.GetAdvantageLevel(target.Player, target, LilyRollKind.Save, enemyActor)
+            : LilyStatService.GetAdvantageLevelAgainstMonster(target.Player, target, LilyRollKind.Save, fallbackMonster);
 
         LilyD20RollResult roll = LilyStatService.RollD20WithAdvantageLevel(target.Player, target, rng, advLevel, bonus, dc);
         bool saved = roll.IsSuccess(useCriticalRules: true);
 
-        Log.Info($"[Lily Save] {target.Name} vs {power.Id.Entry} ({amount}) rolled {roll.NaturalRoll}+{bonus}={roll.Total}{roll.FormatDiceSuffix()} vs DC {dc} => {(saved ? "NEGATED" : "FAILED")}");
+        string sourceName = enemyActor?.Name ?? fallbackMonster?.Id.Entry ?? "unknown";
+        Log.Info($"[Lily Save] {target.Name} vs {power.Id.Entry} ({amount}, src={sourceName}) rolled {roll.NaturalRoll}+{bonus}={roll.Total}{roll.FormatDiceSuffix()} vs DC {dc} => {(saved ? "NEGATED" : "FAILED")}");
 
         if (saved)
         {
@@ -309,15 +370,16 @@ public static class LilySavingThrowSystem
         int finalDc = spec.BaseDc + LilyStatService.GetDcModifier(caster);
         Rng rng = LilyDice.GetDeterministicRng(card.CombatState?.RunState ?? card.Owner.RunState, rngOverride);
 
-        // AoE 或单体统一在此先掷出基础伤害值一次
+        // AoE 或单体统一在此先掷出基础伤害值一次；相对优势的 +1d6 加值按各自目标差值单独结算
         int rolledBaseDamage = spec.AoEDamageDice.HasValue
             ? LilyDice.RollDamage(rng, spec.AoEDamageDice.Value, isCrit: false)
             : Math.Max(0, spec.FlatFallbackDamage);
+        bool hasDamageRoll = spec.AoEDamageDice.HasValue || rolledBaseDamage > 0;
 
-        if (spec.AoEDamageDice.HasValue || rolledBaseDamage > 0)
+        if (hasDamageRoll)
         {
             rolledBaseDamage = Math.Max(0, rolledBaseDamage +
-                LilyStatService.RollDamageRollBonus(card.Owner, caster, cardPlay.Target, rng, isCrit: false));
+                LilyStatService.RollDamageRollBonus(card.Owner, caster, target: null, rng, isCrit: false, includeAdvantageBonus: false));
         }
 
         List<LilySaveTargetResult> outcomes = new();
@@ -336,11 +398,16 @@ public static class LilySavingThrowSystem
             bool saved = !isCrit && roll.IsSuccess(useCriticalRules: true);
             Log.Info($"[Lily Save] {target.Name} vs {card.Id.Entry} rolled {roll.NaturalRoll}+{roll.Modifier}={roll.Total}{roll.FormatDiceSuffix()} vs DC {roll.Dc} => {(isCrit ? "CRIT FAIL" : saved ? "SAVED" : "FAIL")}");
 
+            bool willApplyDamage = hasDamageRoll && (isCrit || !saved || spec.OnSaveSuccess != LilySaveSuccessEffect.NoDamage);
+            int targetBaseDamage = willApplyDamage
+                ? Math.Max(0, rolledBaseDamage + LilyStatService.RollAdvantageDamageBonus(caster, target, rng, isCrit: false))
+                : rolledBaseDamage;
+
             int damageForTarget;
             if (isCrit)
             {
                 LilyCalloutHelper.ShowKey(caster, "ROLL_CRIT_CALLOUT");
-                damageForTarget = LilyDice.ScaleCritDamage(rolledBaseDamage, LilyStatService.GetCritDamageMultiplier(caster));
+                damageForTarget = LilyDice.ScaleCritDamage(targetBaseDamage, LilyStatService.GetCritDamageMultiplier(caster));
             }
             else
             {
@@ -348,11 +415,11 @@ public static class LilySavingThrowSystem
                     ? spec.OnSaveSuccess switch
                     {
                         LilySaveSuccessEffect.NoDamage => 0,
-                        LilySaveSuccessEffect.HalfDamage => rolledBaseDamage / 2,
-                        LilySaveSuccessEffect.FullDamage => rolledBaseDamage,
+                        LilySaveSuccessEffect.HalfDamage => targetBaseDamage / 2,
+                        LilySaveSuccessEffect.FullDamage => targetBaseDamage,
                         _ => 0
                     }
-                    : rolledBaseDamage;
+                    : targetBaseDamage;
             }
 
             if (damageForTarget > 0)

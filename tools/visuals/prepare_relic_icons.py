@@ -18,6 +18,8 @@ RELICS = {
     "atlas_cedar": ("大西洋雪松", 116),
     "lead_weighted_20_sided_die": ("灌铅二十面骰", 108),
     "perfumers_notes": ("调香手记", 116),
+    "white_veil": ("白色头纱", 118),
+    "black_veil": ("黑色头纱", 118),
 }
 
 

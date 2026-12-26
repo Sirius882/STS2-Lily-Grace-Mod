@@ -819,7 +819,7 @@ namespace Lily.Patches;
             CardModel? cardSource,
             ref Task<int> __result)
         {
-            if (CombatManager.Instance.IsEnding || choiceContext is ThrowingPlayerChoiceContext || power.Owner == null)
+            if (CombatManager.Instance.IsEnding || power.Owner == null)
             {
                 return true;
             }
@@ -943,7 +943,7 @@ namespace Lily.Patches;
             out IReadOnlyList<CardPileAddResult>? __state)
         {
             __state = null;
-            if (LilyCombatSourceContext.CurrentEnemyActor == null)
+            if (!LilyCombatSourceContext.HasEnemySource)
             {
                 return true;
             }
@@ -1360,20 +1360,33 @@ namespace Lily.Patches;
     }
 
     /// <summary>
-    /// 防止敌方攻击带 PersonalHivePower 的召唤友方（如 Entomancer）或非 Osty 友方召唤物攻击带 PersonalHivePower 的敌人时，
+    /// 1) 防止敌方攻击带 PersonalHivePower 的召唤友方（如 Entomancer）或非 Osty 友方召唤物攻击带 PersonalHivePower 的敌人时，
     /// 因 dealer.Player 为空传入 CreateCard&lt;Dazed&gt;(null) 导致 CardPileCmd.AddGeneratedCardsToCombat 抛出 NRE。
+    /// 2) 敌方 PersonalHivePower 在玩家/召唤物回合反塞眩晕牌时补挂敌方行动上下文（CurrentEnemyActor = power.Owner），
+    /// 避免豁免检定因缺少来源敌人误用 DC 0 与 adv 0 而几乎必然抵消。
     /// </summary>
     [HarmonyPatch(
         typeof(MegaCrit.Sts2.Core.Models.Powers.PersonalHivePower),
         nameof(MegaCrit.Sts2.Core.Models.Powers.PersonalHivePower.AfterDamageReceived))]
     internal static class PersonalHivePowerNullDealerGuardPatch
     {
+        private static readonly System.Threading.AsyncLocal<int> ReentryDepth = new();
+
         [HarmonyPrefix]
         private static bool Prefix(
+            MegaCrit.Sts2.Core.Models.Powers.PersonalHivePower __instance,
+            PlayerChoiceContext choiceContext,
+            Creature target,
+            [HarmonyArgument(2)] DamageResult damageResult,
             ValueProp props,
             ref Creature? dealer,
+            CardModel? cardSource,
             ref Task __result)
         {
+            if (ReentryDepth.Value > 0)
+            {
+                return true;
+            }
             if (dealer is not Creature d || !props.IsPoweredAttack())
             {
                 return true;
@@ -1383,11 +1396,364 @@ namespace Lily.Patches;
                 if (d.PetOwner?.Creature is Creature petOwnerCreature && petOwnerCreature.Player != null)
                 {
                     dealer = petOwnerCreature;
-                    return true;
                 }
-                __result = Task.CompletedTask;
+                else
+                {
+                    __result = Task.CompletedTask;
+                    return false;
+                }
+            }
+            if (__instance.Owner?.Side == CombatSide.Enemy && target == __instance.Owner)
+            {
+                __result = RunWithEnemyContextAsync(__instance, choiceContext, target, damageResult, props, dealer, cardSource);
                 return false;
             }
             return true;
+        }
+
+        private static async Task RunWithEnemyContextAsync(
+            MegaCrit.Sts2.Core.Models.Powers.PersonalHivePower power,
+            PlayerChoiceContext choiceContext,
+            Creature target,
+            DamageResult damageResult,
+            ValueProp props,
+            Creature dealer,
+            CardModel? cardSource)
+        {
+            ReentryDepth.Value++;
+            using (LilyCombatSourceContext.EnterEnemyAction(power.Owner))
+            {
+                try
+                {
+                    await power.AfterDamageReceived(choiceContext, target, damageResult, props, dealer, cardSource);
+                }
+                finally
+                {
+                    ReentryDepth.Value--;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// 敌方 WitheringPresencePower（永世沙漏）在玩家出牌时反塞 Wither，补挂敌方行动上下文。
+    /// </summary>
+    [HarmonyPatch(
+        typeof(MegaCrit.Sts2.Core.Models.Powers.WitheringPresencePower),
+        nameof(MegaCrit.Sts2.Core.Models.Powers.WitheringPresencePower.AfterCardPlayed))]
+    internal static class WitheringPresencePowerContextPatch
+    {
+        private static readonly System.Threading.AsyncLocal<int> ReentryDepth = new();
+
+        [HarmonyPrefix]
+        private static bool Prefix(
+            MegaCrit.Sts2.Core.Models.Powers.WitheringPresencePower __instance,
+            PlayerChoiceContext choiceContext,
+            CardPlay cardPlay,
+            ref Task __result)
+        {
+            if (ReentryDepth.Value > 0 || __instance.Owner?.Side != CombatSide.Enemy)
+            {
+                return true;
+            }
+            __result = RunAsync(__instance, choiceContext, cardPlay);
+            return false;
+        }
+
+        private static async Task RunAsync(
+            MegaCrit.Sts2.Core.Models.Powers.WitheringPresencePower power,
+            PlayerChoiceContext choiceContext,
+            CardPlay cardPlay)
+        {
+            ReentryDepth.Value++;
+            using (LilyCombatSourceContext.EnterEnemyAction(power.Owner))
+            {
+                try
+                {
+                    await power.AfterCardPlayed(choiceContext, cardPlay);
+                }
+                finally
+                {
+                    ReentryDepth.Value--;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// 敌方 VitalSparkPower（感染棱柱）在玩家打出 Tainted 卡牌时施加 TaintedPower（applier=null），补挂敌方行动上下文。
+    /// </summary>
+    [HarmonyPatch(
+        typeof(MegaCrit.Sts2.Core.Models.Powers.VitalSparkPower),
+        nameof(MegaCrit.Sts2.Core.Models.Powers.VitalSparkPower.AfterCardPlayed))]
+    internal static class VitalSparkPowerContextPatch
+    {
+        private static readonly System.Threading.AsyncLocal<int> ReentryDepth = new();
+
+        [HarmonyPrefix]
+        private static bool Prefix(
+            MegaCrit.Sts2.Core.Models.Powers.VitalSparkPower __instance,
+            PlayerChoiceContext choiceContext,
+            CardPlay cardPlay,
+            ref Task __result)
+        {
+            if (ReentryDepth.Value > 0 || __instance.Owner?.Side != CombatSide.Enemy)
+            {
+                return true;
+            }
+            __result = RunAsync(__instance, choiceContext, cardPlay);
+            return false;
+        }
+
+        private static async Task RunAsync(
+            MegaCrit.Sts2.Core.Models.Powers.VitalSparkPower power,
+            PlayerChoiceContext choiceContext,
+            CardPlay cardPlay)
+        {
+            ReentryDepth.Value++;
+            using (LilyCombatSourceContext.EnterEnemyAction(power.Owner))
+            {
+                try
+                {
+                    await power.AfterCardPlayed(choiceContext, cardPlay);
+                }
+                finally
+                {
+                    ReentryDepth.Value--;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// 敌方 PainfulStabsPower 在攻击命中时反塞 Wound（creator=null），补挂敌方行动上下文（覆盖非 PerformMove 触发路径）。
+    /// </summary>
+    [HarmonyPatch(
+        typeof(MegaCrit.Sts2.Core.Models.Powers.PainfulStabsPower),
+        nameof(MegaCrit.Sts2.Core.Models.Powers.PainfulStabsPower.AfterAttack))]
+    internal static class PainfulStabsPowerContextPatch
+    {
+        private static readonly System.Threading.AsyncLocal<int> ReentryDepth = new();
+
+        [HarmonyPrefix]
+        private static bool Prefix(
+            MegaCrit.Sts2.Core.Models.Powers.PainfulStabsPower __instance,
+            PlayerChoiceContext choiceContext,
+            AttackCommand command,
+            ref Task __result)
+        {
+            if (ReentryDepth.Value > 0 || __instance.Owner?.Side != CombatSide.Enemy)
+            {
+                return true;
+            }
+            __result = RunAsync(__instance, choiceContext, command);
+            return false;
+        }
+
+        private static async Task RunAsync(
+            MegaCrit.Sts2.Core.Models.Powers.PainfulStabsPower power,
+            PlayerChoiceContext choiceContext,
+            AttackCommand command)
+        {
+            ReentryDepth.Value++;
+            using (LilyCombatSourceContext.EnterEnemyAction(power.Owner))
+            {
+                try
+                {
+                    await power.AfterAttack(choiceContext, command);
+                }
+                finally
+                {
+                    ReentryDepth.Value--;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Dread 支配能力 AeonglassDominionPower（永世沙漏）在玩家抽牌前塞 Wither（creator=null），补挂对应 Boss 上下文。
+    /// </summary>
+    [HarmonyPatch(
+        typeof(MegaCrit.Sts2.Core.Models.Powers.AeonglassDominionPower),
+        nameof(MegaCrit.Sts2.Core.Models.Powers.AeonglassDominionPower.BeforeHandDraw))]
+    internal static class AeonglassDominionPowerContextPatch
+    {
+        private static readonly System.Threading.AsyncLocal<int> ReentryDepth = new();
+
+        [HarmonyPrefix]
+        private static bool Prefix(
+            MegaCrit.Sts2.Core.Models.Powers.AeonglassDominionPower __instance,
+            Player player,
+            PlayerChoiceContext choiceContext,
+            ICombatState combatState,
+            ref Task __result)
+        {
+            if (ReentryDepth.Value > 0)
+            {
+                return true;
+            }
+            __result = RunAsync(__instance, player, choiceContext, combatState);
+            return false;
+        }
+
+        private static async Task RunAsync(
+            MegaCrit.Sts2.Core.Models.Powers.AeonglassDominionPower power,
+            Player player,
+            PlayerChoiceContext choiceContext,
+            ICombatState combatState)
+        {
+            ReentryDepth.Value++;
+            using (LilyCombatSourceContext.EnterEnemyMonsterContext(ModelDb.Monster<Aeonglass>()))
+            {
+                try
+                {
+                    await power.BeforeHandDraw(player, choiceContext, combatState);
+                }
+                finally
+                {
+                    ReentryDepth.Value--;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Dread 支配能力 LagavulinMatriarchDominionPower（乐加维林族母）在玩家回合结束降低力量/敏捷（applier=null），补挂对应 Boss 上下文。
+    /// </summary>
+    [HarmonyPatch(
+        typeof(MegaCrit.Sts2.Core.Models.Powers.LagavulinMatriarchDominionPower),
+        nameof(MegaCrit.Sts2.Core.Models.Powers.LagavulinMatriarchDominionPower.AfterSideTurnEnd))]
+    internal static class LagavulinMatriarchDominionPowerContextPatch
+    {
+        private static readonly System.Threading.AsyncLocal<int> ReentryDepth = new();
+
+        [HarmonyPrefix]
+        private static bool Prefix(
+            MegaCrit.Sts2.Core.Models.Powers.LagavulinMatriarchDominionPower __instance,
+            PlayerChoiceContext choiceContext,
+            CombatSide side,
+            IEnumerable<Creature> participants,
+            ref Task __result)
+        {
+            if (ReentryDepth.Value > 0)
+            {
+                return true;
+            }
+            __result = RunAsync(__instance, choiceContext, side, participants);
+            return false;
+        }
+
+        private static async Task RunAsync(
+            MegaCrit.Sts2.Core.Models.Powers.LagavulinMatriarchDominionPower power,
+            PlayerChoiceContext choiceContext,
+            CombatSide side,
+            IEnumerable<Creature> participants)
+        {
+            ReentryDepth.Value++;
+            using (LilyCombatSourceContext.EnterEnemyMonsterContext(ModelDb.Monster<LagavulinMatriarch>()))
+            {
+                try
+                {
+                    await power.AfterSideTurnEnd(choiceContext, side, participants);
+                }
+                finally
+                {
+                    ReentryDepth.Value--;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Dread 支配能力 YouAreMinePower（女王）在玩家第 2 回合开始施加虚弱/易伤/脆弱（applier=null），补挂对应 Boss 上下文。
+    /// </summary>
+    [HarmonyPatch(
+        typeof(MegaCrit.Sts2.Core.Models.Powers.YouAreMinePower),
+        nameof(MegaCrit.Sts2.Core.Models.Powers.YouAreMinePower.AfterPlayerTurnStart))]
+    internal static class YouAreMinePowerContextPatch
+    {
+        private static readonly System.Threading.AsyncLocal<int> ReentryDepth = new();
+
+        [HarmonyPrefix]
+        private static bool Prefix(
+            MegaCrit.Sts2.Core.Models.Powers.YouAreMinePower __instance,
+            PlayerChoiceContext choiceContext,
+            Player player,
+            ref Task __result)
+        {
+            if (ReentryDepth.Value > 0)
+            {
+                return true;
+            }
+            __result = RunAsync(__instance, choiceContext, player);
+            return false;
+        }
+
+        private static async Task RunAsync(
+            MegaCrit.Sts2.Core.Models.Powers.YouAreMinePower power,
+            PlayerChoiceContext choiceContext,
+            Player player)
+        {
+            ReentryDepth.Value++;
+            using (LilyCombatSourceContext.EnterEnemyMonsterContext(ModelDb.Monster<Queen>()))
+            {
+                try
+                {
+                    await power.AfterPlayerTurnStart(choiceContext, player);
+                }
+                finally
+                {
+                    ReentryDepth.Value--;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Dread 支配能力 SoulFyshDominion（灵魂异鱼）在进入战斗时向抽牌堆塞 Beckon（creator=null），补挂对应 Boss 上下文。
+    /// </summary>
+    [HarmonyPatch(
+        typeof(MegaCrit.Sts2.Core.Models.Dread.Dominions.SoulFyshDominion),
+        "AfterPlayersEnteredCombat")]
+    internal static class SoulFyshDominionContextPatch
+    {
+        private static readonly System.Threading.AsyncLocal<int> ReentryDepth = new();
+        private static readonly System.Reflection.MethodInfo TargetMethod =
+            AccessTools.Method(typeof(MegaCrit.Sts2.Core.Models.Dread.Dominions.SoulFyshDominion), "AfterPlayersEnteredCombat")
+            ?? throw new MissingMethodException(typeof(MegaCrit.Sts2.Core.Models.Dread.Dominions.SoulFyshDominion).FullName, "AfterPlayersEnteredCombat");
+
+        [HarmonyPrefix]
+        private static bool Prefix(
+            MegaCrit.Sts2.Core.Models.Dread.Dominions.SoulFyshDominion __instance,
+            IReadOnlyList<Player> players,
+            ref Task __result)
+        {
+            if (ReentryDepth.Value > 0)
+            {
+                return true;
+            }
+            __result = RunAsync(__instance, players);
+            return false;
+        }
+
+        private static async Task RunAsync(
+            MegaCrit.Sts2.Core.Models.Dread.Dominions.SoulFyshDominion dominion,
+            IReadOnlyList<Player> players)
+        {
+            ReentryDepth.Value++;
+            using (LilyCombatSourceContext.EnterEnemyMonsterContext(ModelDb.Monster<SoulFysh>()))
+            {
+                try
+                {
+                    if (TargetMethod.Invoke(dominion, new object[] { players }) is Task task)
+                    {
+                        await task;
+                    }
+                }
+                finally
+                {
+                    ReentryDepth.Value--;
+                }
+            }
         }
     }
