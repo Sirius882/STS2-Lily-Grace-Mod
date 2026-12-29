@@ -68,6 +68,8 @@ public partial class LilyVeilChoiceOverlay : Control, IOverlayScreen, IScreenCon
 
     public static bool IsOpen => _activeOverlay != null && GodotObject.IsInstanceValid(_activeOverlay);
 
+    internal bool IsClosing => _isClosing;
+
     public static void TryScheduleOpenForPlayer(Player? player)
     {
         if (TestMode.IsOn || player == null || !LocalContext.IsMe(player))
@@ -152,6 +154,7 @@ public partial class LilyVeilChoiceOverlay : Control, IOverlayScreen, IScreenCon
         }
         if (IsOpen && !_activeOverlay!._isClosing && _activeOverlay._player == player)
         {
+            Lily.Patches.LilyVeilPatches.VeilOverlayStackPriorityPatch.BringToFront(stack, _activeOverlay);
             _activeOverlay.RefreshView(animateCardsIn: true);
             return _activeOverlay;
         }
