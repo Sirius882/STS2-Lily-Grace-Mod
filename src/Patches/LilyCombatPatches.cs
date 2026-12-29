@@ -526,6 +526,122 @@ namespace Lily.Patches;
     }
 
     /// <summary>
+    /// 友方召唤物执行攻击/技能期间，若击杀或伤害敌方怪物并触发敌方自身钩子
+    /// （如 异蛙寄生虫 InfestedPower.AfterDeath 分裂 4 只扭动虫），
+    /// 暂时清空 ActiveAllySpawnerOwner，防止敌方分裂/受击召唤物被误判为友方衍生随从并强行转到玩家侧。
+    /// </summary>
+    internal static class EnemyReactionSpawnerSuppressionPatch
+    {
+        [HarmonyPatch(typeof(Hook), nameof(Hook.BeforeDeath))]
+        internal static class BeforeDeathPatch
+        {
+            [HarmonyPrefix]
+            private static void Prefix(Creature creature, out (bool Saved, Player? Owner) __state)
+            {
+                if (creature?.Side == CombatSide.Enemy && MonsterPerformMovePatch.ActiveAllySpawnerOwner.Value != null)
+                {
+                    __state = (true, MonsterPerformMovePatch.ActiveAllySpawnerOwner.Value);
+                    MonsterPerformMovePatch.ActiveAllySpawnerOwner.Value = null;
+                }
+                else
+                {
+                    __state = (false, null);
+                }
+            }
+
+            [HarmonyFinalizer]
+            private static void Finalizer((bool Saved, Player? Owner) __state)
+            {
+                if (__state.Saved)
+                {
+                    MonsterPerformMovePatch.ActiveAllySpawnerOwner.Value = __state.Owner;
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(Hook), nameof(Hook.AfterDeath))]
+        internal static class AfterDeathPatch
+        {
+            [HarmonyPrefix]
+            private static void Prefix(Creature creature, out (bool Saved, Player? Owner) __state)
+            {
+                if (creature?.Side == CombatSide.Enemy && MonsterPerformMovePatch.ActiveAllySpawnerOwner.Value != null)
+                {
+                    __state = (true, MonsterPerformMovePatch.ActiveAllySpawnerOwner.Value);
+                    MonsterPerformMovePatch.ActiveAllySpawnerOwner.Value = null;
+                }
+                else
+                {
+                    __state = (false, null);
+                }
+            }
+
+            [HarmonyFinalizer]
+            private static void Finalizer((bool Saved, Player? Owner) __state)
+            {
+                if (__state.Saved)
+                {
+                    MonsterPerformMovePatch.ActiveAllySpawnerOwner.Value = __state.Owner;
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(Hook), nameof(Hook.AfterDamageReceived))]
+        internal static class AfterDamageReceivedPatch
+        {
+            [HarmonyPrefix]
+            private static void Prefix(Creature target, out (bool Saved, Player? Owner) __state)
+            {
+                if (target?.Side == CombatSide.Enemy && MonsterPerformMovePatch.ActiveAllySpawnerOwner.Value != null)
+                {
+                    __state = (true, MonsterPerformMovePatch.ActiveAllySpawnerOwner.Value);
+                    MonsterPerformMovePatch.ActiveAllySpawnerOwner.Value = null;
+                }
+                else
+                {
+                    __state = (false, null);
+                }
+            }
+
+            [HarmonyFinalizer]
+            private static void Finalizer((bool Saved, Player? Owner) __state)
+            {
+                if (__state.Saved)
+                {
+                    MonsterPerformMovePatch.ActiveAllySpawnerOwner.Value = __state.Owner;
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(Hook), nameof(Hook.AfterCurrentHpChanged))]
+        internal static class AfterCurrentHpChangedPatch
+        {
+            [HarmonyPrefix]
+            private static void Prefix(Creature creature, out (bool Saved, Player? Owner) __state)
+            {
+                if (creature?.Side == CombatSide.Enemy && MonsterPerformMovePatch.ActiveAllySpawnerOwner.Value != null)
+                {
+                    __state = (true, MonsterPerformMovePatch.ActiveAllySpawnerOwner.Value);
+                    MonsterPerformMovePatch.ActiveAllySpawnerOwner.Value = null;
+                }
+                else
+                {
+                    __state = (false, null);
+                }
+            }
+
+            [HarmonyFinalizer]
+            private static void Finalizer((bool Saved, Player? Owner) __state)
+            {
+                if (__state.Saved)
+                {
+                    MonsterPerformMovePatch.ActiveAllySpawnerOwner.Value = __state.Owner;
+                }
+            }
+        }
+    }
+
+    /// <summary>
     /// 友方召唤精英/首领（如 BygoneEffigy.WakeMove、WaterfallGiant、Queen、KnowledgeDemon 等）在非对应房间类型内
     /// 执行招式、入场或退场清理时，屏蔽仅限敌方房间/特定 Boss 音轨的 TriggerEliteSecondPhase / UpdateMusicParameter 调用，
     /// 防止 InvalidOperationException 或 FMOD 参数缺失错误（如 knowledge_demon_progress）。

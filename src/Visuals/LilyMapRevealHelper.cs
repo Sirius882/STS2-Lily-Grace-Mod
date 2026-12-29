@@ -101,8 +101,8 @@ public static class LilyMapRevealHelper
             if (actParts.Count > 0)
             {
                 string actLabel = act.Title.GetFormattedText();
-                lines.Add(ResolveUi("MAP_FORESIGHT_ACT_LINE", "[blue]Act {Index} ({Act})[/blue]: {Details}",
-                    ("Index", i + 1), ("Act", actLabel), ("Details", string.Join(" | ", actParts))));
+                lines.Add(ResolveUi("MAP_FORESIGHT_ACT_LINE", "[blue]Act {Slot} ({Act})[/blue]: {Details}",
+                    ("Slot", i + 1), ("Act", actLabel), ("Details", string.Join(" | ", actParts))));
             }
         }
 

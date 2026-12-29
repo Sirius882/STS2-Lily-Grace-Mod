@@ -1136,7 +1136,7 @@ public partial class LilyPortentHudControl : Control
                 ? ResolveUiText("QUEUE_DIE_ZERO_TIP", "Golden Zero Die: always resolves as the best result for you")
                 : i == 0
                     ? ResolveUiText("QUEUE_DIE_NEXT_TIP", $"Next d20: {val} (Rightmost)", ("Roll", val))
-                    : ResolveUiText("QUEUE_DIE_SLOT_TIP", $"Queue #{i + 1}: {val}", ("Index", i + 1), ("Roll", val));
+                    : ResolveUiText("QUEUE_DIE_SLOT_TIP", $"Queue #{i + 1}: {val}", ("Slot", i + 1), ("Roll", val));
             if (gateMarked)
             {
                 baseTip += "\n" + ResolveUiText("GATE_MARKED_DIE_TIP", "Gate of Heart: +3 to attack roll & +1d6 damage when consumed for an attack");
