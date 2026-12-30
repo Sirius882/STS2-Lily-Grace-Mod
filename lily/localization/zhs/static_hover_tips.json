@@ -1,6 +1,6 @@
 {
   "LILY-ARMOR_CLASS.title": "护甲等级 (AC)",
-  "LILY-ARMOR_CLASS.description": "攻击命中检定需满足 1d20 + 攻击加值 >= 目标 AC 才能命中。天然 1 必定失手；天然 20 或最终攻击检定总结果达到重击阈值（默认 20）必定重击（伤害翻倍并无视 AC）。",
+  "LILY-ARMOR_CLASS.description": "攻击命中检定需满足 1d20 + 攻击加值 >= 目标 AC 才能命中。天然 1 必定失手；天然 20 或自然骰点数达到重击阈值（默认 20，不计攻击加值）必定重击（伤害翻倍并无视 AC）。",
   "LILY-CHARISMA_CHECK.title": "魅力检定",
   "LILY-CHARISMA_CHECK.description": "战前（普通 DC 16 / 精英 DC 18；天然 20 双倍战利品）与战中敌方阵亡时（第一幕 16/18/20，第二幕 18/21/24，第三幕及以后 20/23/Boss免疫）进行 1d20 魅力检定。通过后以安魂将敌人收为遗物。",
   "LILY-PERFUME_BOTTLE.title": "调香瓶",
@@ -12,5 +12,5 @@
   "LILY-PRE_ROLLED_DICE.title": "预掷骰队列",
   "LILY-PRE_ROLLED_DICE.description": "每轮开始掷 10 颗 d20 从右至左排列（最右为下一掷）。所有战斗内 d20 检定均从最右侧连续消耗 1+|N| 颗（无上限），消耗后从左侧补掷；玩家与敌方回合共用，敌方回合结束时清空。黄金 0 骰被使用时自动取对玩家最有利的结果。",
   "LILY-SAVING_THROW.title": "豁免检定",
-  "LILY-SAVING_THROW.description": "目标掷 1d20 + 豁免加值对抗技能 DC。天然 1 或最终结果 ≤ 21 − 重击阈值（默认 1）时技能重击并强制失败；否则总结果 ≥ DC 即豁免成功。"
+  "LILY-SAVING_THROW.description": "目标掷 1d20 + 豁免加值对抗技能 DC。天然 1 或自然骰点数 ≤ 21 − 重击阈值（默认 1，不计豁免加值）时技能重击并强制失败；否则总结果 ≥ DC 即豁免成功。"
 }

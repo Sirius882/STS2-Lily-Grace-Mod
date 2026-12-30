@@ -75,60 +75,121 @@ public sealed class LilyQuietlyApproachPower : CustomPowerModel, ILilyRollBonusP
         }
         return sum;
     }
+
+    public (int Min, int Max) GetAttackBonusRange(Player? player, Creature attacker)
+    {
+        if (!IsMutable || attacker != Owner || _diceSides.Count == 0)
+        {
+            return (0, 0);
+        }
+        int min = _diceSides.Count;
+        int max = 0;
+        foreach (int sides in _diceSides)
+        {
+            max += sides;
+        }
+        return (min, max);
+    }
 }
 
 /// <summary>
 /// 编织的梦之魇影（Woven Phantasm）：
-/// 无论优势层数差，己方攻击检定与你要求敌方进行的豁免检定获得指定优势/劣势；
-/// 若未同时持有「编织的梦之童话」，则承受受击优势与自身豁免劣势的副作用。
+/// 进攻时优势层数 +{Amount}（你的攻击检定 +Amount，要求敌方进行的豁免 -Amount），
+/// 防御时优势层数 -{Amount}（敌方对你的攻击 +Amount，你的豁免 -Amount）。
 /// </summary>
-public sealed class LilyFlowerInRelicsPower : CustomPowerModel, ILilyAdvantageProvider, ILilyOpponentAdvantageProvider
+public sealed class LilyFlowerInRelicsPower : CustomPowerModel, ILilyContextualAdvantageModifier
 {
     public override PowerType Type => PowerType.Buff;
-    public override PowerStackType StackType => PowerStackType.Single;
+    public override PowerStackType StackType => PowerStackType.Counter;
     public override string CustomPackedIconPath => "res://lily/images/powers/woven_phantasm_power.png";
     public override string CustomBigIconPath => "res://lily/images/powers/woven_phantasm_power.png";
 
-    private bool HasRequiemPartner => IsMutable && Owner != null && Owner.HasPower<LilyRequiemInDreamPower>();
+    public int GetContextualAdvantageDelta(Creature roller, LilyRollKind kind, Creature? opponent)
+    {
+        if (!IsMutable || roller != Owner || Amount <= 0)
+        {
+            return 0;
+        }
+        return kind switch
+        {
+            LilyRollKind.AttackRoll => Amount,
+            LilyRollKind.Save => -Amount,
+            _ => 0
+        };
+    }
 
-    public int GetAdvantageSources(Player? player, Creature creature, LilyRollKind kind) =>
-        IsMutable && creature == Owner && kind == LilyRollKind.AttackRoll ? 1 : 0;
+    public int GetOpponentContextualAdvantageDelta(Creature holder, Creature roller, LilyRollKind kind)
+    {
+        if (!IsMutable || holder != Owner || roller == holder || Amount <= 0)
+        {
+            return 0;
+        }
+        return kind switch
+        {
+            LilyRollKind.AttackRoll => Amount,
+            LilyRollKind.Save => -Amount,
+            _ => 0
+        };
+    }
 
-    public int GetDisadvantageSources(Player? player, Creature creature, LilyRollKind kind) =>
-        IsMutable && creature == Owner && !HasRequiemPartner && kind == LilyRollKind.Save ? 1 : 0;
-
-    public int GetOpponentAdvantageSources(Creature holder, Creature roller, LilyRollKind kind) =>
-        IsMutable && holder == Owner && roller != holder && !HasRequiemPartner && kind == LilyRollKind.AttackRoll ? 1 : 0;
-
-    public int GetOpponentDisadvantageSources(Creature holder, Creature roller, LilyRollKind kind) =>
-        IsMutable && holder == Owner && roller != holder && kind == LilyRollKind.Save ? 1 : 0;
+    public int GetAttackingAdvantageDelta(Creature holder, bool asAttacker)
+    {
+        if (!IsMutable || holder != Owner || Amount <= 0)
+        {
+            return 0;
+        }
+        return asAttacker ? Amount : -Amount;
+    }
 }
 
 /// <summary>
 /// 编织的梦之童话（Woven Fairytale）：
-/// 无论优势层数差，以你为目标的攻击检定获得指定劣势，你的豁免检定获得指定优势；
-/// 若未同时持有「编织的梦之魇影」，则承受己方攻击劣势与敌方豁免优势的副作用。
+/// 进攻时优势层数 -{Amount}（你的攻击检定 -Amount，要求敌方进行的豁免 +Amount），
+/// 防御时优势层数 +{Amount}（敌方对你的攻击 -Amount，你的豁免 +Amount）。
 /// </summary>
-public sealed class LilyRequiemInDreamPower : CustomPowerModel, ILilyAdvantageProvider, ILilyOpponentAdvantageProvider
+public sealed class LilyRequiemInDreamPower : CustomPowerModel, ILilyContextualAdvantageModifier
 {
     public override PowerType Type => PowerType.Buff;
-    public override PowerStackType StackType => PowerStackType.Single;
+    public override PowerStackType StackType => PowerStackType.Counter;
     public override string CustomPackedIconPath => "res://lily/images/powers/woven_fairytale_power.png";
     public override string CustomBigIconPath => "res://lily/images/powers/woven_fairytale_power.png";
 
-    private bool HasFlowerPartner => IsMutable && Owner != null && Owner.HasPower<LilyFlowerInRelicsPower>();
+    public int GetContextualAdvantageDelta(Creature roller, LilyRollKind kind, Creature? opponent)
+    {
+        if (!IsMutable || roller != Owner || Amount <= 0)
+        {
+            return 0;
+        }
+        return kind switch
+        {
+            LilyRollKind.AttackRoll => -Amount,
+            LilyRollKind.Save => Amount,
+            _ => 0
+        };
+    }
 
-    public int GetAdvantageSources(Player? player, Creature creature, LilyRollKind kind) =>
-        IsMutable && creature == Owner && kind == LilyRollKind.Save ? 1 : 0;
+    public int GetOpponentContextualAdvantageDelta(Creature holder, Creature roller, LilyRollKind kind)
+    {
+        if (!IsMutable || holder != Owner || roller == holder || Amount <= 0)
+        {
+            return 0;
+        }
+        return kind switch
+        {
+            LilyRollKind.AttackRoll => -Amount,
+            LilyRollKind.Save => Amount,
+            _ => 0
+        };
+    }
 
-    public int GetDisadvantageSources(Player? player, Creature creature, LilyRollKind kind) =>
-        IsMutable && creature == Owner && !HasFlowerPartner && kind == LilyRollKind.AttackRoll ? 1 : 0;
-
-    public int GetOpponentAdvantageSources(Creature holder, Creature roller, LilyRollKind kind) =>
-        IsMutable && holder == Owner && roller != holder && !HasFlowerPartner && kind == LilyRollKind.Save ? 1 : 0;
-
-    public int GetOpponentDisadvantageSources(Creature holder, Creature roller, LilyRollKind kind) =>
-        IsMutable && holder == Owner && roller != holder && kind == LilyRollKind.AttackRoll ? 1 : 0;
+    public int GetAttackingAdvantageDelta(Creature holder, bool asAttacker)
+    {
+        if (!IsMutable || holder != Owner || Amount <= 0)
+        {
+            return 0;
+        }
+        return asAttacker ? -Amount : Amount;
+    }
 }
 
 /// <summary>

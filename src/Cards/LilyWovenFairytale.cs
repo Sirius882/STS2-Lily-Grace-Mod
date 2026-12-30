@@ -22,8 +22,7 @@ namespace Lily.Cards;
 
 /// <summary>
 /// 52. Woven Fairytale（编织的梦之童话）：罕见能力，1 费（升级后 0 费）；
-/// 无论优势层数，敌方以你为目标的攻击获得指定劣势、己方豁免检定获得指定优势；
-/// 承受己方攻击劣势与敌方豁免优势副作用（同时持有「编织的梦之魇影」时抵消全部副作用）。
+/// 进攻时优势 -1（你的攻击检定 -1、要求敌方进行的豁免 +1），防御时优势 +1（敌方对你的攻击 -1、你的豁免 +1）。
 /// </summary>
 public sealed class LilyWovenFairytale : LilyCardModel
 {

@@ -1,6 +1,6 @@
 {
   "LILY-ARMOR_CLASS.title": "Armor Class (AC)",
-  "LILY-ARMOR_CLASS.description": "Attack Rolls against a creature must meet or exceed its [gold]AC[/gold] (1d20 + attacker bonus >= AC). A natural [blue]1[/blue] always misses; a natural [blue]20[/blue] or a final Attack Roll meeting the crit threshold (default [blue]20[/blue]) always critically hits.",
+  "LILY-ARMOR_CLASS.description": "Attack Rolls against a creature must meet or exceed its [gold]AC[/gold] (1d20 + attacker bonus >= AC). A natural [blue]1[/blue] always misses; a natural [blue]20[/blue] or a natural roll meeting the crit threshold (default [blue]20[/blue], ignoring attack bonus) always critically hits.",
   "LILY-CHARISMA_CHECK.title": "Charisma Check",
   "LILY-CHARISMA_CHECK.description": "Roll [blue]1d20[/blue] on Normal/Elite battle entry (DC 16 / 18) or when an enemy dies in battle (Act 1: 16/18/20, Act 2: 18/21/24, Act 3+: 20/23/Boss immune). Natural 20 before battle grants double loot.",
   "LILY-PERFUME_BOTTLE.title": "Perfume Bottle",
@@ -12,5 +12,5 @@
   "LILY-PRE_ROLLED_DICE.title": "Pre-Rolled Dice",
   "LILY-PRE_ROLLED_DICE.description": "Each round rolls 10 d20s arranged right-to-left (rightmost is next). In-combat d20 checks consume 1+|N| consecutive dice from the right (no cap) and refill from the left. Shared across player and enemy turns; cleared at end of enemy turn. Golden 0 Dice always resolve to the most favorable outcome for the player.",
   "LILY-SAVING_THROW.title": "Saving Throw",
-  "LILY-SAVING_THROW.description": "Target rolls 1d20 + save bonus against skill DC. On a natural 1 or final total ≤ 21 − crit threshold (default 1), the skill crits and forces failure; otherwise meeting or beating DC succeeds."
+  "LILY-SAVING_THROW.description": "Target rolls 1d20 + save bonus against skill DC. On a natural 1 or natural roll ≤ 21 − crit threshold (default 1, ignoring save bonus), the skill crits and forces failure; otherwise meeting or beating DC succeeds."
 }

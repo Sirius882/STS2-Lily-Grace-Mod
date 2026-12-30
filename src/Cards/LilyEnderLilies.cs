@@ -18,8 +18,8 @@ using MegaCrit.Sts2.Core.Models;
 namespace Lily.Cards;
 
 /// <summary>
-/// 66. Ender Lilies（终焉的百合花）：稀有能力，2 费，消耗 3 瓶（升级后 2 瓶）调香瓶；
-/// 将你的最低 AC 下限提升至 18。
+/// 66. Ender Lilies（终焉的百合花）：稀有能力，2 费，消耗 3 瓶调香瓶；
+/// 本场战斗获得 6（升级后 8）点 AC，并将你的最低 AC 下限提升至 15（升级后 16）。
 /// </summary>
 public sealed class LilyEnderLilies : LilyCardModel
 {
@@ -28,19 +28,25 @@ public sealed class LilyEnderLilies : LilyCardModel
     {
     }
 
-    public override int PerfumeBottleCost => IsUpgraded ? 2 : 3;
+    public override int PerfumeBottleCost => 3;
 
     public override string PortraitPath =>
         "res://lily/images/packed/card_portraits/lily/LilyEnderLilies.webp";
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        new DynamicVar[] { new IntVar("AcFloor", 18) };
+        new DynamicVar[]
+        {
+            new IntVar("AcGain", 6),
+            new IntVar("AcFloor", 15)
+        };
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         LilyCardBuffHelpers.BuildStaticTips("LILY-PERFUME_BOTTLE", "LILY-ARMOR_CLASS");
 
     protected override void OnUpgrade()
     {
+        DynamicVars["AcGain"].UpgradeValueBy(2m);
+        DynamicVars["AcFloor"].UpgradeValueBy(1m);
     }
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
@@ -50,7 +56,10 @@ public sealed class LilyEnderLilies : LilyCardModel
             return;
         }
 
-        const int targetFloor = 18;
+        int acGain = IsUpgraded ? 8 : 6;
+        int targetFloor = IsUpgraded ? 16 : 15;
+        await PowerCmd.Apply<LilyArmorClassPower>(choiceContext, Owner.Creature, acGain, Owner.Creature, this);
+
         LilyDreambellChimePower? existing = Owner.Creature.GetPower<LilyDreambellChimePower>();
         int delta = existing == null ? targetFloor : Math.Max(0, targetFloor - existing.Amount);
         if (delta > 0)

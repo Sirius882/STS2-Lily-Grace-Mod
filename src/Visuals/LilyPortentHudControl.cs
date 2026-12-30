@@ -74,6 +74,9 @@ public partial class LilyPortentHudControl : Control
         new("86D49A")
     ];
 
+    // 手持卡牌占用槽位的带状高亮色（与暖色敌人意图及青绿友方意图均明显区分，在浅色托盘上清晰醒目）。
+    private static readonly Color CardSpanColor = new("557CE8");
+
     private static readonly Color RewriteCrimsonPlum = new("DF538D");
     private static readonly Color RewriteRoseGlow = new("FFC2DE");
     private static readonly Color RewriteRadiantGold = new("FFD463");
@@ -115,6 +118,7 @@ public partial class LilyPortentHudControl : Control
     private NinePatchRect? _trayFrame;
     private Control? _intentOverlay;
     private Control? _intentSweepOverlay;
+    private LilyCheckPreviewLayer? _checkPreviewLayer;
     private Label? _previewLabel;
     private TextureRect? _waitingSpinRect;
     private float _waitingSpinElapsed;
@@ -223,7 +227,6 @@ public partial class LilyPortentHudControl : Control
     }
 
     private readonly record struct IntentSpan(int StartIdx, int EndIdx, Color Color, string Label, string Tooltip);
-    private readonly record struct ProjectedDie(int? Value, bool Unknown, bool Swapped);
 
     public void Initialize(Player player)
     {
@@ -260,6 +263,11 @@ public partial class LilyPortentHudControl : Control
         {
             _modalOverlayRoot.QueueFree();
             _modalOverlayRoot = null;
+        }
+        if (_checkPreviewLayer != null && GodotObject.IsInstanceValid(_checkPreviewLayer))
+        {
+            _checkPreviewLayer.QueueFree();
+            _checkPreviewLayer = null;
         }
     }
 
@@ -451,6 +459,32 @@ public partial class LilyPortentHudControl : Control
         _peekTex = ResourceLoader.Load<Texture2D>("res://images/atlases/ui_atlas.sprites/peek_button.tres")
                    ?? ResourceLoader.Load<Texture2D>("res://images/packed/common_ui/peek_button.png");
         _peekSdfTex = ResourceLoader.Load<Texture2D>("res://images/packed/common_ui/peek_button_sdf.png");
+
+        EnsureCheckPreviewLayer();
+    }
+
+    private void EnsureCheckPreviewLayer()
+    {
+        Node? parent = GetParent();
+        if (parent == null || !GodotObject.IsInstanceValid(parent))
+        {
+            return;
+        }
+        if (_checkPreviewLayer != null && GodotObject.IsInstanceValid(_checkPreviewLayer))
+        {
+            if (_checkPreviewLayer.GetParent() != parent)
+            {
+                _checkPreviewLayer.GetParent()?.RemoveChild(_checkPreviewLayer);
+                parent.AddChild(_checkPreviewLayer);
+            }
+            return;
+        }
+        _checkPreviewLayer = parent.GetNodeOrNull<LilyCheckPreviewLayer>("LilyCheckPreviewLayer");
+        if (_checkPreviewLayer == null || !GodotObject.IsInstanceValid(_checkPreviewLayer))
+        {
+            _checkPreviewLayer = new LilyCheckPreviewLayer();
+            parent.AddChild(_checkPreviewLayer);
+        }
     }
 
     private void EnsureModalOverlayBuilt()
@@ -856,6 +890,7 @@ public partial class LilyPortentHudControl : Control
     {
         if (_activeSession != null)
         {
+            _checkPreviewLayer?.HideAll();
             if (_modalOverlayRoot != null && GodotObject.IsInstanceValid(_modalOverlayRoot))
             {
                 bool blockedByGlobalMenu = (NCapstoneContainer.Instance?.InUse == true) ||
@@ -871,9 +906,14 @@ public partial class LilyPortentHudControl : Control
         }
         if (!Visible || _player == null)
         {
+            _checkPreviewLayer?.HideAll();
             return;
         }
         AdvanceIntentSweep((float)delta);
+        if (_checkPreviewLayer is { Visible: true })
+        {
+            _checkPreviewLayer.SyncPositions();
+        }
         if (_waitingSpinRect != null && _waitingSpinRect.Visible)
         {
             _waitingSpinElapsed += (float)delta;
@@ -960,7 +1000,20 @@ public partial class LilyPortentHudControl : Control
                 int adv = LilyStatService.CalculateAdvantageLayers(c);
                 sb.Append("A").Append(c.GetHashCode()).Append('=').Append(hits).Append('/').Append(adv).Append(',');
             }
-            sb.Append("P").Append(LilyStatService.CalculateAdvantageLayers(_player.Creature)).Append('|');
+            sb.Append("P").Append(LilyStatService.CalculateAdvantageLayers(_player.Creature))
+              .Append('/').Append(LilyStatService.GetAttackBonus(_player.Creature))
+              .Append('/').Append(LilyStatService.GetDcModifier(_player.Creature))
+              .Append('/').Append(LilyStatService.GetAttackCritThreshold(_player.Creature))
+              .Append('/').Append(_player.PlayerCombatState?.Energy ?? 0)
+              .Append('/').Append(_player.Creature.HasPower<LilyPiercingBulletPower>() ? 1 : 0)
+              .Append('/').Append(_player.Relics.OfType<GateOfHeart>().Any() ? 1 : 0)
+              .Append('/').Append(_player.Relics.OfType<UneVieARever>().Count())
+              .Append('/').Append(_player.Creature.GetPowerAmount<LilyFeintPower>())
+              .Append('/').Append(_player.Creature.GetPowerAmount<LilyFirstMeetingChargePower>())
+              .Append('/').Append(_player.Creature.GetPowerAmount<LilyBlessPower>())
+              .Append('/').Append(_player.Creature.GetPowerAmount<LilyQuietlyApproachPower>())
+              .Append('/').Append(_player.Creature.GetPowerAmount<LilyTrainDisadvantagePower>())
+              .Append('|');
             foreach (Creature e in cs.Enemies)
             {
                 if (!e.IsAlive || e.Monster == null) continue;
@@ -969,8 +1022,16 @@ public partial class LilyPortentHudControl : Control
                 bool dazed = IsCreatureStunnedOrDazed(e);
                 int atkAdv = LilyStatService.GetAttackAdvantageLevel(e.Player, e, _player.Creature);
                 int savAdv = LilyStatService.GetAdvantageLevel(e.Player, e, LilyRollKind.Save, _player.Creature);
+                int ac = LilyStatService.GetArmorClass(e);
+                int saveBonus = LilyStatService.GetSaveBonus(e);
+                int savePenalty = e.GetPowerInstances<LilySavePenaltyPower>().Where(p => p.CasterPlayer == _player && p.Amount > 0).Sum(p => p.Amount);
+                int trainDis = e.GetPowerAmount<LilyTrainDisadvantagePower>();
+                int bless = e.GetPowerAmount<LilyBlessPower>();
+                bool hidden = e.HasPower<LilySomnoireHiddenPower>();
                 sb.Append("E").Append(e.GetHashCode()).Append('=').Append(hits).Append('/').Append(adv)
-                  .Append('/').Append(dazed ? 1 : 0).Append('/').Append(atkAdv).Append('/').Append(savAdv).Append(',');
+                  .Append('/').Append(dazed ? 1 : 0).Append('/').Append(atkAdv).Append('/').Append(savAdv)
+                  .Append('/').Append(ac).Append('/').Append(saveBonus).Append('/').Append(savePenalty)
+                  .Append('/').Append(trainDis).Append('/').Append(bless).Append('/').Append(hidden ? 1 : 0).Append(',');
             }
         }
         return sb.ToString();
@@ -993,6 +1054,7 @@ public partial class LilyPortentHudControl : Control
         if (!validCombat)
         {
             FinishActiveSession(cancelOrFallback: true);
+            _checkPreviewLayer?.HideAll();
             _selectedTrayIndex = null;
             _selectedQueueIndex = null;
             _lastLiveQueueValues.Clear();
@@ -1605,7 +1667,8 @@ public partial class LilyPortentHudControl : Control
                 : null
         };
 
-        // 隐藏普通战斗 HUD（防止与顶层模态舞台叠绘），实际交互全部在 _modalOverlayRoot 内完成
+        // 隐藏普通战斗 HUD 与命中预览层（防止与顶层模态舞台叠绘），实际交互全部在 _modalOverlayRoot 内完成
+        _checkPreviewLayer?.HideAll();
         Hide();
 
         float qPanelW = Math.Max(420f, LilyPreRolledDiceController.QueueSize * QueueDieStep + 42f);
@@ -1764,7 +1827,7 @@ public partial class LilyPortentHudControl : Control
             _discardOverlay.Size = new Vector2(Size.X, QueuePanelHeight);
             _discardOverlay.Visible = false;
         }
-        RebuildProjectedIntentSpans(qCount, 0, 0, new Dictionary<Creature, int>());
+        RebuildProjectedIntentSpans(qCount);
         if (_modalIntentOverlay != null)
         {
             _modalIntentOverlay.Position = Vector2.Zero;
@@ -3405,6 +3468,7 @@ public partial class LilyPortentHudControl : Control
         }
         if (_previewLabel == null || _player == null)
         {
+            _checkPreviewLayer?.HideAll();
             return;
         }
         _previewLabel.Text = string.Empty;
@@ -3415,20 +3479,18 @@ public partial class LilyPortentHudControl : Control
             _intentSpans.Clear();
             _intentOverflowCount = 0;
             _hasActiveSweep = false;
+            _checkPreviewLayer?.HideAll();
             RefreshIntentOverlays();
             return;
         }
 
         IReadOnlyList<int> liveQ = queueCtrl.Queue;
         int qCount = liveQ.Count;
-        bool hasProjection = false;
-        int advDeltaSelf = 0;
-        int advDeltaAllAllies = 0;
-        Dictionary<Creature, int> advDeltaByEnemy = new();
 
         if (LeadWeighted20SidedDie.ActiveTargetingRelic is { } activeLead &&
             ReferenceEquals(activeLead.Owner, _player))
         {
+            _checkPreviewLayer?.HideAll();
             for (int i = 0; i < qCount && i < _queueButtons.Count; i++)
             {
                 if (liveQ[i] != LilyDice.WildZeroDie)
@@ -3439,254 +3501,67 @@ public partial class LilyPortentHudControl : Control
                 }
             }
             SetPreviewText(ResolveUiText("LEAD_DIE_TARGETING_HINT", "Lead-weighted Die: Click any die to adjust ±3 (Right-click to cancel)"), "FFE198");
-            RebuildProjectedIntentSpans(qCount, 0, 0, advDeltaByEnemy);
+            RebuildProjectedIntentSpans(qCount);
             RefreshIntentOverlays();
             return;
         }
 
+        List<IntentSpan>? cardSpans = null;
+        int cardConsumedCount = 0;
         if (card is LilyCardModel lilyCard)
         {
-            Creature? defaultEnemy = targetEnemy ?? _player.Creature.CombatState?.HittableEnemies.FirstOrDefault(e => e.IsAlive);
-            // 先计算若打出该牌可能带来的优势层数变化（用于实时更新下游 E1/A1 意图吃骰）
-            SimulateAdvantageDeltas(lilyCard, defaultEnemy, ref advDeltaSelf, ref advDeltaAllAllies, advDeltaByEnemy);
+            // 手持/悬停/瞄准卡牌时绝不预测或替换队列骰面：
+            // 仅在队列里用意图同款带状+扫光特效标出这张牌将消耗的骰子，并将意图标记同步向左顺延；
+            // 攻击/豁免/魅力检定结果则在敌方身上用正/反两套预览 UI 实时展示。
+            LilyCardQueuePreview preview = LilyRollPreviewCalculator.Compute(_player, lilyCard, queueCtrl, targetEnemy);
 
-            // 1. 队列操作类卡牌预测
-            if (lilyCard is LilyShiftTheDice && !lilyCard.IsUpgraded && qCount >= 2)
+            if (preview.ManipHighlightAll)
             {
-                hasProjection = true;
-                var proj = liveQ.Select(v => new ProjectedDie(v, false, false)).ToList();
-                proj[0] = new ProjectedDie(liveQ[1], false, true);
-                proj[1] = new ProjectedDie(liveQ[0], false, true);
-                ApplyProjectedQueueButtons(proj);
-                SetPreviewText(ResolveUiText("QUEUE_PREVIEW_SWAP_TWO", "Swap rightmost 2 dice") + ResolveUiText("QUEUE_PREVIEW_AFTER_NOTE", " (projected after play)"), "FFE2D8");
-            }
-            else if (lilyCard is LilyShiftTheDice)
-            {
-                for (int i = 0; i < qCount; i++)
+                for (int i = 0; i < qCount && i < _queueButtons.Count; i++)
                 {
                     _queueButtons[i].IsQueueManipPreview = true;
-                    _queueButtons[i].QueueRedraw();
+                    _queueButtons[i].SetProcess(true);
                 }
-                SetPreviewText(ResolveUiText("QUEUE_PREVIEW_SWAP_ANY", "Swap any 2 dice"), "FFE2D8");
             }
-            else if (lilyCard is LilyDreamDistillation)
+            else if (preview.ManipHighlightIndices != null)
             {
-                for (int i = 0; i < qCount; i++)
+                foreach (int idx in preview.ManipHighlightIndices)
                 {
-                    _queueButtons[i].IsQueueManipPreview = true;
-                    _queueButtons[i].QueueRedraw();
-                }
-                SetPreviewText(ResolveUiText("QUEUE_PREVIEW_MOVE_ANY_LEFT", "Option A: Move any 1 die to leftmost slot"), "FFE2D8");
-            }
-            else if (lilyCard is LilyDreamPerfume)
-            {
-                int maxDiscard = lilyCard.IsUpgraded ? 3 : 2;
-                for (int i = 0; i < Math.Min(maxDiscard, qCount); i++)
-                {
-                    _queueButtons[i].IsQueueManipPreview = true;
-                    _queueButtons[i].QueueRedraw();
-                }
-                SetPreviewText(ResolveUiText("QUEUE_PREVIEW_DISCARD", $"May discard up to {maxDiscard} rightmost dice", ("Count", maxDiscard)), "FFE2D8");
-            }
-            else if (lilyCard is LilyScienceInPeace)
-            {
-                for (int i = 0; i < Math.Min(2, qCount); i++)
-                {
-                    _queueButtons[i].IsQueueManipPreview = true;
-                    _queueButtons[i].QueueRedraw();
-                }
-                SetPreviewText(ResolveUiText("QUEUE_PREVIEW_DISCARD", "May discard up to 2 rightmost dice", ("Count", 2)), "FFE2D8");
-            }
-            else if (lilyCard is LilyDefend)
-            {
-                _queueButtons[0].IsQueueManipPreview = true;
-                _queueButtons[0].QueueRedraw();
-                SetPreviewText(ResolveUiText("QUEUE_PREVIEW_DISCARD_ONE", "May discard rightmost die"), "FFE2D8");
-            }
-            else if (lilyCard is LilyRecover or LilyHereAmongTheLiving)
-            {
-                hasProjection = true;
-                ApplyShiftedQueuePreview(liveQ, 1);
-                SetPreviewText(ResolveUiText("QUEUE_PREVIEW_CONSUME_ONE", "Consumes rightmost die") + ResolveUiText("QUEUE_PREVIEW_AFTER_NOTE", " (projected after play)"), "FFE198");
-            }
-            else if (lilyCard is LilyIntimidate)
-            {
-                int sortCount = Math.Min(4, qCount);
-                if (sortCount > 0)
-                {
-                    hasProjection = true;
-                    var slice = liveQ.Take(sortCount).OrderByDescending(v => v == LilyDice.WildZeroDie ? 21 : v).ToList();
-                    if (lilyCard.IsUpgraded)
+                    if (idx >= 0 && idx < _queueButtons.Count)
                     {
-                        for (int i = 0; i < Math.Min(2, slice.Count); i++)
-                        {
-                            slice[i] = LilyDice.ApplyDieDelta(slice[i], 2, maxCap: 19, preserveExisting20: true);
-                        }
-                    }
-                    var proj = new List<ProjectedDie>(qCount);
-                    for (int i = 0; i < qCount; i++)
-                    {
-                        proj.Add(i < sortCount
-                            ? new ProjectedDie(slice[i], false, true)
-                            : new ProjectedDie(liveQ[i], false, false));
-                    }
-                    ApplyProjectedQueueButtons(proj);
-                    SetPreviewText(ResolveUiText("QUEUE_PREVIEW_SORT_FOUR", "Sort rightmost 4 dice ascending (L→R)") + ResolveUiText("QUEUE_PREVIEW_AFTER_NOTE", " (projected after play)"), "FFE2D8");
-                }
-            }
-            else if (lilyCard is LilyRunLilyRun)
-            {
-                for (int i = 0; i < Math.Min(3, qCount); i++)
-                {
-                    _queueButtons[i].IsQueueManipPreview = true;
-                    _queueButtons[i].QueueRedraw();
-                }
-                SetPreviewText(ResolveUiText("QUEUE_PREVIEW_RUN_LILY", "If ally attacks: may move 1 of rightmost 3 dice anywhere"), "FFE2D8");
-            }
-            else if (lilyCard is LilyMetaOwnerOfSomnoire)
-            {
-                int banishCount = LilyMetaOwnerOfSomnoire.CountBanishableEntities(_player);
-                int zeroCount = Math.Min(banishCount, qCount);
-                if (zeroCount > 0)
-                {
-                    hasProjection = true;
-                    var proj = new List<ProjectedDie>(qCount);
-                    for (int i = 0; i < qCount; i++)
-                    {
-                        proj.Add(i < zeroCount
-                            ? new ProjectedDie(0, false, true)
-                            : new ProjectedDie(liveQ[i], false, false));
-                    }
-                    ApplyProjectedQueueButtons(proj);
-                    SetPreviewText(ResolveUiText("QUEUE_PREVIEW_META_ZERO", $"Turn {zeroCount} rightmost dice into Golden 0", ("Count", zeroCount)) + ResolveUiText("QUEUE_PREVIEW_AFTER_NOTE", " (projected after play)"), "FFE198");
-                }
-            }
-            else if (lilyCard is LilyFinalAct)
-            {
-                int xEnergy = Math.Max(0, _player.PlayerCombatState?.Energy ?? 0);
-                int maxDiscard = Math.Min(xEnergy, qCount);
-                for (int i = 0; i < maxDiscard; i++)
-                {
-                    _queueButtons[i].IsQueueManipPreview = true;
-                    _queueButtons[i].QueueRedraw();
-                }
-                SetPreviewText(ResolveUiText("QUEUE_PREVIEW_DISCARD", $"May discard up to {maxDiscard} rightmost dice", ("Count", maxDiscard)), "FFE2D8");
-            }
-            else if (lilyCard is LilyReady)
-            {
-                for (int i = 0; i < qCount; i++)
-                {
-                    _queueButtons[i].IsQueueManipPreview = true;
-                    _queueButtons[i].QueueRedraw();
-                }
-                SetPreviewText(ResolveUiText("QUEUE_PREVIEW_INVERT", "Invert 1 die (21 − x)"), "FFE2D8");
-            }
-            else if (string.Equals(lilyCard.GetType().Name, "LilyWish", StringComparison.Ordinal))
-            {
-                for (int i = 0; i < qCount; i++)
-                {
-                    _queueButtons[i].IsQueueManipPreview = true;
-                    _queueButtons[i].QueueRedraw();
-                }
-                SetPreviewText(ResolveUiText("QUEUE_PREVIEW_WISH", "Option A: Rewrite every die (1 / 20)"), "FFE198");
-            }
-            // 2. 攻击检定类卡牌预测（支持多段如慌乱、瞄准射击雕点与拖到目标上时按该目标实时更新）
-            else if (lilyCard.UsesAttackCheck && defaultEnemy != null)
-            {
-                hasProjection = true;
-                IReadOnlyList<int> effectiveLiveQ = liveQ;
-                if (lilyCard is LilyAimedShot && qCount > 0)
-                {
-                    int delta = lilyCard.IsUpgraded ? 5 : 2;
-                    int cap = lilyCard.IsUpgraded ? 20 : 19;
-                    var boosted = liveQ.ToList();
-                    boosted[0] = LilyDice.ApplyDieDelta(boosted[0], delta, maxCap: cap, preserveExisting20: !lilyCard.IsUpgraded);
-                    effectiveLiveQ = boosted;
-                }
-                int hits = lilyCard is LilyPanic ? (lilyCard.IsUpgraded ? 3 : 2) : 1;
-                int advLevel = LilyStatService.GetAttackAdvantageLevel(_player, _player.Creature, defaultEnemy);
-                int dicePerHit = 1 + Math.Abs(advLevel);
-                int totalConsume = dicePerHit * hits;
-                ApplyShiftedQueuePreview(effectiveLiveQ, totalConsume);
-                if (hits == 1)
-                {
-                    SetPreviewRollLine(effectiveLiveQ, advLevel, isAttack: true);
-                }
-                else
-                {
-                    string kind = ResolveUiText("QUEUE_PREVIEW_ROLL_KIND_ATK", "ATK");
-                    SetPreviewText(ResolveUiText("QUEUE_PREVIEW_MULTI_LINE", $"{kind}×{hits} · consumes {totalConsume} dice",
-                        ("Kind", kind), ("Hits", hits), ("Count", totalConsume)) + ResolveUiText("QUEUE_PREVIEW_AFTER_NOTE", ""), "FFE198");
-                }
-            }
-            // 3. 豁免技能类卡牌预测（群体按全部存活敌人顺次消耗，单体支持瞄准目标切换）
-            else if (IsSaveSkillCard(lilyCard, out bool isAoE))
-            {
-                ICombatState? cs = _player.Creature.CombatState;
-                if (cs != null && isAoE)
-                {
-                    int totalConsume = 0;
-                    foreach (Creature e in cs.Enemies)
-                    {
-                        if (!e.IsAlive) continue;
-                        int advLevel = LilyStatService.GetAdvantageLevel(e.Player, e, LilyRollKind.Save, _player.Creature);
-                        totalConsume += 1 + Math.Abs(advLevel);
-                    }
-                    if (totalConsume > 0)
-                    {
-                        hasProjection = true;
-                        ApplyShiftedQueuePreview(liveQ, totalConsume);
-                        string kind = ResolveUiText("QUEUE_PREVIEW_ROLL_KIND_SAVE", "SAVE");
-                        SetPreviewText(ResolveUiText("QUEUE_PREVIEW_AOE_LINE", $"AoE {kind} · consumes {totalConsume} dice",
-                            ("Kind", kind), ("Count", totalConsume)) + ResolveUiText("QUEUE_PREVIEW_AFTER_NOTE", ""), "FFE198");
-                    }
-                }
-                else if (defaultEnemy != null)
-                {
-                    hasProjection = true;
-                    int hits = lilyCard is LilyShoot ? 1 + lilyCard.CurrentUpgradeLevel : 1;
-                    int advLevel = LilyStatService.GetAdvantageLevel(defaultEnemy.Player, defaultEnemy, LilyRollKind.Save, _player.Creature);
-                    int dicePerHit = 1 + Math.Abs(advLevel);
-                    int totalConsume = dicePerHit * hits;
-                    ApplyShiftedQueuePreview(liveQ, totalConsume);
-                    if (hits == 1)
-                    {
-                        SetPreviewRollLine(liveQ, advLevel, isAttack: false);
-                    }
-                    else
-                    {
-                        string kind = ResolveUiText("QUEUE_PREVIEW_ROLL_KIND_SAVE", "SAVE");
-                        SetPreviewText(ResolveUiText("QUEUE_PREVIEW_MULTI_LINE", $"{kind}×{hits} · consumes {totalConsume} dice",
-                            ("Kind", kind), ("Hits", hits), ("Count", totalConsume)) + ResolveUiText("QUEUE_PREVIEW_AFTER_NOTE", ""), "FFE198");
+                        _queueButtons[idx].IsQueueManipPreview = true;
+                        _queueButtons[idx].SetProcess(true);
                     }
                 }
             }
-            else if (lilyCard is LilyLastCall)
+
+            if (preview.QueueSpans.Count > 0)
             {
-                hasProjection = true;
-                ApplyShiftedQueuePreview(liveQ, 1);
-                SetPreviewText($"1d20 → {liveQ[0]}" + ResolveUiText("QUEUE_PREVIEW_AFTER_NOTE", ""), "FFE198");
+                cardSpans = new List<IntentSpan>(preview.QueueSpans.Count);
+                foreach (LilyQueuePreviewSpan sp in preview.QueueSpans)
+                {
+                    cardSpans.Add(new IntentSpan(sp.StartIdx, sp.EndIdx, CardSpanColor, sp.Label, sp.Tooltip));
+                }
             }
-            else if (advDeltaSelf != 0 || advDeltaAllAllies != 0 || advDeltaByEnemy.Count > 0)
+            cardConsumedCount = preview.TotalConsumedDice;
+
+            if (!string.IsNullOrEmpty(preview.SummaryText))
             {
-                // 纯改优势卡牌（如小黑、万家灯火、轻嗅）：保持原骰面但立即更新下方 E1/A1 意图吃骰范围
-                hasProjection = true;
-                SetPreviewText(ResolveUiText("QUEUE_PREVIEW_AFTER_NOTE", " (projected after play)").Trim(), "CDEEFF");
+                SetPreviewText(preview.SummaryText, preview.SummaryHex);
             }
+
+            EnsureCheckPreviewLayer();
+            _checkPreviewLayer?.ApplyPreviews(preview.TargetPreviews);
+        }
+        else
+        {
+            _checkPreviewLayer?.HideAll();
         }
 
-        // 重算下方 A1/E1·1 意图标记（含召唤友方与未眩晕敌人，且实时融入打出该牌后的优势层数变化）
-        RebuildProjectedIntentSpans(qCount, advDeltaSelf + advDeltaAllAllies, advDeltaAllAllies, advDeltaByEnemy);
+        // 重算下方卡槽与 A1/E1·1 意图标记（意图标记从 cardConsumedCount 处同步向左顺延）。
+        RebuildProjectedIntentSpans(qCount, cardSpans, cardConsumedCount);
         RefreshIntentOverlays();
 
-        if (!hasProjection && _queueButtons.Count > 0 && _previewLabel.Text.Length == 0)
-        {
-            // 未悬停任何影响队列的卡牌：全部恢复原始骰面
-            for (int i = 0; i < _queueButtons.Count; i++)
-            {
-                _queueButtons[i].ClearProjectedDisplay();
-            }
-        }
         // Sync shader overlays (glow/shatter/spin/badge) immediately after any hover projection change.
         for (int i = 0; i < _queueButtons.Count; i++)
         {
@@ -3694,123 +3569,10 @@ public partial class LilyPortentHudControl : Control
         }
     }
 
-    private void ApplyProjectedQueueButtons(IReadOnlyList<ProjectedDie> projected)
-    {
-        for (int i = 0; i < _queueButtons.Count && i < projected.Count; i++)
-        {
-            ProjectedDie pd = projected[i];
-            Texture2D? face = pd.Value.HasValue ? GetFace(pd.Value.Value) : null;
-            _queueButtons[i].SetProjectedDisplay(pd.Value, face, pd.Unknown, pd.Swapped);
-            if (pd.Swapped)
-            {
-                _queueButtons[i].SetProcess(true);
-            }
-        }
-    }
-
-    private void ApplyShiftedQueuePreview(IReadOnlyList<int> liveQ, int consumeCount)
-    {
-        int qCount = liveQ.Count;
-        var proj = new List<ProjectedDie>(qCount);
-        for (int i = 0; i < qCount; i++)
-        {
-            int src = i + consumeCount;
-            if (src < qCount)
-            {
-                proj.Add(new ProjectedDie(liveQ[src], false, false));
-            }
-            else
-            {
-                proj.Add(new ProjectedDie(null, true, false));
-            }
-        }
-        // 显示打出后向左补入的 "?" 槽位，并用青环标出新补骰槽，避免与投影后落到最右端的 E1/A1 意图混淆
-        ApplyProjectedQueueButtons(proj);
-        int refillStart = Math.Max(0, qCount - consumeCount);
-        for (int i = refillStart; i < qCount; i++)
-        {
-            _queueButtons[i].IsPreviewRange = true;
-            _queueButtons[i].SetProcess(true);
-            _queueButtons[i].RefreshOverlays();
-        }
-    }
-
-    private void SetPreviewRollLine(IReadOnlyList<int> liveQ, int advLevel, bool isAttack)
-    {
-        int consume = 1 + Math.Abs(advLevel);
-        int visible = Math.Min(consume, liveQ.Count);
-        int pickIdx = 0;
-        int pickVal = LilyDice.ResolveWildDie(liveQ[0], isAttack);
-        for (int i = 1; i < visible; i++)
-        {
-            int v = LilyDice.ResolveWildDie(liveQ[i], isAttack);
-            if (advLevel > 0 ? v > pickVal : v < pickVal)
-            {
-                pickIdx = i;
-                pickVal = v;
-            }
-        }
-        if (consume <= liveQ.Count && pickIdx < _queueButtons.Count)
-        {
-            // 仅在文字中明确胜出点数，保持已位移槽位的清晰对照
-        }
-
-        string kind = isAttack
-            ? ResolveUiText("QUEUE_PREVIEW_ROLL_KIND_ATK", "ATK")
-            : ResolveUiText("QUEUE_PREVIEW_ROLL_KIND_SAVE", "SAVE");
-        string mode = advLevel > 0
-            ? ResolveUiText("QUEUE_PREVIEW_ADV_TAG", $"ADV+{advLevel}", ("Level", advLevel))
-            : advLevel < 0
-                ? ResolveUiText("QUEUE_PREVIEW_DIS_TAG", $"DIS{advLevel}", ("Level", advLevel))
-                : ResolveUiText("QUEUE_PREVIEW_FLAT_TAG", "1d20");
-        string pickText = consume > liveQ.Count
-            ? ResolveUiText("QUEUE_PREVIEW_OVERFLOW", $">queue (+{consume - liveQ.Count})", ("Extra", consume - liveQ.Count))
-            : pickVal.ToString();
-
-        SetPreviewText(
-            ResolveUiText("QUEUE_PREVIEW_ROLL_LINE", $"{kind} ({mode}) · {consume}d20 → {pickText}",
-                ("Kind", kind), ("Mode", mode), ("Count", consume), ("Pick", pickText)) +
-            ResolveUiText("QUEUE_PREVIEW_AFTER_NOTE", " (projected after play)"),
-            "FFE198");
-    }
-
-    private static bool IsSaveSkillCard(LilyCardModel card, out bool isAoE)
-    {
-        isAoE = card is LilyRpg or LilyStationPutsch or LilyRestInEndlessLight;
-        return isAoE || card is LilyBlindShot or LilyExtraction or LilyShoot or LilySleepyPerfume or LilyCureFear or LilyDreamBlend or LilyRequiemInADream;
-    }
-
-    private static void SimulateAdvantageDeltas(
-        LilyCardModel card,
-        Creature? targetEnemy,
-        ref int advDeltaSelf,
-        ref int advDeltaAllAllies,
-        Dictionary<Creature, int> advDeltaByEnemy)
-    {
-        switch (card)
-        {
-            case LilyEbonyGatekeeper:
-                advDeltaSelf += card.IsUpgraded ? 2 : 1;
-                break;
-            case LilyAThousandLights:
-                advDeltaAllAllies += card.IsUpgraded ? 2 : 1;
-                break;
-            case LilySmell when targetEnemy != null:
-                advDeltaByEnemy[targetEnemy] = advDeltaByEnemy.GetValueOrDefault(targetEnemy) - 1;
-                break;
-            case LilyEncirclement when targetEnemy != null:
-                advDeltaByEnemy[targetEnemy] = advDeltaByEnemy.GetValueOrDefault(targetEnemy) - 1;
-                break;
-            case LilyPiercingRound when targetEnemy != null:
-                advDeltaByEnemy[targetEnemy] = advDeltaByEnemy.GetValueOrDefault(targetEnemy) - 1;
-                break;
-            case LilyDreamBlend when targetEnemy != null:
-                advDeltaByEnemy[targetEnemy] = advDeltaByEnemy.GetValueOrDefault(targetEnemy) - (card.IsUpgraded ? 2 : 1);
-                break;
-        }
-    }
-
-    private void RebuildProjectedIntentSpans(int queueCount, int advDeltaLily, int advDeltaSummons, Dictionary<Creature, int> advDeltaByEnemy)
+    private void RebuildProjectedIntentSpans(
+        int queueCount,
+        IReadOnlyList<IntentSpan>? cardSpans = null,
+        int cardConsumedCount = 0)
     {
         _intentSpans.Clear();
         _intentOverflowCount = 0;
@@ -3820,7 +3582,29 @@ public partial class LilyPortentHudControl : Control
             return;
         }
 
-        int cursor = 0;
+        if (cardSpans != null)
+        {
+            for (int i = 0; i < cardSpans.Count; i++)
+            {
+                IntentSpan sp = cardSpans[i];
+                if (sp.StartIdx < queueCount)
+                {
+                    _intentSpans.Add(new IntentSpan(
+                        Math.Max(0, sp.StartIdx),
+                        Math.Min(sp.EndIdx, queueCount - 1),
+                        sp.Color,
+                        sp.Label,
+                        sp.Tooltip));
+                }
+            }
+        }
+
+        int consumedByCard = Math.Max(0, cardConsumedCount);
+        if (consumedByCard > queueCount)
+        {
+            _intentOverflowCount += consumedByCard - queueCount;
+        }
+        int cursor = consumedByCard;
 
         // 1. 友方召唤物 / 幻影在玩家回合结束时先于敌人行动
         Creature? firstEnemy = combatState.Enemies.FirstOrDefault(e => e.IsAlive);
@@ -3842,8 +3626,7 @@ public partial class LilyPortentHudControl : Control
             }
             allyNum++;
             Color col = AllyPalette[(allyNum - 1) % AllyPalette.Length];
-            int allyAdv = LilyStatService.GetAttackAdvantageLevel(_player, ally, firstEnemy)
-                          + advDeltaSummons - advDeltaByEnemy.GetValueOrDefault(firstEnemy);
+            int allyAdv = LilyStatService.GetAttackAdvantageLevel(_player, ally, firstEnemy);
             int dicePerHit = 1 + Math.Abs(allyAdv);
             AppendIntentSpans(ref cursor, queueCount, allyHits, dicePerHit, col, $"A{allyNum}", ally.Name);
         }
@@ -3863,8 +3646,7 @@ public partial class LilyPortentHudControl : Control
                 continue;
             }
             Color col = EnemyPalette[(enemyNum - 1) % EnemyPalette.Length];
-            int advLevel = LilyStatService.GetAttackAdvantageLevel(enemy.Player, enemy, _player.Creature)
-                           + advDeltaByEnemy.GetValueOrDefault(enemy) - advDeltaLily;
+            int advLevel = LilyStatService.GetAttackAdvantageLevel(enemy.Player, enemy, _player.Creature);
             int dicePerHit = 1 + Math.Abs(advLevel);
             AppendIntentSpans(ref cursor, queueCount, totalHits, dicePerHit, col, $"E{enemyNum}", enemy.Name);
         }

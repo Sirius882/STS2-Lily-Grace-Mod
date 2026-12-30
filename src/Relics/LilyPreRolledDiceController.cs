@@ -541,6 +541,56 @@ public sealed class LilyPreRolledDiceController : CustomRelicModel, ILilyHiddenR
         return discarded;
     }
 
+    /// <summary>
+    /// 丢弃队列中指定槽位的若干颗骰子（如「被舍弃之物 / Discarded」），并从左侧补掷等量新骰。
+    /// </summary>
+    public async Task<int[]> DiscardAtIndicesAsync(
+        PlayerChoiceContext choiceContext,
+        IReadOnlyList<int> indices,
+        Rng rng,
+        Creature? actor = null)
+    {
+        AssertMutable();
+        EnsureMarksAligned();
+        if (indices == null || indices.Count == 0 || _queue.Count == 0)
+        {
+            return Array.Empty<int>();
+        }
+
+        List<int> uniqueSortedDesc = indices
+            .Where(i => i >= 0 && i < _queue.Count)
+            .Distinct()
+            .OrderByDescending(i => i)
+            .ToList();
+        if (uniqueSortedDesc.Count == 0)
+        {
+            return Array.Empty<int>();
+        }
+
+        int[] discarded = new int[uniqueSortedDesc.Count];
+        for (int i = 0; i < uniqueSortedDesc.Count; i++)
+        {
+            int idx = uniqueSortedDesc[i];
+            discarded[i] = _queue[idx];
+            _queue.RemoveAt(idx);
+            _gateMarks.RemoveAt(idx);
+            _gardenMarks.RemoveAt(idx);
+        }
+
+        ICombatState? combatState = actor?.CombatState ?? Owner?.Creature.CombatState;
+        for (int i = 0; i < uniqueSortedDesc.Count; i++)
+        {
+            (int val, bool gardenMarked) = RollRefillDie(combatState, rng);
+            _queue.Add(val);
+            _gateMarks.Add(false);
+            _gardenMarks.Add(gardenMarked);
+        }
+
+        NotifyStateChanged();
+        await NotifyQueueManipulatedAsync(choiceContext, actor);
+        return discarded;
+    }
+
     public Task<int?> MoveRightmostToLeftmostAsync(PlayerChoiceContext choiceContext, Creature? actor = null) =>
         _queue.Count == 0
             ? Task.FromResult<int?>(null)

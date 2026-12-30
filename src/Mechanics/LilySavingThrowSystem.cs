@@ -349,7 +349,7 @@ public static class LilySavingThrowSystem
             higherIsBetterForPlayer: higherIsBetterForPlayer);
         await LilyTrainDisadvantagePower.ConsumeAsync(target);
         int threshold = caster == null ? 1 : 21 - LilyStatService.GetAttackCritThreshold(caster, target);
-        bool crit = roll.IsNat1 || roll.Total <= threshold ||
+        bool crit = roll.IsNat1 || roll.NaturalRoll <= threshold ||
                     (caster != null && LilyStatService.IsAttackMustCrit(asker, caster, target));
         return (roll, crit);
     }
@@ -456,6 +456,7 @@ public static class LilySavingThrowSystem
             {
                 await LilyCreepCloserTempCritPower.ConsumeOnCritAsync(card.Owner.Creature);
                 await DreamWeaving.OnLilyCritTriggeredAsync(choiceContext, card.Owner);
+                await LilyLowTidePower.OnLilyCritTriggeredAsync(choiceContext, card.Owner);
             }
 
             outcomes.Add(new LilySaveTargetResult(target, roll, saved, damageForTarget, isCrit));

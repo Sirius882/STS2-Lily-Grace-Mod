@@ -42,7 +42,7 @@ public readonly record struct LilyAttackRollOutcome(
 /// <summary>
 /// 莉莉攻击检定与伤害管线（对应 角色基础.md §5 &amp; §7 专注联动）：
 /// - 适用范围：莉莉打出的所有攻击牌，以及敌方以莉莉为目标的攻击。
-/// - Step 1: 1d20 攻击检定（天然1必定失手跳过Step2；天然20或最终攻击检定总结果 >= 重击阈值时必定重击并无视AC；否则 roll + attack_bonus >= target.AC）。
+/// - Step 1: 1d20 攻击检定（天然1必定失手跳过Step2；天然20或自然骰点数 >= 重击阈值（不计攻击加值）时必定重击并无视AC；否则 roll + attack_bonus >= target.AC）。
 /// - Step 2: 伤害确定（莉莉攻击投掷卡牌伤害骰、重击翻倍；敌方攻击沿用基础意图伤害、重击翻倍）。
 /// - Step 3 (Focus): 莉莉维持专注期间，每次攻击命中受击（含被原版格挡吸收，但攻击失手及被 Osty 挡下时不触发）触发专注检定。
 /// </summary>
@@ -214,7 +214,7 @@ public static class LilyAttackPipeline
         {
             return new LilyAttackRollOutcome(IsHit: false, IsCrit: false, IsNat1Miss: true, roll, targetAc, triggeredGateOfHeart);
         }
-        if (roll.IsNat20 || roll.Total >= critThreshold)
+        if (roll.IsNat20 || roll.NaturalRoll >= critThreshold)
         {
             return new LilyAttackRollOutcome(IsHit: true, IsCrit: true, IsNat1Miss: false, roll, targetAc, triggeredGateOfHeart);
         }
@@ -471,6 +471,15 @@ public static class LilyAttackPipeline
                 {
                     if (isFirstSharedHit)
                     {
+                        if (isLilyPlayerAttack && attacker.Player != null)
+                        {
+                            LilySadnessForMeaninglessPower? sadness = attacker.GetPower<LilySadnessForMeaninglessPower>();
+                            if (sadness != null)
+                            {
+                                await sadness.OnOwnerAttackMissedAsync(resolvedChoiceContext);
+                            }
+                        }
+
                         LilyCalloutHelper.ShowKey(target, atkRoll.IsNat1Miss ? "NAT1_MISS_CALLOUT" : "MISS_CALLOUT");
 
                         // 攻击失手时不触发专注检定（角色基础.md §7）；若目标持有「这次，勇敢一点」或「蓝色的夜晚」则触发对应收益
@@ -592,6 +601,7 @@ public static class LilyAttackPipeline
                 {
                     await LilyCreepCloserTempCritPower.ConsumeOnCritAsync(attacker);
                     await Lily.Relics.DreamWeaving.OnLilyCritTriggeredAsync(resolvedChoiceContext, attacker.Player);
+                    await LilyLowTidePower.OnLilyCritTriggeredAsync(resolvedChoiceContext, attacker.Player);
                 }
                 if (isLilyCardAttack && cardSource!.Type == CardType.Skill && target.Side == CombatSide.Enemy && attacker.Player != null)
                 {

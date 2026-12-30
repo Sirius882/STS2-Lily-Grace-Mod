@@ -23,7 +23,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace Lily.Cards;
 
 /// <summary>
-/// 18. First Meet（初遇）：普通技能，1 费；抽 2 张牌，本回合魅力检定 +1d8（升级后 +1d10，保留）。
+/// 18. First Meet（初遇）：普通技能，1 费；抽 1 张牌，本回合魅力检定 +1d8（升级后 +1d10，保留）。你可以将队列中任意 1 颗骰子移至队列任意位置。
 /// </summary>
 public sealed class LilyFirstMeet : LilyCardModel
 {
@@ -38,9 +38,12 @@ public sealed class LilyFirstMeet : LilyCardModel
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         new DynamicVar[]
         {
-            new IntVar("DrawCount", 2),
+            new IntVar("DrawCount", 1),
             new IntVar("DiceSides", 8)
         };
+
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        LilyCardBuffHelpers.BuildStaticTips("LILY-CHARISMA_CHECK", "LILY-PRE_ROLLED_DICE");
 
     protected override void OnUpgrade()
     {
@@ -50,7 +53,7 @@ public sealed class LilyFirstMeet : LilyCardModel
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        const int drawCount = 2;
+        const int drawCount = 1;
         int diceSides = IsUpgraded ? 10 : 8;
 
         await CardPileCmd.Draw(choiceContext, drawCount, Owner);
@@ -66,6 +69,26 @@ public sealed class LilyFirstMeet : LilyCardModel
             LilyBraverThisTimePower power = (LilyBraverThisTimePower)ModelDb.Power<LilyBraverThisTimePower>().ToMutable();
             power.AddDie(diceSides);
             await PowerCmd.Apply(choiceContext, power, Owner.Creature, 1m, Owner.Creature, this);
+        }
+
+        LilyPreRolledDiceController? queue = LilyPreRolledDiceController.GetFor(Owner);
+        if (queue != null && queue.Queue.Count >= 2)
+        {
+            (int FromIndex, int ToIndex)? moved = await LilyQueueInteractionSystem.RequestDragMoveAsync(
+                Owner,
+                choiceContext,
+                queue,
+                prompt: LilyQueueInteractionSystem.ResolveUiText(
+                    "QUEUE_OP_FIRST_MEET_PROMPT",
+                    "Optionally drag any 1 die to any slot in the queue, then confirm"),
+                allowNoOp: true,
+                canGrabDie: null,
+                canDropAt: null,
+                highlightLeftmostDropZone: false);
+            if (moved.HasValue && moved.Value.FromIndex != moved.Value.ToIndex)
+            {
+                await queue.MoveDieToAsync(choiceContext, moved.Value.FromIndex, moved.Value.ToIndex, Owner.Creature);
+            }
         }
     }
 }

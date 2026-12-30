@@ -79,6 +79,16 @@ public interface ILilyOpponentAdvantageProvider
 }
 
 /// <summary>
+/// 可扩展接口：按进攻/防御上下文对优势层数差值施加带符号偏移（如 编织的梦之魇影 / 编织的梦之童话）。
+/// </summary>
+public interface ILilyContextualAdvantageModifier
+{
+    int GetContextualAdvantageDelta(Creature roller, LilyRollKind kind, Creature? opponent) => 0;
+    int GetOpponentContextualAdvantageDelta(Creature holder, Creature roller, LilyRollKind kind) => 0;
+    int GetAttackingAdvantageDelta(Creature holder, bool asAttacker) => 0;
+}
+
+/// <summary>
 /// 仅在战前魅力检定（CCbB）生效的永久或状态加值提供者（如 Through Their Eyes）。
 /// </summary>
 public interface ILilyPreBattleCharismaBonusProvider
@@ -127,6 +137,12 @@ public interface ILilyRollBonusProvider
     int RollDamageBonus(Player? player, Creature attacker, Creature? target, Rng rng, bool isCrit) => 0;
     int RollSaveBonus(Creature creature, Rng rng) => 0;
     int RollFocusCheckBonus(Creature creature, Rng rng) => 0;
+
+    // 只读区间查询（供悬停/瞄准预览使用，禁止推进确定性 RNG）。
+    (int Min, int Max) GetCharismaBonusRange(Player player, bool consume = false) => (0, 0);
+    (int Min, int Max) GetInBattleCharismaBonusRange(Player player) => (0, 0);
+    (int Min, int Max) GetAttackBonusRange(Player? player, Creature attacker) => (0, 0);
+    (int Min, int Max) GetSaveBonusRange(Creature creature) => (0, 0);
 }
 
 /// <summary>
@@ -419,6 +435,74 @@ public static class LilyStatService
         return total;
     }
 
+    public static (int Min, int Max) GetSaveRollBonusRange(Creature creature)
+    {
+        int min = 0;
+        int max = 0;
+        foreach (AbstractModel contributor in EnumerateContributors(creature))
+        {
+            if (contributor is ILilyRollBonusProvider provider)
+            {
+                (int pMin, int pMax) = provider.GetSaveBonusRange(creature);
+                min += pMin;
+                max += pMax;
+            }
+        }
+        return (min, max);
+    }
+
+    public static (int Min, int Max) GetAttackRollBonusRange(Player? player, Creature attacker)
+    {
+        int min = 0;
+        int max = 0;
+        if (attacker.IsMonster && attacker.Player == null && attacker.Monster != null)
+        {
+            LilyDiceExpression expr = LilyEnemyStatsDatabase.GetProfile(attacker.Monster).AttackBonusDice;
+            if (expr.HasDice)
+            {
+                min += expr.DiceCount;
+                max += expr.DiceCount * expr.DiceSides;
+            }
+        }
+        foreach (AbstractModel contributor in EnumeratePlayerAndCreatureContributors(player, attacker))
+        {
+            if (contributor is ILilyRollBonusProvider provider)
+            {
+                (int pMin, int pMax) = provider.GetAttackBonusRange(player, attacker);
+                min += pMin;
+                max += pMax;
+            }
+        }
+        return (min, max);
+    }
+
+    public static (int Min, int Max) GetCharismaBonusRange(Player player, bool consume = false, bool isInBattle = true)
+    {
+        int min = 0;
+        int max = 0;
+        foreach (AbstractModel contributor in EnumeratePlayerAndCreatureContributors(player, player.Creature))
+        {
+            if (contributor is ILilyRollBonusProvider provider)
+            {
+                (int pMin, int pMax) = provider.GetCharismaBonusRange(player, consume);
+                min += pMin;
+                max += pMax;
+                if (isInBattle)
+                {
+                    (int ibMin, int ibMax) = provider.GetInBattleCharismaBonusRange(player);
+                    min += ibMin;
+                    max += ibMax;
+                }
+            }
+        }
+        return (min, max);
+    }
+
+    public static bool HasNat1RerollProvider(Player? player, Creature creature)
+    {
+        return EnumeratePlayerAndCreatureContributors(player, creature).Any(c => c is ILilyNat1RerollProvider);
+    }
+
     public static int RollFocusCheckBonus(Creature creature, Rng rng)
     {
         int total = 0;
@@ -577,6 +661,20 @@ public static class LilyStatService
         int stackDiff = kind == LilyRollKind.CharismaCheck
             ? 0
             : LilyDice.ResolveAdvantageLevel(GetAdvantage(creature), opponentAdv);
+        if (kind != LilyRollKind.CharismaCheck)
+        {
+            foreach (ILilyContextualAdvantageModifier mod in EnumeratePlayerAndCreatureContributors(player, creature).OfType<ILilyContextualAdvantageModifier>())
+            {
+                stackDiff += mod.GetContextualAdvantageDelta(creature, kind, opponent);
+            }
+            if (opponent != null && opponent != creature)
+            {
+                foreach (ILilyContextualAdvantageModifier mod in EnumeratePlayerAndCreatureContributors(opponent.Player, opponent).OfType<ILilyContextualAdvantageModifier>())
+                {
+                    stackDiff += mod.GetOpponentContextualAdvantageDelta(opponent, creature, kind);
+                }
+            }
+        }
 
         if ((kind is LilyRollKind.AttackRoll or LilyRollKind.Save) && creature.GetPowerAmount<LilyTrainDisadvantagePower>() > 0)
         {
@@ -744,7 +842,16 @@ public static class LilyStatService
         {
             return 0;
         }
-        int relativeAdv = Math.Max(0, GetAdvantage(attacker) - GetAdvantage(target));
+        int advDelta = 0;
+        foreach (ILilyContextualAdvantageModifier mod in EnumerateContributors(attacker).OfType<ILilyContextualAdvantageModifier>())
+        {
+            advDelta += mod.GetAttackingAdvantageDelta(attacker, asAttacker: true);
+        }
+        foreach (ILilyContextualAdvantageModifier mod in EnumerateContributors(target).OfType<ILilyContextualAdvantageModifier>())
+        {
+            advDelta -= mod.GetAttackingAdvantageDelta(target, asAttacker: false);
+        }
+        int relativeAdv = Math.Max(0, GetAdvantage(attacker) - GetAdvantage(target) + advDelta);
         if (relativeAdv <= 0)
         {
             return 0;
