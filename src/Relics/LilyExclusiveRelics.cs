@@ -132,6 +132,11 @@ public sealed class UneVieAPeindre : CustomRelicModel, ILilyRollBonusProvider
     {
         return IsMutable && Owner != null && player == Owner ? rng.NextInt(1, 9) : 0;
     }
+
+    public (int Min, int Max) GetCharismaBonusRange(Player player, bool consume = false)
+    {
+        return IsMutable && Owner != null && player == Owner ? (1, 8) : (0, 0);
+    }
 }
 
 /// <summary>

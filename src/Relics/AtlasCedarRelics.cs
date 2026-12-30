@@ -399,6 +399,16 @@ public sealed class Grape : LilyAtlasCedarRelicBase, ILilyRollBonusProvider
         InvokeDisplayAmountChanged();
         return total;
     }
+
+    public (int Min, int Max) GetInBattleCharismaBonusRange(Player player)
+    {
+        if (!IsMutable || Owner == null || player != Owner)
+        {
+            return (0, 0);
+        }
+        int total = GetTotalInBattleCharismaBonus();
+        return (total, total);
+    }
 }
 
 /// <summary>
@@ -466,6 +476,11 @@ public sealed class Bewilderment : LilyAtlasCedarRelicBase, ILilyAdvantageProvid
         Status = RelicStatus.Disabled;
         Flash();
         return rng.NextInt(1, 9) + rng.NextInt(1, 9);
+    }
+
+    public (int Min, int Max) GetCharismaBonusRange(Player player, bool consume = false)
+    {
+        return consume && _primed && IsMutable && Owner != null && player == Owner ? (2, 16) : (0, 0);
     }
 }
 

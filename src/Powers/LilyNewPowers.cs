@@ -169,6 +169,15 @@ public sealed class LilyBlessPower : LilyAdvantageEffect, ILilyRollBonusProvider
     public int RollCharismaBonus(Player player, Rng rng, bool consume) =>
         IsMutable && Owner?.Player == player ? rng.NextInt(1, 5) : 0;
 
+    public (int Min, int Max) GetAttackBonusRange(Player? player, Creature attacker) =>
+        IsMutable && attacker == Owner ? (1, 4) : (0, 0);
+
+    public (int Min, int Max) GetSaveBonusRange(Creature creature) =>
+        IsMutable && creature == Owner ? (1, 4) : (0, 0);
+
+    public (int Min, int Max) GetCharismaBonusRange(Player player, bool consume = false) =>
+        IsMutable && Owner?.Player == player ? (1, 4) : (0, 0);
+
     public override int AdvantageLayers => Amount > 0 ? 1 : 0;
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
@@ -272,6 +281,21 @@ public sealed class LilyBraverThisTimePower : CustomPowerModel, ILilyRollBonusPr
 
     public int RollCharismaBonus(Player player, Rng rng, bool consume) =>
         IsMutable && Owner?.Player == player ? RollAll(rng) : 0;
+
+    public (int Min, int Max) GetCharismaBonusRange(Player player, bool consume = false)
+    {
+        if (!IsMutable || Owner?.Player != player || _diceSides.Count == 0)
+        {
+            return (0, 0);
+        }
+        int min = _diceSides.Count;
+        int max = 0;
+        foreach (int sides in _diceSides)
+        {
+            max += sides;
+        }
+        return (min, max);
+    }
 
     private int RollAll(Rng rng)
     {

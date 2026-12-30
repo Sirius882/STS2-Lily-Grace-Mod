@@ -55,6 +55,16 @@ public sealed class Textbook : CustomRelicModel, ILilyRollBonusProvider
         return IsMutable && Owner != null && player == Owner ? AccumulatedBonus : 0;
     }
 
+    public (int Min, int Max) GetCharismaBonusRange(Player player, bool consume = false)
+    {
+        if (!IsMutable || Owner == null || player != Owner)
+        {
+            return (0, 0);
+        }
+        int bonus = AccumulatedBonus;
+        return (bonus, bonus);
+    }
+
     public static void OnCharismaInBattleResolved(Player lily, bool success)
     {
         foreach (Textbook textbook in lily.Relics.OfType<Textbook>())

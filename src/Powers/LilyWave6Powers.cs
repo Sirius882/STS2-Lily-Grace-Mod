@@ -179,6 +179,22 @@ public sealed class LilyMetaSomnoireCharismaPower : CustomPowerModel, ILilyRollB
         }
         return total;
     }
+
+    public (int Min, int Max) GetCharismaBonusRange(Player player, bool consume = false)
+    {
+        if (!IsMutable || Owner?.Player != player)
+        {
+            return (0, 0);
+        }
+        int min = 0;
+        int max = 0;
+        foreach ((int count, int sides) in _diceGroups)
+        {
+            min += count;
+            max += count * sides;
+        }
+        return (min, max);
+    }
 }
 
 /// <summary>

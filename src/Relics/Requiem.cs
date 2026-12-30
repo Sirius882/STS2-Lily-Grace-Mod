@@ -138,6 +138,16 @@ public sealed class Requiem : CustomRelicModel, ILilyRollBonusProvider
         return CharismaBonus;
     }
 
+    public (int Min, int Max) GetCharismaBonusRange(Player player, bool consume = false)
+    {
+        if (!IsMutable || Owner == null || player != Owner)
+        {
+            return (0, 0);
+        }
+        int bonus = CharismaBonus;
+        return (bonus, bonus);
+    }
+
     public override Task BeforeCombatStart()
     {
         SyncDynamicVars();

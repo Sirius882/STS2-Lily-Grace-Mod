@@ -32,6 +32,30 @@ public sealed class UneVieARever : CustomRelicModel, ILilyRollBonusProvider
         return IsMutable && Owner != null && player != null && player == Owner ? rng.NextInt(1, 11) : 0;
     }
 
+    public (int Min, int Max) GetCharismaBonusRange(Player player, bool consume = false)
+    {
+        return IsMutable && Owner != null && player == Owner ? (1, 10) : (0, 0);
+    }
+
+    public (int Min, int Max) GetAttackBonusRange(Player? player, Creature attacker)
+    {
+        return IsMutable && Owner != null && player != null && player == Owner ? (1, 10) : (0, 0);
+    }
+
+    public static (int Min, int Max) GetEnemySaveDcBonusRange(Player? asker)
+    {
+        if (asker == null)
+        {
+            return (0, 0);
+        }
+        int count = 0;
+        foreach (UneVieARever _ in asker.Relics.OfType<UneVieARever>())
+        {
+            count++;
+        }
+        return (count, count * 10);
+    }
+
     public static int RollEnemySaveDcBonus(Player? asker, Rng rng)
     {
         if (asker == null)
