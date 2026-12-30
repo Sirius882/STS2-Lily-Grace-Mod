@@ -19,7 +19,7 @@ namespace Lily.Relics;
 /// <summary>
 /// 凋零的百合（莉莉初始遗物）：
 /// - 拾取时获得 调香瓶、白色头纱、安魂 与 大西洋雪松；
-/// - 进入休息处时回复最大生命值的 1/4；
+/// - 进入休息处时回复最大生命值的 15%；
 /// - 可通过 奥罗巴斯之触（Touch of Orobas）升级为 盛放的百合。
 /// </summary>
 [Pool(typeof(LilyRelicPool))]
@@ -113,7 +113,7 @@ public sealed class WitheredLily : CustomRelicModel
 
         if (room.RoomType == RoomType.RestSite)
         {
-            decimal heal = Math.Floor(Owner.Creature.MaxHp / 4m);
+            decimal heal = Math.Floor(Owner.Creature.MaxHp * 0.15m);
             if (heal > 0m)
             {
                 Flash();

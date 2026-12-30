@@ -17,7 +17,7 @@ namespace Lily.Core;
 /// </summary>
 public sealed class Lily : PlaceholderCharacterModel
 {
-    public const int BaseStartingHp = 90;
+    public const int BaseStartingHp = 80;
     public const int BaseStartingGold = 99;
 
     public override string PlaceholderID => "necrobinder";

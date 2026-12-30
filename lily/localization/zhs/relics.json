@@ -1,9 +1,9 @@
 {
   "LILY-WITHERED_LILY.title": "凋零的百合",
-  "LILY-WITHERED_LILY.description": "拾取时获得[gold]调香瓶[/gold]、[gold]白色头纱[/gold]、[gold]安魂[/gold]与[gold]大西洋雪松[/gold]。\n进入[gold]休息处[/gold]时，回复最大生命值的[green]1/4[/green]。\n[gold]右键点击[/gold]此遗物可在浏览器中打开莉莉角色手册。",
+  "LILY-WITHERED_LILY.description": "拾取时获得[gold]调香瓶[/gold]、[gold]白色头纱[/gold]、[gold]安魂[/gold]与[gold]大西洋雪松[/gold]。\n进入[gold]休息处[/gold]时，回复最大生命值的[green]15%[/green]。\n[gold]右键点击[/gold]此遗物可在浏览器中打开莉莉角色手册。",
   "LILY-WITHERED_LILY.flavor": "花瓣虽已低垂，余香仍旧为前路指引。",
   "LILY-LILY_IN_FULL_BLOOM.title": "盛放的百合",
-  "LILY-LILY_IN_FULL_BLOOM.description": "拾取时，将[gold]调香瓶[/gold]上限提高[blue]2[/blue]点，并将[gold]白色头纱[/gold]替换为[gold]黑色头纱[/gold]（继承全部积分、强化与待选次数，并立即获得 [blue]+5[/blue] 积分）。\n进入[gold]休息处[/gold]时，回复最大生命值的[green]1/3[/green]。\n[gold]魅力检定[/gold]获得[gold]优势[/gold]。\n[gold]右键点击[/gold]此遗物可在浏览器中打开莉莉角色手册。",
+  "LILY-LILY_IN_FULL_BLOOM.description": "拾取时，将[gold]调香瓶[/gold]上限提高[blue]2[/blue]点，并将[gold]白色头纱[/gold]替换为[gold]黑色头纱[/gold]（继承全部积分、强化与待选次数，并立即获得 [blue]+5[/blue] 积分）。\n进入[gold]休息处[/gold]时，回复最大生命值的[green]20%[/green]。\n[gold]魅力检定[/gold]获得[gold]优势[/gold]。\n[gold]右键点击[/gold]此遗物可在浏览器中打开莉莉角色手册。",
   "LILY-LILY_IN_FULL_BLOOM.flavor": "奥罗巴斯的辉光掠过花蕾，阴影中的百合亦随之盛放。",
   "LILY-PERFUME_BLENDING_BOTTLE.title": "调香瓶",
   "LILY-PERFUME_BLENDING_BOTTLE.description": "初始上限为[blue]5[/blue]。进入[gold]休息处[/gold]时回复上限的[blue]2/5[/blue]（向上取整）；在休息处休息、或进入先古之民房间时完全补满。\n每次击败 Boss，使调香瓶上限提高[blue]2[/blue]。\n[gold]当前调香瓶：[/gold][blue]{CurrentBottles}[/blue]/[blue]{MaxBottles}[/blue]",
