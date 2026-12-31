@@ -222,7 +222,7 @@
   "LILY-LILY_HARMONICA_OF_TIME.description": "处于[gold]专注[/gold]状态时，额外获得 [blue]{AcBonus}[/blue] 点 [gold]AC[/gold]。",
   "LILY-LILY_NICE_CAT.title": "豪耄",
   "LILY-LILY_NICE_CAT.description": "令{IfUpgraded:show:所有敌人|目标}进行 DC [blue]{Dc}[/blue] [gold]豁免[/gold]。失败则使其本场战斗攻击加值 -[blue]{CombatAtkReduce}[/blue]；若打出时其意图为攻击，本回合额外 -[blue]{TurnAtkReduce}[/blue]。",
-  "LILY-LILY_LOW_TIDE_LINGERING_WHERE_YOU_ARE.title": "滞留于你身畔的退潮",
+  "LILY-LILY_LOW_TIDE_LINGERING_WHERE_YOU_ARE.title": "退潮的流连浅浪",
   "LILY-LILY_LOW_TIDE_LINGERING_WHERE_YOU_ARE.description": "{IfUpgraded:show:本场战斗获得 +[blue]{ImmediateGain}[/blue] [gold]AC[/gold]、+[blue]{ImmediateGain}[/blue] 攻击加值与 +[blue]{ImmediateGain}[/blue] 技能 DC。\n|}每当你触发重击时，本场战斗获得 +[blue]1[/blue] [gold]AC[/gold]、+[blue]1[/blue] 攻击加值与 +[blue]1[/blue] 技能 DC（每回合至多触发 [blue]2[/blue] 次）。",
   "LILY-LILY_DISCARDED.title": "被舍弃之物",
   "LILY-LILY_DISCARDED.description": "选择[gold]预掷骰队列[/gold]中任意 [blue]{DiscardCount}[/blue] 颗骰子并将其丢弃。"
