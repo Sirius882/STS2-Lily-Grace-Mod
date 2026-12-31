@@ -169,10 +169,22 @@ public sealed class LilySummonedAllyPower : CustomPowerModel
 
     public LilyCapturedEnemyRelic? SourceRelic { get; private set; }
 
+    public LilyCreatureCombatProfile? CapturedProfile { get; private set; }
+
     internal void BindRelic(LilyCapturedEnemyRelic relic)
     {
         AssertMutable();
         SourceRelic = relic;
+        CapturedProfile = relic.ResolveEffectiveProfile();
+    }
+
+    public override Task AfterApplied(Creature? applier, CardModel? cardSource)
+    {
+        if (IsMutable && Owner != null)
+        {
+            LilyAdvantagePower.Refresh(Owner);
+        }
+        return Task.CompletedTask;
     }
 
     public override async Task AfterDeath(

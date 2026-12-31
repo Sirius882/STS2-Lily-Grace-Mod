@@ -258,7 +258,11 @@ public static class LilyCharismaSystem
             }
             foreach (Creature enemy in enemies)
             {
-                await GrantCapturedEnemyRelicAsync(lily, enemy, combatRoom.Encounter?.RoomType == RoomType.Boss ? RoomType.Boss : combatRoom.RoomType);
+                await GrantCapturedEnemyRelicAsync(
+                    lily,
+                    enemy,
+                    combatRoom.Encounter?.RoomType == RoomType.Boss ? RoomType.Boss : combatRoom.RoomType,
+                    actNumberOverride: runState.CurrentActIndex + 1);
             }
         }
 
@@ -346,7 +350,7 @@ public static class LilyCharismaSystem
 
             if (success && lily.Relics.OfType<Requiem>().Any())
             {
-                await GrantCapturedEnemyRelicAsync(lily, deadCreature, enemyRoomType);
+                await GrantCapturedEnemyRelicAsync(lily, deadCreature, enemyRoomType, actNumberOverride: runState.CurrentActIndex + 1);
                 LilyCalloutHelper.ShowKey(
                     lily.Creature.IsAlive ? lily.Creature : deadCreature,
                     "CHARISMA_IN_PASS",
@@ -360,9 +364,11 @@ public static class LilyCharismaSystem
     public static async Task<LilyCapturedEnemyRelic> GrantCapturedEnemyRelicAsync(
         Player lily,
         Creature enemy,
-        RoomType? enemyTierOverride = null)
+        RoomType? enemyTierOverride = null,
+        int? actNumberOverride = null)
     {
-        LilyCapturedEnemyRelic captured = LilyCapturedEnemyRelic.CreateForEnemy(enemy);
+        int resolvedAct = actNumberOverride ?? LilyEnemyStatsDatabase.ResolveCurrentAct(enemy.CombatState?.RunState ?? lily.RunState);
+        LilyCapturedEnemyRelic captured = LilyCapturedEnemyRelic.CreateForEnemy(enemy, resolvedAct);
         await RelicCmd.Obtain(captured, lily);
         RoomType enemyTier = enemyTierOverride ??
             (enemy.CombatState != null

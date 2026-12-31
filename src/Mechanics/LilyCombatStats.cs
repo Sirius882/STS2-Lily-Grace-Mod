@@ -33,7 +33,9 @@ public readonly record struct LilyCreatureCombatProfile(
     int DcModifier = 0,
     int FocusCheckBonus = 0,
     LilyDiceExpression AttackBonusDice = default,
-    bool? CcibImmune = null)
+    bool? CcibImmune = null,
+    bool HasDc = false,
+    int? BaseAct = null)
 {
     public LilyDiceExpression EffectiveAttackBonus => CombineBonus(AttackBonus, AttackBonusDice);
     private static LilyDiceExpression CombineBonus(int flat, LilyDiceExpression dice)
@@ -194,6 +196,37 @@ public static partial class LilyEnemyStatsDatabase
         ExternalProviders.Add(provider);
     }
 
+    /// <summary>
+    /// 按配置表 `_跨幕自动补正规则` 对基础档案应用跨幕增量：
+    /// 当 BaseAct != null 且 currentAct > BaseAct 时，Δ = currentAct - BaseAct，
+    /// AC / attack_bonus / save_bonus 各 +5*Δ，adv +1*Δ，存在 DC 字段且 DC &lt; 99 时 DC +2*Δ。
+    /// </summary>
+    public static LilyCreatureCombatProfile ApplyCrossActScaling(LilyCreatureCombatProfile profile, int currentAct)
+    {
+        if (!profile.BaseAct.HasValue || currentAct <= profile.BaseAct.Value)
+        {
+            return profile;
+        }
+        int delta = currentAct - profile.BaseAct.Value;
+        int nextDc = profile.HasDc && profile.DcModifier < 99
+            ? profile.DcModifier + 2 * delta
+            : profile.DcModifier;
+        return profile with
+        {
+            ArmorClass = profile.ArmorClass + 5 * delta,
+            AttackBonus = profile.AttackBonus + 5 * delta,
+            SaveBonus = profile.SaveBonus + 5 * delta,
+            DcModifier = nextDc,
+            Adv = profile.Adv + delta
+        };
+    }
+
+    public static int ResolveCurrentAct(MegaCrit.Sts2.Core.Runs.IRunState? runState) =>
+        runState != null ? runState.CurrentActIndex + 1 : 0;
+
+    public static int ResolveCurrentAct(Creature? creature) =>
+        ResolveCurrentAct(creature?.CombatState?.RunState ?? creature?.Player?.RunState ?? creature?.PetOwner?.RunState);
+
     public static LilyCreatureCombatProfile GetProfile(MonsterModel? monster)
     {
         if (monster == null)
@@ -226,16 +259,35 @@ public static partial class LilyEnemyStatsDatabase
         return default; // 缺失字段全部严格默认为 0
     }
 
+    public static LilyCreatureCombatProfile GetProfile(MonsterModel? monster, int currentAct)
+    {
+        return ApplyCrossActScaling(GetProfile(monster), currentAct);
+    }
+
+    public static LilyCreatureCombatProfile GetProfile(Creature? creature)
+    {
+        if (creature == null)
+        {
+            return default;
+        }
+        // 安魂召唤物优先使用收服时记录的最终基础档案快照（含当时跨幕补正，不随后续幕数重算）
+        if (creature.GetPower<LilySummonedAllyPower>()?.CapturedProfile is LilyCreatureCombatProfile captured)
+        {
+            return captured;
+        }
+        return GetProfile(creature.Monster, ResolveCurrentAct(creature));
+    }
+
     public static int GetArmorClass(Creature creature)
     {
-        int value = GetProfile(creature.Monster).ArmorClass;
+        int value = GetProfile(creature).ArmorClass;
         value += SumCreatureModifiers(creature, m => m.GetArmorClassBonus(creature));
         return Math.Max(0, value);
     }
 
     public static int GetAttackBonus(Creature creature)
     {
-        int value = GetProfile(creature.Monster).AttackBonus;
+        int value = GetProfile(creature).AttackBonus;
         value += SumCreatureModifiers(creature, m => m.GetAttackBonusModifier(creature));
         return value;
     }
@@ -249,18 +301,18 @@ public static partial class LilyEnemyStatsDatabase
     {
         return creature.Monster == null
             ? 0
-            : LilyDice.RollDiceOnly(rng, GetProfile(creature.Monster).AttackBonusDice);
+            : LilyDice.RollDiceOnly(rng, GetProfile(creature).AttackBonusDice);
     }
 
     public static int GetDc(Creature creature)
     {
-        int value = GetProfile(creature.Monster).DcModifier;
+        int value = GetProfile(creature).DcModifier;
         value += SumCreatureModifiers(creature, m => m.GetDcModifierBonus(creature));
         return value;
     }
 
     public static int GetSaveBonus(Creature creature) =>
-        GetProfile(creature.Monster).SaveBonus + SumCreatureModifiers(creature, m => m.GetSaveBonusModifier(creature));
+        GetProfile(creature).SaveBonus + SumCreatureModifiers(creature, m => m.GetSaveBonusModifier(creature));
 
     private static int SumCreatureModifiers(Creature creature, Func<ILilyStatModifier, int> selector)
     {
@@ -457,7 +509,7 @@ public static class LilyStatService
         int max = 0;
         if (attacker.IsMonster && attacker.Player == null && attacker.Monster != null)
         {
-            LilyDiceExpression expr = LilyEnemyStatsDatabase.GetProfile(attacker.Monster).AttackBonusDice;
+            LilyDiceExpression expr = LilyEnemyStatsDatabase.GetProfile(attacker).AttackBonusDice;
             if (expr.HasDice)
             {
                 min += expr.DiceCount;
@@ -625,7 +677,7 @@ public static class LilyStatService
         creature.GetPower<LilyAdvantagePower>()?.Amount ?? CalculateAdvantageLayers(creature);
 
     internal static int CalculateAdvantageLayers(Creature creature) =>
-        LilyEnemyStatsDatabase.GetProfile(creature.Monster).Adv +
+        LilyEnemyStatsDatabase.GetProfile(creature).Adv +
         creature.Powers.OfType<ILilyAdvantageLayers>().Sum(p => p.AdvantageLayers) +
         (creature.Player?.Relics.OfType<ILilyAdvantageLayers>().Sum(r => r.AdvantageLayers) ?? 0);
 
@@ -655,9 +707,10 @@ public static class LilyStatService
             }
         }
 
+        int currentAct = LilyEnemyStatsDatabase.ResolveCurrentAct(creature.CombatState?.RunState ?? player?.RunState);
         int opponentAdv = opponent != null
             ? GetAdvantage(opponent)
-            : (opponentMonster != null ? LilyEnemyStatsDatabase.GetProfile(opponentMonster).Adv : 0);
+            : (opponentMonster != null ? LilyEnemyStatsDatabase.GetProfile(opponentMonster, currentAct).Adv : 0);
         int stackDiff = kind == LilyRollKind.CharismaCheck
             ? 0
             : LilyDice.ResolveAdvantageLevel(GetAdvantage(creature), opponentAdv);

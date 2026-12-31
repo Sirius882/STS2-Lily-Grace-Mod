@@ -22,6 +22,13 @@ def profile(row):
             args.append(f"{name}: {value}")
         else:
             raise ValueError((row["怪物ID"], field, value))
+    if row.get("DC") is not None:
+        args.append("HasDc: true")
+    base_act = row.get("base_act")
+    if base_act is not None:
+        if type(base_act) is not int:
+            raise ValueError((row["怪物ID"], "base_act", base_act))
+        args.append(f"BaseAct: {base_act}")
     if type(row["ccib_immune"]) is not bool:
         raise ValueError(row["怪物ID"])
     args.append("CcibImmune: " + json.dumps(row["ccib_immune"]))

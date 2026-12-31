@@ -235,9 +235,10 @@ public static class LilySavingThrowSystem
         }
 
         Creature target = card.Owner.Creature;
+        int currentAct = LilyEnemyStatsDatabase.ResolveCurrentAct(card.CombatState?.RunState ?? card.Owner.RunState);
         int dc = enemyActor != null
             ? LilyEnemyStatsDatabase.GetDc(enemyActor)
-            : (fallbackMonster != null ? LilyEnemyStatsDatabase.GetProfile(fallbackMonster).DcModifier : 0);
+            : (fallbackMonster != null ? LilyEnemyStatsDatabase.GetProfile(fallbackMonster, currentAct).DcModifier : 0);
         Rng rng = LilyDice.GetDeterministicRng(card.CombatState?.RunState ?? card.Owner.RunState, rngOverride);
         int bonus = LilyStatService.GetSaveBonus(target) + LilyStatService.RollSaveBonus(target, rng);
         int advLevel = enemyActor != null
@@ -291,9 +292,10 @@ public static class LilySavingThrowSystem
             return true;
         }
 
+        int currentAct = LilyEnemyStatsDatabase.ResolveCurrentAct(target.CombatState?.RunState ?? target.Player.RunState);
         int dc = enemyActor != null
             ? LilyEnemyStatsDatabase.GetDc(enemyActor)
-            : LilyEnemyStatsDatabase.GetProfile(fallbackMonster).DcModifier;
+            : LilyEnemyStatsDatabase.GetProfile(fallbackMonster, currentAct).DcModifier;
         Rng rng = LilyDice.GetDeterministicRng(target.CombatState?.RunState ?? target.Player.RunState, rngOverride);
         int bonus = LilyStatService.GetSaveBonus(target) + LilyStatService.RollSaveBonus(target, rng);
         int advLevel = enemyActor != null

@@ -27,6 +27,14 @@ public sealed class LilyCapturedEnemyRelic : CustomRelicModel
     private string _capturedMonsterName = "Enemy";
     private int _storedHp = 1;
     private int _capturedMaxHp = 1;
+    private bool _hasCapturedStats;
+    private int _capturedAct;
+    private int _capturedAc;
+    private int _capturedAttackBonus;
+    private int _capturedSaveBonus;
+    private int _capturedDcModifier;
+    private bool _capturedHasDc;
+    private int _capturedAdv;
     private bool _hasBeenSummonedThisCombat;
 
     public bool HasBeenSummonedThisCombat
@@ -117,6 +125,133 @@ public sealed class LilyCapturedEnemyRelic : CustomRelicModel
         }
     }
 
+    [SavedProperty]
+    public bool HasCapturedStats
+    {
+        get => _hasCapturedStats;
+        set
+        {
+            AssertMutable();
+            _hasCapturedStats = value;
+        }
+    }
+
+    [SavedProperty]
+    public int CapturedAct
+    {
+        get => _capturedAct;
+        set
+        {
+            AssertMutable();
+            _capturedAct = Math.Max(0, value);
+        }
+    }
+
+    [SavedProperty]
+    public int CapturedAc
+    {
+        get => _capturedAc;
+        set
+        {
+            AssertMutable();
+            _capturedAc = value;
+        }
+    }
+
+    [SavedProperty]
+    public int CapturedAttackBonus
+    {
+        get => _capturedAttackBonus;
+        set
+        {
+            AssertMutable();
+            _capturedAttackBonus = value;
+        }
+    }
+
+    [SavedProperty]
+    public int CapturedSaveBonus
+    {
+        get => _capturedSaveBonus;
+        set
+        {
+            AssertMutable();
+            _capturedSaveBonus = value;
+        }
+    }
+
+    [SavedProperty]
+    public int CapturedDcModifier
+    {
+        get => _capturedDcModifier;
+        set
+        {
+            AssertMutable();
+            _capturedDcModifier = value;
+        }
+    }
+
+    [SavedProperty]
+    public bool CapturedHasDc
+    {
+        get => _capturedHasDc;
+        set
+        {
+            AssertMutable();
+            _capturedHasDc = value;
+        }
+    }
+
+    [SavedProperty]
+    public int CapturedAdv
+    {
+        get => _capturedAdv;
+        set
+        {
+            AssertMutable();
+            _capturedAdv = value;
+        }
+    }
+
+    public void StoreCapturedProfile(LilyCreatureCombatProfile profile, int capturedAct)
+    {
+        AssertMutable();
+        _hasCapturedStats = true;
+        _capturedAct = Math.Max(0, capturedAct);
+        _capturedAc = profile.ArmorClass;
+        _capturedAttackBonus = profile.AttackBonus;
+        _capturedSaveBonus = profile.SaveBonus;
+        _capturedDcModifier = profile.DcModifier;
+        _capturedHasDc = profile.HasDc;
+        _capturedAdv = profile.Adv;
+    }
+
+    /// <summary>
+    /// 解析该安魂遗物召唤物使用的基础属性快照（含收服当时的跨幕补正；兼容未记录快照的旧存档）。
+    /// </summary>
+    public LilyCreatureCombatProfile ResolveEffectiveProfile()
+    {
+        MonsterModel? template = LilySummonSystem.ResolveMonsterModel(CapturedMonsterIdEntry);
+        LilyCreatureCombatProfile baseProfile = LilyEnemyStatsDatabase.GetProfile(template);
+        if (_hasCapturedStats)
+        {
+            return baseProfile with
+            {
+                ArmorClass = _capturedAc,
+                AttackBonus = _capturedAttackBonus,
+                SaveBonus = _capturedSaveBonus,
+                DcModifier = _capturedDcModifier,
+                HasDc = _capturedHasDc,
+                Adv = _capturedAdv
+            };
+        }
+        if (_capturedAct > 0)
+        {
+            return LilyEnemyStatsDatabase.ApplyCrossActScaling(baseProfile, _capturedAct);
+        }
+        return baseProfile;
+    }
+
     public override LocString Title
     {
         get
@@ -141,7 +276,7 @@ public sealed class LilyCapturedEnemyRelic : CustomRelicModel
             new IntVar("MaxHp", 1)
         };
 
-    public static LilyCapturedEnemyRelic CreateForEnemy(Creature enemy)
+    public static LilyCapturedEnemyRelic CreateForEnemy(Creature enemy, int? actNumberOverride = null)
     {
         LilyCapturedEnemyRelic relic = (LilyCapturedEnemyRelic)ModelDb.Relic<LilyCapturedEnemyRelic>().ToMutable();
         int maxHp = Math.Max(1, enemy.MaxHp);
@@ -149,6 +284,9 @@ public sealed class LilyCapturedEnemyRelic : CustomRelicModel
         relic.CapturedMonsterName = enemy.Name;
         relic.CapturedMaxHp = maxHp;
         relic.StoredHp = maxHp;
+        int currentAct = actNumberOverride ?? LilyEnemyStatsDatabase.ResolveCurrentAct(enemy);
+        LilyCreatureCombatProfile snapshot = LilyEnemyStatsDatabase.GetProfile(enemy.Monster, currentAct);
+        relic.StoreCapturedProfile(snapshot, currentAct);
         return relic;
     }
 
@@ -169,6 +307,8 @@ public sealed class LilyCapturedEnemyRelic : CustomRelicModel
         relic.CapturedMonsterName = name;
         relic.CapturedMaxHp = maxHp;
         relic.StoredHp = maxHp;
+        LilyCreatureCombatProfile baseProfile = LilyEnemyStatsDatabase.GetProfile(monster);
+        relic.StoreCapturedProfile(baseProfile, baseProfile.BaseAct ?? 0);
         return relic;
     }
 
