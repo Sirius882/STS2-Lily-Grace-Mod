@@ -12,6 +12,9 @@ namespace Lily.Visuals;
 internal sealed partial class LilyCameo : Node2D
 {
     private const string Folder = "res://lily/images/ui/atelier/";
+    private const string VideoFolder = "res://lily/videos/";
+    private const int MaxCachedClips = 8;
+    private const uint MagicLbv2 = 0x3256424C; // "LBV2", little-endian
     private const string CreditText = "@Gosari542";
     private const int CreditFontSize = 14;
     private static readonly Color CreditColor = new(0.95f, 0.93f, 0.98f, 0.88f);
@@ -47,6 +50,11 @@ internal sealed partial class LilyCameo : Node2D
     private float _opening, _breath;
     private int? _lookingTile;
     private float _tilt, _fromTilt, _zoom, _fromZoom, _turn, _turnTime;
+    private double _clipTime;
+    private bool _clipDone = true;
+    private CameoClip? _activeClip;
+    private readonly Dictionary<int, CameoClip?> _clipCache = new();
+    private readonly List<int> _clipLru = new(MaxCachedClips + 1);
     private bool _combat;
     private bool _merchant;
     private bool _overHand;
@@ -139,6 +147,158 @@ internal sealed partial class LilyCameo : Node2D
     {
         if (what == NotificationWMMouseExit || what == NotificationWMWindowFocusOut)
             _pointer = null;
+        else if (what == NotificationPredelete)
+            DisposeClips();
+    }
+
+    private CameoClip? GetOrOpenClip(int tile)
+    {
+        if (_clipCache.TryGetValue(tile, out CameoClip? cached))
+        {
+            _clipLru.Remove(tile);
+            _clipLru.Add(tile);
+            return cached;
+        }
+
+        string path = $"{VideoFolder}lily_cameo_{tile:00}.lbv";
+        CameoClip? opened = CameoClip.TryOpen(path);
+        _clipCache[tile] = opened;
+        _clipLru.Add(tile);
+        while (_clipLru.Count > MaxCachedClips)
+        {
+            int oldest = _clipLru[0];
+            _clipLru.RemoveAt(0);
+            if (_clipCache.Remove(oldest, out CameoClip? victim))
+                victim?.Dispose();
+        }
+        return opened;
+    }
+
+    private void DisposeClips()
+    {
+        _activeClip = null;
+        foreach (CameoClip? clip in _clipCache.Values)
+            clip?.Dispose();
+        _clipCache.Clear();
+        _clipLru.Clear();
+    }
+
+    /// <summary>Lightweight LBV2 WebP frame reader for oval cameo playback (no orphan Sprite2D/audio nodes).</summary>
+    private sealed class CameoClip : IDisposable
+    {
+        private readonly record struct Frame(uint TimeUs, uint Size, ulong Offset);
+
+        private readonly Godot.FileAccess _file;
+        private readonly Frame[] _frames;
+        private readonly Image _image = new();
+        private readonly ImageTexture _texture = new();
+        private int _index = -1;
+        private Vector2I _size;
+
+        internal double Duration { get; }
+        internal ImageTexture Texture => _texture;
+
+        internal static CameoClip? TryOpen(string path)
+        {
+            if (!Godot.FileAccess.FileExists(path))
+                return null;
+            Godot.FileAccess? file = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Read);
+            if (file == null)
+                return null;
+
+            try
+            {
+                ulong length = file.GetLength();
+                if (length < 24 || file.Get32() != MagicLbv2)
+                    throw new InvalidDataException($"Invalid LBV2 header in {path}");
+
+                uint count = file.Get32();
+                uint durationUs = file.Get32();
+                _ = file.Get32(); // refHeight
+                uint audioBytes = file.Get32();
+                _ = file.Get32(); // reserved
+
+                ulong previousEnd = 24UL + 24UL * count;
+                if (count == 0 || count > 256 || durationUs == 0 || length < previousEnd + audioBytes)
+                    throw new InvalidDataException($"Invalid LBV2 metadata in {path}");
+
+                ulong endOfFrames = length - audioBytes;
+                var frames = new Frame[count];
+                for (int i = 0; i < frames.Length; i++)
+                {
+                    uint timeUs = file.Get32();
+                    _ = file.Get32(); // x
+                    _ = file.Get32(); // y
+                    uint size = file.Get32();
+                    ulong offset = file.Get64();
+                    if ((i == 0 ? timeUs != 0 : timeUs <= frames[i - 1].TimeUs)
+                        || offset != previousEnd || size == 0 || offset > endOfFrames
+                        || size > endOfFrames - offset || timeUs >= durationUs)
+                        throw new InvalidDataException($"Invalid LBV2 frame entry {i} in {path}");
+                    frames[i] = new Frame(timeUs, size, offset);
+                    previousEnd = offset + size;
+                }
+
+                var clip = new CameoClip(file, frames, durationUs / 1_000_000.0);
+                clip.Seek(0.0);
+                return clip;
+            }
+            catch (Exception ex)
+            {
+                if (IsInstanceValid(file))
+                    file.Dispose();
+                GD.PrintErr($"[LilyCameo] {path}: {ex.Message}");
+                return null;
+            }
+        }
+
+        private CameoClip(Godot.FileAccess file, Frame[] frames, double duration)
+        {
+            _file = file;
+            _frames = frames;
+            Duration = duration;
+        }
+
+        internal void Seek(double seconds)
+        {
+            double clamped = Math.Clamp(seconds, 0.0, Math.Max(0.0, Duration - 0.000001));
+            uint time = (uint)Math.Round(clamped * 1_000_000);
+            int left = 0, right = _frames.Length;
+            while (left + 1 < right)
+            {
+                int mid = (left + right) / 2;
+                if (_frames[mid].TimeUs <= time)
+                    left = mid;
+                else
+                    right = mid;
+            }
+            if (left == _index)
+                return;
+
+            Frame frame = _frames[left];
+            _file.Seek(frame.Offset);
+            if (_image.LoadWebpFromBuffer(_file.GetBuffer(frame.Size)) != Error.Ok)
+                return;
+            if (_image.GetFormat() != Image.Format.Rgba8)
+                _image.Convert(Image.Format.Rgba8);
+
+            Vector2I size = _image.GetSize();
+            if (size == _size)
+                _texture.Update(_image);
+            else
+            {
+                _texture.SetImage(_image);
+                _size = size;
+            }
+            _index = left;
+        }
+
+        public void Dispose()
+        {
+            _file.Dispose();
+            _image.Dispose();
+            _texture.Dispose();
+        }
     }
     internal static void Attach(LilyAnimatedBody actor)
     {
@@ -257,6 +417,23 @@ internal sealed partial class LilyCameo : Node2D
                 _fromTilt = _tilt;
                 _fromZoom = _zoom;
                 _turn = 0;
+                _activeClip = GetOrOpenClip(_tile);
+                _clipTime = 0.0;
+                _clipDone = _activeClip == null;
+                _activeClip?.Seek(0.0);
+            }
+        }
+        if (_activeClip != null && !_clipDone)
+        {
+            _clipTime += dt;
+            if (_clipTime >= _activeClip.Duration)
+            {
+                _activeClip.Seek(_activeClip.Duration);
+                _clipDone = true;
+            }
+            else
+            {
+                _activeClip.Seek(_clipTime);
             }
         }
         if (_lookingTile is { } goalTile)
@@ -269,7 +446,17 @@ internal sealed partial class LilyCameo : Node2D
         }
         _opening = MoveToward(_opening, next.HasValue ? 1 : 0, dt / (next.HasValue ? .26f : .149f));
         Visible = _opening > .002f;
-        if (!Visible) return;
+        if (!Visible)
+        {
+            if (next == null)
+            {
+                _lookingTile = null;
+                _activeClip = null;
+                _clipTime = 0.0;
+                _clipDone = true;
+            }
+            return;
+        }
         _breath += dt;
         var world = _body.GetGlobalTransformWithCanvas();
         var feet = world.Origin;
@@ -309,15 +496,29 @@ internal sealed partial class LilyCameo : Node2D
         // Keep the aperture and pearls stationary while the photo tilts gently.
         float tilt = DegToRad(_tilt + .47f * Sin(2.13f * _breath));
         float zoom = Max(1f, _zoom);
-        int col = _tile % AtlasCols;
-        int row = _tile / AtlasCols;
-        var center = new Vector2(col * CellW + TilePad + TileW * .5f, row * CellH + TilePad + TileH * .5f);
-        Vector2 atlasSize = _faces.GetSize();
+        Texture2D tex;
+        Vector2 center;
+        Vector2 texSize;
+        if (_activeClip != null && !_clipDone && IsInstanceValid(_activeClip.Texture))
+        {
+            // Play the 0.5s clip inside the same oval/transform before swapping seamlessly to the static atlas tile.
+            tex = _activeClip.Texture;
+            center = new Vector2(TileW * .5f, TileH * .5f);
+            texSize = tex.GetSize();
+        }
+        else
+        {
+            int col = _tile % AtlasCols;
+            int row = _tile / AtlasCols;
+            tex = _faces;
+            center = new Vector2(col * CellW + TilePad + TileW * .5f, row * CellH + TilePad + TileH * .5f);
+            texSize = _faces.GetSize();
+        }
         var sample = new Transform2D(tilt, Vector2.Zero);
         for (int i = 0; i < _oval.Length; i++)
-            _uv[i] = (center + (sample * ((_oval[i] - _offset) * TileScale)) / zoom) / atlasSize;
+            _uv[i] = (center + (sample * ((_oval[i] - _offset) * TileScale)) / zoom) / texSize;
         _alpha[0] = Colors.White;
-        DrawPolygon(_oval, _alpha, _uv, _faces);
+        DrawPolygon(_oval, _alpha, _uv, tex);
         DrawTexture(_frame, new Vector2(-200, -154));
         // Small moving pearl catches on opposite sides of the rim.
         for(int i=0;i<2;i++)
