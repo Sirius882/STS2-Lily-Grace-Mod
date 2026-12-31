@@ -1739,6 +1739,7 @@ window.AtlasNeighbors = function(model) {
     return {id,root,left,right,mechanisms,self,counts,labels,item,filter,total:groups.size,relationCount:[...groups.values()].reduce((n,g)=>n+g.rels.length,0)+self.length};
   }
   function render(info,layer,w,h,ui){
+    const _gs=window.atlasUI().graph_svg;
     const {svg,interactive,glyph,cv,ink,paper,muted,textWidth,artwork,iconFor}=ui;
     const {root,left,right,labels,mechanisms,self}=info;
     const color={in:cv('defense'),out:cv('energy'),conflict:cv('attack'),both:cv('draw'),member:'#95b5d9',example:'#d1b1e3'};
