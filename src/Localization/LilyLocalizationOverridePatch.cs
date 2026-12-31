@@ -28,8 +28,7 @@ internal static class LilyLocalizationOverridePatch
         "cards",
         "static_hover_tips",
         "card_keywords",
-        "lily_ui",
-        "settings_ui"
+        "lily_ui"
     };
 
     [HarmonyPatch("LoadTablesFromPath")]

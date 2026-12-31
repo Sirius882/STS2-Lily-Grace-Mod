@@ -1,5 +1,4 @@
 using System;
-using BaseLib.Config;
 using BaseLib.Patches.Localization;
 using BaseLib.Patches.UI;
 using BaseLib.Utils;
@@ -55,15 +54,6 @@ public static class LilyEntry
             LilyAtlasCedarRelicRegistry.RegisterAll();
             RegisterRelicIcons();
             LilyLocalizationOverridePatch.ApplyCurrentLanguageOverrides();
-
-            try
-            {
-                ModConfigRegistry.Register(ModId, Config);
-            }
-            catch (Exception ex)
-            {
-                Log.Warn($"[Lily] ModConfigRegistry.Register warning (non-fatal if headless): {ex.Message}");
-            }
 
             _initialized = true;
             Log.Info("[Lily] Lily mod initialized successfully (D&D 5e systems & relics registered).");
