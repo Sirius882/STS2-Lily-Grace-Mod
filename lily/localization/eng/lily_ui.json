@@ -114,7 +114,7 @@
   "QUEUE_OP_REWRITE_LEGEND_RMB": "Right: 20",
   "QUEUE_OP_REWRITE_COUNTS": "1×{Ones} · 20×{Twenties} · Changed {Changed}/{Total}",
   "QUEUE_PREVIEW_WISH": "Option A: Rewrite every die (1 / 20)",
-  "QUEUE_PREVIEW_MOVE_ANY_ANYWHERE": "May move any 1 die to any slot",
+  "QUEUE_PREVIEW_MOVE_ANY_ANYWHERE": "May move any 1 die anywhere",
   "QUEUE_PREVIEW_DISCARD_ANY": "Discard any {Count} die/dice",
   "QUEUE_PREVIEW_LEFT_CHECK": "Checks leftmost die ≥{Threshold}",
   "QUEUE_OP_FIRST_MEET_PROMPT": "Optionally drag any 1 die to any slot, then confirm.",
@@ -129,7 +129,7 @@
   "VEIL_CHOICE_SUBTITLE_POINT": "Spend 3 points to choose 1 permanent upgrade (excess carries over).",
   "VEIL_CHOICE_SUBTITLE_BOSS": "Boss victory grants 1 of 5 permanent upgrades (costs no points).",
   "VEIL_CHOICE_QUEUE_STATUS": "Points: {Points}  ·  Point Picks: {PointPicks}  ·  Boss Picks: {PendingBoss}",
-  "VEIL_CHOICE_CURRENT_STATS": "AC +{Ac}   ·   Skill DC +{Dc}   ·   Attack +{Atk}   ·   Crit -{Crit}/{CritMax}   ·   Base Adv +{Adv}",
+  "VEIL_CHOICE_CURRENT_STATS": "AC +{Ac}   ·   Skill DC +{Dc}   ·   Attack +{Atk}   ·   Crit Threshold -{Crit}/{CritMax}   ·   Base Adv +{Adv}",
   "VEIL_CHOICE_LATER": "Choose Later",
   "VEIL_CHOICE_PENDING_HINT": "Right-click the Veil relic to reopen pending choices",
   "VEIL_CHOICE_CONFIRM_HINT": "Click a card or press 1–{Count} to claim",
@@ -169,8 +169,5 @@
   "QUEUE_PREVIEW_FINAL_ACT_LINE": "May discard ≤{Max}, then ATK ({Count} d20)",
   "QUEUE_PREVIEW_REQUIEM_LINE": "Charm / Save · uses {Count} d20",
   "QUEUE_PREVIEW_CONSUME_LAST_CALL": "End of turn: 1d20",
-  "QUEUE_PREVIEW_HOLD_LUCK": "Check chain (DC {Dc}) · uses {Count} d20",
-  "QUEUE_PREVIEW_MOVE_ANY_ANYWHERE": "May move any 1 die anywhere",
-  "QUEUE_PREVIEW_DISCARD_ANY": "Discard any {Count} die/dice",
-  "QUEUE_PREVIEW_LEFT_CHECK": "Checks leftmost die ≥{Threshold}"
+  "QUEUE_PREVIEW_HOLD_LUCK": "Check chain (DC {Dc}) · uses {Count} d20"
 }
