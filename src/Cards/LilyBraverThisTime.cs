@@ -24,7 +24,7 @@ namespace Lily.Cards;
 
 /// <summary>
 /// 33. Braver This Time（这次，勇敢一点）：罕见能力，1 费；
-/// 每次敌方对你发动的攻击失手时，你的下次攻击检定获得优势且伤害骰 +1d6（升级后 +1d10），最多累计 3 次。
+/// 每次敌方对你发动的攻击失手时，你的下次攻击检定获得 +1 优势且伤害骰 +1d6（升级后 +1d10），最多累计 3 次。
 /// </summary>
 public sealed class LilyBraverThisTime : LilyCardModel
 {

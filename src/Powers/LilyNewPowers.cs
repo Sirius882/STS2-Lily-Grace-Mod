@@ -654,7 +654,7 @@ public sealed class LilyFirstMeetingPower : CustomPowerModel
 /// <summary>
 /// 勇气蓄势（Braver This Time 充能计数，至多 3 层）。
 /// </summary>
-public sealed class LilyFirstMeetingChargePower : CustomPowerModel, ILilyAdvantageProvider
+public sealed class LilyFirstMeetingChargePower : CustomPowerModel, ILilyContextualAdvantageModifier
 {
     private int _diceSides = 6;
 
@@ -685,8 +685,8 @@ public sealed class LilyFirstMeetingChargePower : CustomPowerModel, ILilyAdvanta
         DiceSides = Math.Max(DiceSides, diceSides);
     }
 
-    public int GetAdvantageSources(Player? player, Creature creature, LilyRollKind kind) =>
-        IsMutable && creature == Owner && kind == LilyRollKind.AttackRoll && Amount > 0 ? 1 : 0;
+    public int GetContextualAdvantageDelta(Creature roller, LilyRollKind kind, Creature? opponent) =>
+        IsMutable && roller == Owner && kind == LilyRollKind.AttackRoll && Amount > 0 ? 1 : 0;
 }
 
 /// <summary>

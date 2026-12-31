@@ -518,7 +518,14 @@ public static class LilyAttackPipeline
                     {
                         strikeDamage = atkRoll.IsCrit ? baseDamage * critMult : baseDamage;
                     }
-                    strikeDamage = Math.Max(0m, strikeDamage + LilyStatService.RollDamageRollBonus(attacker.Player, attacker, target, rng, atkRoll.IsCrit));
+                    strikeDamage = Math.Max(0m, strikeDamage + LilyStatService.RollDamageRollBonus(
+                        attacker.Player,
+                        attacker,
+                        target,
+                        rng,
+                        atkRoll.IsCrit,
+                        includeAdvantageBonus: true,
+                        extraRelativeAdv: hadFirstMeetingCharge ? 1 : 0));
                     if (hadFirstMeetingCharge && firstMeetingPendingDiceSides > 0)
                     {
                         int fmBonus = rng.NextInt(1, firstMeetingPendingDiceSides + 1);

@@ -902,7 +902,6 @@ public static class LilyRollPreviewCalculator
         foreach (PowerModel power in attacker.Powers)
         {
             if (power is LilyFeintPower && feintLeft <= 0) continue;
-            if (power is LilyFirstMeetingChargePower && fmLeft <= 0) continue;
             if (power is ILilyAdvantageProvider p)
             {
                 adv += p.GetAdvantageSources(player, attacker, LilyRollKind.AttackRoll);
@@ -928,6 +927,7 @@ public static class LilyRollPreviewCalculator
         }
         foreach (PowerModel power in attacker.Powers)
         {
+            if (power is LilyFirstMeetingChargePower && fmLeft <= 0) continue;
             if (power is ILilyContextualAdvantageModifier mod)
             {
                 stackDiff += mod.GetContextualAdvantageDelta(attacker, LilyRollKind.AttackRoll, target);

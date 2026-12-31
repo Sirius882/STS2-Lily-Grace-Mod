@@ -18,8 +18,7 @@ namespace Lily.Cards;
 
 /// <summary>
 /// 25. Final Act（终幕演出）：稀有技能，X 费，消耗 1 瓶调香瓶；
-/// 先弃掉队列最右侧至多 X 颗骰子（自选 0～X 颗），再用新露出的最右侧骰子进行一次攻击检定，
-/// 造成 X 次 3d8（升级后 6d6）攻击伤害（所有段数共享同一次攻击检定结果，响应高爆弹 AoE）。
+/// 先弃掉队列最右侧至多 X 颗骰子（自选 0～X 颗），再造成 X 次 3d8（升级后 6d6）攻击伤害（所有段数共享同一次攻击检定结果，响应高爆弹 AoE）。
 /// </summary>
 public sealed class LilyFinalAct : LilyCardModel, ILilySharedAttackRollCard
 {

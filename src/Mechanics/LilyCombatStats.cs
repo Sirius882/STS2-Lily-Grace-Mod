@@ -889,13 +889,13 @@ public static class LilyStatService
     /// <summary>
     /// 相对优势伤害加值（角色基础.md §1，26-12-26.1）：攻击者优势层数每领先目标 1 层，伤害检定额外 +1d6；重击时按重击倍率缩放。
     /// </summary>
-    public static int RollAdvantageDamageBonus(Creature attacker, Creature? target, Rng rng, bool isCrit)
+    public static int RollAdvantageDamageBonus(Creature attacker, Creature? target, Rng rng, bool isCrit, int extraRelativeAdv = 0)
     {
         if (target == null || target == attacker)
         {
             return 0;
         }
-        int advDelta = 0;
+        int advDelta = extraRelativeAdv;
         foreach (ILilyContextualAdvantageModifier mod in EnumerateContributors(attacker).OfType<ILilyContextualAdvantageModifier>())
         {
             advDelta += mod.GetAttackingAdvantageDelta(attacker, asAttacker: true);
@@ -916,9 +916,9 @@ public static class LilyStatService
     }
 
     public static int RollDamageRollBonus(Player? player, Creature attacker, Creature? target, Rng rng, bool isCrit) =>
-        RollDamageRollBonus(player, attacker, target, rng, isCrit, includeAdvantageBonus: true);
+        RollDamageRollBonus(player, attacker, target, rng, isCrit, includeAdvantageBonus: true, extraRelativeAdv: 0);
 
-    public static int RollDamageRollBonus(Player? player, Creature attacker, Creature? target, Rng rng, bool isCrit, bool includeAdvantageBonus)
+    public static int RollDamageRollBonus(Player? player, Creature attacker, Creature? target, Rng rng, bool isCrit, bool includeAdvantageBonus, int extraRelativeAdv = 0)
     {
         int total = 0;
         bool hasPain = false;
@@ -947,7 +947,7 @@ public static class LilyStatService
         }
         if (includeAdvantageBonus)
         {
-            total += RollAdvantageDamageBonus(attacker, target, rng, isCrit);
+            total += RollAdvantageDamageBonus(attacker, target, rng, isCrit, extraRelativeAdv);
         }
         return total;
     }
