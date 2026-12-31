@@ -64,20 +64,20 @@ public sealed class Lily : PlaceholderCharacterModel
 
     public override List<(string, string)>? Localization =>
         new CharacterLoc(
-            Title: "Lily",
-            TitleObject: "Lily",
-            Description: "A half-withered blossom swaying between charm and lethal perfume.\nResists blows with Armor Class and Saving Throws, commands charmed foes via Requiem, and weaves D&D perfume slots.",
-            PronounObject: "her",
-            PronounSubject: "she",
-            PronounPossessive: "hers",
-            PossessiveAdjective: "her",
-            AromaPrinciple: "scent of fading lily",
-            EndTurnPingAlive: "Shall we conclude this performance?",
-            EndTurnPingDead: "Even petals at rest remember the melody.",
-            EventDeathPrevention: "Her fragrance lingers on the edge of waking.",
-            GoldMonologue: "Coins have such a crisp clink, don't they?",
-            CardsModifierTitle: "Lily",
-            CardsModifierDescription: "Lily Cards"
+            Title: "莉莉",
+            TitleObject: "莉莉",
+            Description: "在魅惑与剧毒芬芳间摇曳的半萎白花。\n以护甲等级与豁免检定周旋于战阵，借安魂驱策被感召之敌，并以调香瓶施展法术。",
+            PronounObject: "她",
+            PronounSubject: "她",
+            PronounPossessive: "她的",
+            PossessiveAdjective: "她的",
+            AromaPrinciple: "幽兰淡香",
+            EndTurnPingAlive: "差不多该谢幕了吗？",
+            EndTurnPingDead: "花瓣虽落，余韵犹存……",
+            EventDeathPrevention: "残香尚未散尽，她拒绝在此凋零。",
+            GoldMonologue: "金币撞击的声音，意外地悦耳呢。",
+            CardsModifierTitle: "莉莉",
+            CardsModifierDescription: "莉莉卡牌"
         );
 
     public override Color NameColor => new("DFB6EE");

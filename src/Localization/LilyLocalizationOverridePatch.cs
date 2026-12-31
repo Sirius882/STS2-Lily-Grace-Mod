@@ -6,6 +6,7 @@ using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Logging;
+using MegaCrit.Sts2.Core.Models;
 
 namespace Lily.Localization;
 
@@ -145,5 +146,19 @@ internal static class LilyLocalizationOverridePatch
         }
 
         return null;
+    }
+}
+
+/// <summary>
+/// 在 BaseLib 注入模型内联本地化（如 CharacterLoc）之后再次合并当前语言的 JSON 本地化表，
+/// 防止内联回退文本覆盖 zhs/eng 外部表中的词条。
+/// </summary>
+[HarmonyPatch(typeof(ModelDb), nameof(ModelDb.Init))]
+[HarmonyAfter("BaseLib")]
+internal static class LilyPostModelDbLocalizationPatch
+{
+    private static void Postfix()
+    {
+        LilyLocalizationOverridePatch.ApplyCurrentLanguageOverrides();
     }
 }
