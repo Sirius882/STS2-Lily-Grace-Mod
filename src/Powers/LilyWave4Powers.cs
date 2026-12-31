@@ -92,7 +92,7 @@ public sealed class LilyMendAndCleansePower : CustomPowerModel
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
-        if (side != Owner.Side)
+        if (side == CombatSide.Enemy)
         {
             await PowerCmd.Remove(this);
         }

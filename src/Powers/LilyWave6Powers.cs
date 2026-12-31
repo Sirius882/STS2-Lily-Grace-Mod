@@ -130,12 +130,17 @@ public sealed class LilySomnoireHiddenPower : CustomPowerModel
     public override decimal ModifyHpLostAfterOsty(Creature target, decimal amount, ValueProp props, Creature? dealer, CardModel? cardSource, DamagePreviewTiming timing) =>
         IsMutable && target == Owner ? 0m : amount;
 
-    public override async Task AfterSideTurnStart(CombatSide side, IReadOnlyList<Creature> participants, ICombatState combatState)
+    public override async Task BeforeSideTurnStart(
+        PlayerChoiceContext choiceContext,
+        CombatSide side,
+        IReadOnlyList<Creature> participants,
+        ICombatState combatState)
     {
-        if (side == Owner.Side)
+        if (side != CombatSide.Player || CombatManager.Instance.PlayersTakingExtraTurn.Count > 0)
         {
-            await PowerCmd.Remove(this);
+            return;
         }
+        await PowerCmd.Remove(this);
     }
 }
 
@@ -212,9 +217,9 @@ public sealed class LilyEncirclementPower : LilyAdvantageEffect
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
-        if (side == Owner.Side && participants.Contains(Owner))
+        if (side == CombatSide.Enemy)
         {
-            await PowerCmd.Decrement(this);
+            await PowerCmd.TickDownDuration(this);
         }
     }
 }
@@ -231,12 +236,22 @@ public sealed class LilyNoReasonWeWarPower : CustomPowerModel, ILilyStatModifier
 
     public int GetAttackBonusModifier(Creature owner) => IsMutable && owner == Owner ? -Amount : 0;
 
-    public override async Task AfterSideTurnStart(CombatSide side, IReadOnlyList<Creature> participants, ICombatState combatState)
+    public override async Task BeforeSideTurnStart(
+        PlayerChoiceContext choiceContext,
+        CombatSide side,
+        IReadOnlyList<Creature> participants,
+        ICombatState combatState)
     {
-        if (side == CombatSide.Player)
+        if (side != CombatSide.Player || CombatManager.Instance.PlayersTakingExtraTurn.Count > 0)
         {
-            await PowerCmd.Remove(this);
+            return;
         }
+        if (SkipNextDurationTick)
+        {
+            SkipNextDurationTick = false;
+            return;
+        }
+        await PowerCmd.Remove(this);
     }
 }
 

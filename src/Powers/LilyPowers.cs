@@ -260,9 +260,9 @@ public sealed class LilySmellDamagePower : CustomPowerModel, ILilyRollBonusProvi
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
-        if (side == CombatSide.Player && participants.Contains(Owner))
+        if (side == CombatSide.Enemy)
         {
-            await PowerCmd.Decrement(this);
+            await PowerCmd.TickDownDuration(this);
         }
     }
 }
@@ -282,9 +282,9 @@ public sealed class LilySmellTargetPower : LilyAdvantageEffect
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
-        if (side == Owner.Side && participants.Contains(Owner))
+        if (side == CombatSide.Enemy)
         {
-            await PowerCmd.Decrement(this);
+            await PowerCmd.TickDownDuration(this);
         }
     }
 }
@@ -447,11 +447,11 @@ public sealed class LilyDazedPower : LilyAdvantageEffect
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
-        if (side != Owner.Side || !participants.Contains(Owner))
+        if (side != CombatSide.Enemy)
         {
             return;
         }
-        await PowerCmd.Decrement(this);
+        await PowerCmd.TickDownDuration(this);
     }
 
     private async Task<bool> TryRollWakeUpSaveAsync(PlayerChoiceContext choiceContext)

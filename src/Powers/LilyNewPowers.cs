@@ -92,10 +92,9 @@ public sealed class LilyBladeWardPower : CustomPowerModel, ILilyStatModifier
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
-        if (side == CombatSide.Player &&
-            (participants.Contains(Owner) || (Owner.PetOwner != null && participants.Contains(Owner.PetOwner.Creature))))
+        if (side == CombatSide.Enemy)
         {
-            await PowerCmd.Decrement(this);
+            await PowerCmd.TickDownDuration(this);
         }
     }
 }
@@ -182,10 +181,9 @@ public sealed class LilyBlessPower : LilyAdvantageEffect, ILilyRollBonusProvider
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
-        if (side == CombatSide.Player &&
-            (participants.Contains(Owner) || (Owner.PetOwner != null && participants.Contains(Owner.PetOwner.Creature))))
+        if (side == CombatSide.Enemy)
         {
-            await PowerCmd.Decrement(this);
+            await PowerCmd.TickDownDuration(this);
         }
     }
 }
@@ -309,7 +307,7 @@ public sealed class LilyBraverThisTimePower : CustomPowerModel, ILilyRollBonusPr
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
-        if (side == CombatSide.Player && participants.Contains(Owner))
+        if (side == CombatSide.Enemy)
         {
             await PowerCmd.Remove(this);
         }
@@ -374,7 +372,7 @@ public abstract class LilyTurnAcPowerBase : CustomPowerModel, ILilyStatModifier
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
-        if (side != Owner.Side)
+        if (side == CombatSide.Enemy)
         {
             await PowerCmd.Remove(this);
         }
@@ -439,7 +437,7 @@ public sealed class LilyTwinBlendPower : CustomPowerModel
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
-        if (participants.Contains(Owner))
+        if (side == CombatSide.Enemy)
         {
             await PowerCmd.Remove(this);
         }
@@ -571,7 +569,7 @@ public sealed class LilyFeintPower : CustomPowerModel, ILilyAdvantageProvider
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
-        if (side == CombatSide.Player && participants.Contains(Owner))
+        if (side == CombatSide.Enemy)
         {
             await PowerCmd.Remove(this);
         }
@@ -705,10 +703,16 @@ public sealed class LilyTimelinePower : LilyAdvantageEffect
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
-        if (side == Owner.Side && participants.Contains(Owner))
+        if (side != CombatSide.Enemy)
         {
-            await PowerCmd.Remove(this);
+            return;
         }
+        if (SkipNextDurationTick)
+        {
+            SkipNextDurationTick = false;
+            return;
+        }
+        await PowerCmd.Remove(this);
     }
 }
 
@@ -727,7 +731,16 @@ public sealed class LilySavePenaltyPower : CustomPowerModel
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
-        if (side == Owner.Side && participants.Contains(Owner)) await PowerCmd.Remove(this);
+        if (side != CombatSide.Enemy)
+        {
+            return;
+        }
+        if (SkipNextDurationTick)
+        {
+            SkipNextDurationTick = false;
+            return;
+        }
+        await PowerCmd.Remove(this);
     }
 
     public void BindCaster(Player? caster)
@@ -942,9 +955,9 @@ public sealed class LilySentenceDazePower : CustomPowerModel
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
-        if (side == Owner.Side && participants.Contains(Owner))
+        if (side == CombatSide.Enemy)
         {
-            await PowerCmd.Decrement(this);
+            await PowerCmd.TickDownDuration(this);
         }
     }
 

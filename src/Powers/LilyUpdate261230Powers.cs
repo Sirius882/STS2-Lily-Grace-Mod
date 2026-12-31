@@ -36,9 +36,9 @@ public sealed class LilyEbonyGatekeeperPower : LilyAdvantageEffect
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
-        if (side == Owner.Side && participants.Contains(Owner))
+        if (side == CombatSide.Enemy)
         {
-            await PowerCmd.Decrement(this);
+            await PowerCmd.TickDownDuration(this);
         }
     }
 }
@@ -123,7 +123,7 @@ public sealed class LilyTurnAttackBonusPower : CustomPowerModel, ILilyStatModifi
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
-        if (side == Owner.Side && participants.Contains(Owner))
+        if (side == CombatSide.Enemy)
         {
             await PowerCmd.Remove(this);
         }
@@ -262,10 +262,16 @@ public sealed class LilyTurnAttackBonusReductionPower : CustomPowerModel, ILilyS
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
-        if (side == Owner.Side && participants.Contains(Owner))
+        if (side != CombatSide.Enemy)
         {
-            await PowerCmd.Remove(this);
+            return;
         }
+        if (SkipNextDurationTick)
+        {
+            SkipNextDurationTick = false;
+            return;
+        }
+        await PowerCmd.Remove(this);
     }
 }
 

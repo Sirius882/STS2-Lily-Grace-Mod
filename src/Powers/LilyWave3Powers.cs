@@ -314,10 +314,16 @@ public sealed class LilyTargetCritVulnerabilityPower : CustomPowerModel, ILilySt
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
-        if (side == Owner.Side && participants.Contains(Owner))
+        if (side != CombatSide.Enemy)
         {
-            await PowerCmd.Remove(this);
+            return;
         }
+        if (SkipNextDurationTick)
+        {
+            SkipNextDurationTick = false;
+            return;
+        }
+        await PowerCmd.Remove(this);
     }
 
     public static async Task ApplyToTargetAsync(

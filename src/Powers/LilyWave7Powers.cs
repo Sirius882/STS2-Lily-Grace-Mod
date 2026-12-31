@@ -199,7 +199,7 @@ public sealed class LilyCreepCloserTempCritPower : CustomPowerModel, ILilyStatMo
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
-        if (side == CombatSide.Player && participants.Contains(Owner))
+        if (side == CombatSide.Enemy)
         {
             await PowerCmd.Remove(this);
         }
