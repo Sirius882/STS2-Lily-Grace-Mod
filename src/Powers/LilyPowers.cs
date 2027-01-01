@@ -163,6 +163,8 @@ public sealed class LilySummonedAllyPower : CustomPowerModel
 
     public override PowerStackType StackType => PowerStackType.Single;
 
+    protected override bool IsVisibleInternal => false;
+
     public override string CustomPackedIconPath => "res://lily/images/powers/summoned_ally_power.png";
 
     public override string CustomBigIconPath => "res://lily/images/powers/summoned_ally_power.png";
