@@ -12,5 +12,5 @@
   "LILY-PRE_ROLLED_DICE.title": "Pre-Rolled Dice",
   "LILY-PRE_ROLLED_DICE.description": "Each round rolls 10 d20s arranged right-to-left (rightmost is next). In-combat d20 checks consume 1+|N| consecutive dice from the right (no cap) and refill from the left. Shared across player and enemy turns; cleared at end of enemy turn. Golden 0 Dice always resolve to the most favorable outcome for the player.",
   "LILY-SAVING_THROW.title": "Saving Throw",
-  "LILY-SAVING_THROW.description": "The regular Saving Throw (1d20 + save bonus >= DC; governs base damage: half or none on save) and Crit Check (natural 1 or raw roll ≤ 21 − crit threshold, ignoring save bonus; governs bonus crit damage) resolve separately. Crits no longer force failure: failing + Crit deals full 200%+ damage; passing + Crit deals 1× less on no-damage-on-save skills, or only 0.5× less on half-damage-on-save skills.",
+  "LILY-SAVING_THROW.description": "The regular Saving Throw (1d20 + save bonus >= DC; governs base damage: half or none on save) and Crit Check (natural 1 or raw roll ≤ 21 − crit threshold, ignoring save bonus; governs bonus crit damage) resolve separately. Crits no longer force failure: failing + Crit deals full 200%+ damage; passing + Crit deals 1× less on no-damage-on-save skills, or only 0.5× less on half-damage-on-save skills."
 }
