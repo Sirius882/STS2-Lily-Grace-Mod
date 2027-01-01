@@ -13,6 +13,7 @@ using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models;
 
 namespace Lily.Powers;
 
@@ -35,6 +36,7 @@ public sealed class LilyWarCasterPower : CustomPowerModel
 /// </summary>
 public sealed class LilyWhiteBloomTurnAcPower : LilyTurnAcPowerBase
 {
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/white_bloom_turn_ac_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
 }
@@ -44,6 +46,7 @@ public sealed class LilyWhiteBloomTurnAcPower : LilyTurnAcPowerBase
 /// </summary>
 public sealed class LilyDefendTurnAcPower : LilyTurnAcPowerBase
 {
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/defend_turn_ac_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
 }
@@ -53,6 +56,7 @@ public sealed class LilyDefendTurnAcPower : LilyTurnAcPowerBase
 /// </summary>
 public sealed class LilyMetaSomnoireTurnAcPower : LilyTurnAcPowerBase
 {
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/meta_somnoire_turn_ac_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
 }
@@ -163,6 +167,42 @@ public sealed class LilyCreepCloserPower : CustomPowerModel
     public override string CustomPackedIconPath => "res://lily/images/powers/creep_closer_power.png";
     public override string CustomBigIconPath => "res://lily/images/powers/creep_closer_power.png";
 
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+        new DynamicVar[]
+        {
+            new IntVar("BaseCrit", 0),
+            new IntVar("TempCrit", 0)
+        };
+
+    internal void SyncCompositeVars()
+    {
+        if (DynamicVars.ContainsKey("BaseCrit"))
+        {
+            DynamicVars["BaseCrit"].BaseValue = Owner?.GetPowerAmount<LilyCritThresholdPower>() ?? 0;
+        }
+        if (DynamicVars.ContainsKey("TempCrit"))
+        {
+            DynamicVars["TempCrit"].BaseValue = Owner?.GetPowerAmount<LilyCreepCloserTempCritPower>() ?? 0;
+        }
+    }
+
+    public static void RefreshDisplay(Creature? owner)
+    {
+        owner?.GetPower<LilyCreepCloserPower>()?.SyncCompositeVars();
+    }
+
+    protected override void DeepCloneFields()
+    {
+        base.DeepCloneFields();
+        SyncCompositeVars();
+    }
+
+    public override Task AfterApplied(Creature? applier, CardModel? cardSource)
+    {
+        SyncCompositeVars();
+        return Task.CompletedTask;
+    }
+
     public async Task OnQueueManipulatedAsync(PlayerChoiceContext choiceContext)
     {
         if (!IsMutable || Owner.IsDead || Amount <= 0 || CombatManager.Instance.IsOverOrEnding)
@@ -181,11 +221,33 @@ public sealed class LilyCreepCloserTempCritPower : CustomPowerModel, ILilyStatMo
 {
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/creep_closer_temp_crit_power.png";
     public override string CustomBigIconPath => "res://lily/images/powers/creep_closer_temp_crit_power.png";
 
     public int GetCritThresholdModifier(Creature owner) =>
         IsMutable && owner == Owner ? -Amount : 0;
+
+    public override Task AfterApplied(Creature? applier, CardModel? cardSource)
+    {
+        LilyCreepCloserPower.RefreshDisplay(Owner);
+        return Task.CompletedTask;
+    }
+
+    public override Task AfterPowerAmountChanged(PlayerChoiceContext choiceContext, PowerModel power, decimal amount, Creature? applier, CardModel? cardSource)
+    {
+        if (IsMutable && power == this)
+        {
+            LilyCreepCloserPower.RefreshDisplay(Owner);
+        }
+        return Task.CompletedTask;
+    }
+
+    public override Task AfterRemoved(Creature oldOwner)
+    {
+        LilyCreepCloserPower.RefreshDisplay(oldOwner);
+        return Task.CompletedTask;
+    }
 
     public static async Task ConsumeOnCritAsync(Creature? attacker)
     {

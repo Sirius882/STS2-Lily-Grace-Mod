@@ -28,6 +28,7 @@ public sealed class LilyTbd7Power : CustomPowerModel, ILilyStatModifier
 {
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/dream_perfume_power.png";
     public override string CustomBigIconPath => "res://lily/images/powers/dream_perfume_power.png";
 
@@ -352,6 +353,7 @@ public sealed class LilyEnchantedPower : LilyAdvantageEffect
 {
     public override PowerType Type => PowerType.Debuff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/enchanted_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
     public override int AdvantageLayers => -Amount;
@@ -583,11 +585,33 @@ public sealed class LilyCritThresholdPower : CustomPowerModel, ILilyStatModifier
 {
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/crit_threshold_power.png";
     public override string CustomBigIconPath => "res://lily/images/powers/crit_threshold_power.png";
 
     public int GetCritThresholdModifier(Creature owner) =>
         IsMutable && owner == Owner ? -Amount : 0;
+
+    public override Task AfterApplied(Creature? applier, CardModel? cardSource)
+    {
+        LilyCreepCloserPower.RefreshDisplay(Owner);
+        return Task.CompletedTask;
+    }
+
+    public override Task AfterPowerAmountChanged(PlayerChoiceContext choiceContext, PowerModel power, decimal amount, Creature? applier, CardModel? cardSource)
+    {
+        if (IsMutable && power == this)
+        {
+            LilyCreepCloserPower.RefreshDisplay(Owner);
+        }
+        return Task.CompletedTask;
+    }
+
+    public override Task AfterRemoved(Creature oldOwner)
+    {
+        LilyCreepCloserPower.RefreshDisplay(oldOwner);
+        return Task.CompletedTask;
+    }
 }
 
 /// <summary>
@@ -618,7 +642,36 @@ public sealed class LilyFirstMeetingPower : CustomPowerModel
     }
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        new DynamicVar[] { new IntVar("DiceSides", 6) };
+        new DynamicVar[]
+        {
+            new IntVar("DiceSides", 6),
+            new IntVar("Charges", 0)
+        };
+
+    internal void SyncChargesVar()
+    {
+        if (DynamicVars.ContainsKey("Charges"))
+        {
+            DynamicVars["Charges"].BaseValue = Owner?.GetPowerAmount<LilyFirstMeetingChargePower>() ?? 0;
+        }
+    }
+
+    public static void RefreshDisplay(Creature? owner)
+    {
+        owner?.GetPower<LilyFirstMeetingPower>()?.SyncChargesVar();
+    }
+
+    protected override void DeepCloneFields()
+    {
+        base.DeepCloneFields();
+        SyncChargesVar();
+    }
+
+    public override Task AfterApplied(Creature? applier, CardModel? cardSource)
+    {
+        SyncChargesVar();
+        return Task.CompletedTask;
+    }
 
     public void ConfigureDiceSides(int diceSides)
     {
@@ -660,6 +713,7 @@ public sealed class LilyFirstMeetingChargePower : CustomPowerModel, ILilyContext
 
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/first_meeting_charge_power.png";
     public override string CustomBigIconPath => "res://lily/images/powers/first_meeting_charge_power.png";
 
@@ -687,6 +741,27 @@ public sealed class LilyFirstMeetingChargePower : CustomPowerModel, ILilyContext
 
     public int GetContextualAdvantageDelta(Creature roller, LilyRollKind kind, Creature? opponent) =>
         IsMutable && roller == Owner && kind == LilyRollKind.AttackRoll && Amount > 0 ? 1 : 0;
+
+    public override Task AfterApplied(Creature? applier, CardModel? cardSource)
+    {
+        LilyFirstMeetingPower.RefreshDisplay(Owner);
+        return Task.CompletedTask;
+    }
+
+    public override Task AfterPowerAmountChanged(PlayerChoiceContext choiceContext, PowerModel power, decimal amount, Creature? applier, CardModel? cardSource)
+    {
+        if (IsMutable && power == this)
+        {
+            LilyFirstMeetingPower.RefreshDisplay(Owner);
+        }
+        return Task.CompletedTask;
+    }
+
+    public override Task AfterRemoved(Creature oldOwner)
+    {
+        LilyFirstMeetingPower.RefreshDisplay(oldOwner);
+        return Task.CompletedTask;
+    }
 }
 
 /// <summary>
@@ -696,6 +771,7 @@ public sealed class LilyTimelinePower : LilyAdvantageEffect
 {
     public override PowerType Type => PowerType.Debuff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/timeline_power.png";
     public override string CustomBigIconPath => "res://lily/images/powers/timeline_power.png";
 
@@ -995,6 +1071,7 @@ public sealed class LilyBottledPortentPower : CustomPowerModel
 
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Single;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/bottled_portent_power.png";
     public override string CustomBigIconPath => "res://lily/images/powers/bottled_portent_power.png";
 

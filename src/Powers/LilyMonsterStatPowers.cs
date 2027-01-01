@@ -39,14 +39,25 @@ public abstract class LilyMonsterStatPowerBase : CustomPowerModel
         {
             return;
         }
-        if (!creature.IsMonster || creature.Side != CombatSide.Enemy || creature.Monster == null)
-        {
-            return;
-        }
         SyncSingle<LilyMonsterAcPower>(creature);
         SyncSingle<LilyMonsterAttackBonusPower>(creature);
         SyncSingle<LilyMonsterSaveBonusPower>(creature);
         SyncSingle<LilyMonsterDcPower>(creature);
+
+        // 奥斯提等宠物继承莉莉的 AC，宿主刷新时同步刷新其显示
+        if (creature.Player?.PlayerCombatState?.Pets != null)
+        {
+            foreach (Creature pet in creature.Player.PlayerCombatState.Pets.ToList())
+            {
+                if (pet != null && pet.IsAlive && pet.CombatState != null)
+                {
+                    SyncSingle<LilyMonsterAcPower>(pet);
+                    SyncSingle<LilyMonsterAttackBonusPower>(pet);
+                    SyncSingle<LilyMonsterSaveBonusPower>(pet);
+                    SyncSingle<LilyMonsterDcPower>(pet);
+                }
+            }
+        }
     }
 
     private static void SyncSingle<TPower>(Creature creature) where TPower : LilyMonsterStatPowerBase

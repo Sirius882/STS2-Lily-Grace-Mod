@@ -37,6 +37,8 @@ public sealed class LilyArmorClassPower : CustomPowerModel, ILilyStatModifier
 
     public override PowerStackType StackType => PowerStackType.Counter;
 
+    protected override bool IsVisibleInternal => false;
+
     public override string CustomPackedIconPath => "res://lily/images/powers/ac_power.png";
 
     public override string CustomBigIconPath => "res://lily/images/powers/ac_power.png";

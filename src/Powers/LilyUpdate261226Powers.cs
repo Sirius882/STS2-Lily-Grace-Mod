@@ -33,10 +33,67 @@ public sealed class LilyHollowPointCombatCritPower : CustomPowerModel, ILilyStat
     public override string CustomPackedIconPath => "res://lily/images/powers/hollow_point_combat_crit_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
 
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+        new DynamicVar[] { new IntVar("RoundAmount", 0) };
+
     public void BindCaster(Player? caster)
     {
         AssertMutable();
         CasterPlayer = caster;
+    }
+
+    internal void SyncRoundVar()
+    {
+        if (!DynamicVars.ContainsKey("RoundAmount"))
+        {
+            return;
+        }
+        int round = 0;
+        if (Owner != null)
+        {
+            LilyTargetCritVulnerabilityPower? roundPower = Owner.GetPowerInstances<LilyTargetCritVulnerabilityPower>()
+                .FirstOrDefault(p => p.CasterPlayer == CasterPlayer || (CasterPlayer != null && p.Applier?.Player == CasterPlayer));
+            round = roundPower?.Amount ?? 0;
+        }
+        DynamicVars["RoundAmount"].BaseValue = round;
+    }
+
+    public static void RefreshDisplayForTarget(Creature? target)
+    {
+        if (target == null)
+        {
+            return;
+        }
+        foreach (LilyHollowPointCombatCritPower p in target.GetPowerInstances<LilyHollowPointCombatCritPower>())
+        {
+            p.SyncRoundVar();
+        }
+    }
+
+    protected override void DeepCloneFields()
+    {
+        base.DeepCloneFields();
+        SyncRoundVar();
+    }
+
+    public override Task AfterApplied(Creature? applier, CardModel? cardSource)
+    {
+        SyncRoundVar();
+        return Task.CompletedTask;
+    }
+
+    public override Task AfterPowerAmountChanged(
+        PlayerChoiceContext choiceContext,
+        PowerModel power,
+        decimal amount,
+        Creature? applier,
+        CardModel? cardSource)
+    {
+        if (IsMutable && power == this)
+        {
+            SyncRoundVar();
+        }
+        return Task.CompletedTask;
     }
 
     public int GetTargetCritThresholdModifier(Creature attacker, Creature target) =>
@@ -310,6 +367,7 @@ public sealed class LilyWishBlessingPower : LilyAdvantageEffect, ILilyStatModifi
 
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/wish_blessing_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
 

@@ -29,6 +29,7 @@ namespace Lily.Powers;
 /// </summary>
 public sealed class LilyScienceInPeacePower : LilyTurnAcPowerBase
 {
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/science_in_peace_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
 }
@@ -93,6 +94,7 @@ public sealed class LilySomnoireHiddenPower : CustomPowerModel
 {
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Single;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/somnoire_hidden_power.png";
     public override string CustomBigIconPath => "res://lily/images/powers/somnoire_hidden_power.png";
 
@@ -210,6 +212,7 @@ public sealed class LilyEncirclementPower : LilyAdvantageEffect
     public override PowerType Type => PowerType.Debuff;
     public override PowerStackType StackType => PowerStackType.Counter;
     public override PowerInstanceType InstanceType => PowerInstanceType.Instanced;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/encirclement_power.png";
     public override string CustomBigIconPath => "res://lily/images/powers/encirclement_power.png";
 
@@ -231,6 +234,7 @@ public sealed class LilyNoReasonWeWarPower : CustomPowerModel, ILilyStatModifier
 {
     public override PowerType Type => PowerType.Debuff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/no_reason_we_war_power.png";
     public override string CustomBigIconPath => "res://lily/images/powers/no_reason_we_war_power.png";
 
@@ -270,6 +274,7 @@ public sealed class LilyCherishInstrumentPower : CustomPowerModel
 
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/cherish_instrument_power.png";
     public override string CustomBigIconPath => "res://lily/images/powers/cherish_instrument_power.png";
 

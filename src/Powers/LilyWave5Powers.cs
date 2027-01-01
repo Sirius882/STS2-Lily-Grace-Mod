@@ -60,6 +60,7 @@ public sealed class LilyPhantomComradePower : LilyAdvantageEffect
 
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Single;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/phantom_comrade_power.png";
     public override string CustomBigIconPath => "res://lily/images/powers/phantom_comrade_power.png";
 

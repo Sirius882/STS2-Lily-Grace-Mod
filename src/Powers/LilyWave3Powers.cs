@@ -23,6 +23,7 @@ public sealed class LilyReadyPower : CustomPowerModel, ILilyStatModifier
 {
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/ready_power.png";
     public override string CustomBigIconPath => "res://lily/images/powers/ready_power.png";
 
@@ -34,6 +35,7 @@ public sealed class LilyReadyPower : CustomPowerModel, ILilyStatModifier
 /// </summary>
 public sealed class LilyNoHurtToYouPower : LilyTurnAcPowerBase
 {
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/no_hurt_to_you_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
 }
@@ -300,6 +302,7 @@ public sealed class LilyTargetCritVulnerabilityPower : CustomPowerModel, ILilySt
     public override PowerType Type => PowerType.Debuff;
     public override PowerStackType StackType => PowerStackType.Counter;
     public override PowerInstanceType InstanceType => PowerInstanceType.InstancedPerApplier;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/target_crit_vuln_power.png";
     public override string CustomBigIconPath => "res://lily/images/powers/target_crit_vuln_power.png";
 
@@ -311,6 +314,27 @@ public sealed class LilyTargetCritVulnerabilityPower : CustomPowerModel, ILilySt
 
     public int GetTargetCritThresholdModifier(Creature attacker, Creature target) =>
         IsMutable && target == Owner && Amount > 0 && attacker.Player == CasterPlayer ? -Amount : 0;
+
+    public override Task AfterApplied(Creature? applier, CardModel? cardSource)
+    {
+        LilyHollowPointCombatCritPower.RefreshDisplayForTarget(Owner);
+        return Task.CompletedTask;
+    }
+
+    public override Task AfterPowerAmountChanged(PlayerChoiceContext choiceContext, PowerModel power, decimal amount, Creature? applier, CardModel? cardSource)
+    {
+        if (IsMutable && power == this)
+        {
+            LilyHollowPointCombatCritPower.RefreshDisplayForTarget(Owner);
+        }
+        return Task.CompletedTask;
+    }
+
+    public override Task AfterRemoved(Creature oldOwner)
+    {
+        LilyHollowPointCombatCritPower.RefreshDisplayForTarget(oldOwner);
+        return Task.CompletedTask;
+    }
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {

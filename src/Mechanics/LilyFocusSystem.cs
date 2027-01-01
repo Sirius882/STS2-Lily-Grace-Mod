@@ -69,6 +69,7 @@ public static class LilyFocusSystem
             {
                 existing.AddEffect(newEffect);
                 await newEffect.OnFocusStartedAsync(owner);
+                LilyMonsterStatPowerBase.Refresh(owner);
                 return;
             }
         }
@@ -77,6 +78,7 @@ public static class LilyFocusSystem
         power.AddEffect(newEffect);
         await PowerCmd.Apply(new BlockingPlayerChoiceContext(), power, owner, 1m, owner, null);
         await newEffect.OnFocusStartedAsync(owner);
+        LilyMonsterStatPowerBase.Refresh(owner);
     }
 
     /// <summary>
@@ -96,6 +98,7 @@ public static class LilyFocusSystem
         }
 
         await effect.OnFocusEndedAsync(owner, interrupted);
+        LilyMonsterStatPowerBase.Refresh(owner);
 
         if (interrupted)
         {
@@ -121,6 +124,7 @@ public static class LilyFocusSystem
         {
             await effect.OnFocusEndedAsync(owner, interrupted);
         }
+        LilyMonsterStatPowerBase.Refresh(owner);
 
         if (interrupted)
         {

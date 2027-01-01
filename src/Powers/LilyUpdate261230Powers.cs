@@ -26,6 +26,7 @@ public sealed class LilyEbonyGatekeeperPower : LilyAdvantageEffect
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
     public override PowerInstanceType InstanceType => PowerInstanceType.Instanced;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/ebony_gatekeeper_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
 
@@ -50,6 +51,7 @@ public sealed class LilyAcReductionPower : CustomPowerModel, ILilyStatModifier
 {
     public override PowerType Type => PowerType.Debuff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/ac_reduction_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
 
@@ -66,6 +68,7 @@ public sealed class LilyAttackBonusPower : CustomPowerModel, ILilyStatModifier
 {
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/atk_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
 
@@ -79,6 +82,7 @@ public sealed class LilySkillDcBonusPower : CustomPowerModel, ILilyStatModifier
 {
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/dc_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
 
@@ -116,6 +120,7 @@ public sealed class LilyTurnAttackBonusPower : CustomPowerModel, ILilyStatModifi
 {
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/turn_attack_bonus_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
 
@@ -139,6 +144,7 @@ public sealed class LilyBlossomingLilyAcPower : CustomPowerModel, ILilyStatModif
 
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/blossoming_lily_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
 
@@ -214,6 +220,7 @@ public sealed class LilyBlossomingLilyAcPower : CustomPowerModel, ILilyStatModif
 /// </summary>
 public sealed class LilyBlossomingLilyTurnAcPower : LilyTurnAcPowerBase
 {
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/blossoming_lily_turn_ac_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
 }
@@ -242,6 +249,7 @@ public sealed class LilyAttackBonusReductionPower : CustomPowerModel, ILilyStatM
 {
     public override PowerType Type => PowerType.Debuff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/attack_bonus_reduction_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
 
@@ -255,6 +263,7 @@ public sealed class LilyTurnAttackBonusReductionPower : CustomPowerModel, ILilyS
 {
     public override PowerType Type => PowerType.Debuff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/turn_attack_bonus_reduction_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
 

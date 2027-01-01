@@ -24,6 +24,7 @@ public sealed class LilyPersistentAdvantagePower : LilyAdvantageEffect
 {
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/persistent_advantage_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
 
@@ -37,6 +38,7 @@ public sealed class LilyFreeNextCardPower : CustomPowerModel
 {
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/free_next_card_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
 
@@ -106,6 +108,7 @@ public sealed class LilyDreamBlendPower : CustomPowerModel, ILilyStatModifier
 {
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/dream_blend_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
 
@@ -119,6 +122,7 @@ public sealed class LilyDreambellChimePower : CustomPowerModel, ILilyStatModifie
 {
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/dreambell_chime_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
 
