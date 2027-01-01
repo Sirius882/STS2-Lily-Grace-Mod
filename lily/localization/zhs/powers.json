@@ -75,7 +75,7 @@
   "LILY-LILY_SENTENCE_DAZE_POWER.description": "陷入眩晕状态，持续 {Amount} 轮。",
   "LILY-LILY_SENTENCE_DAZE_POWER.smartDescription": "眩晕持续 {Amount} 轮。",
   "LILY-LILY_BOTTLED_PORTENT_POWER.title": "瓶中预言",
-  "LILY-LILY_BOTTLED_PORTENT_POWER.description": "每轮开始时重置托盘并掷新预言骰。随时可与队列中任意骰子交换。",
+  "LILY-LILY_BOTTLED_PORTENT_POWER.description": "每轮开始时重置托盘并掷新预言骰。可与队列中任意骰子交换，每回合次数有上限。",
   "LILY-LILY_BOTTLED_PORTENT_POWER.smartDescription": "将预言托盘 d20 与预掷骰队列任意槽位交换。",
   "LILY-LILY_ENCHANTED_POWER.title": "优势降低",
   "LILY-LILY_ENCHANTED_POWER.description": "本场战斗中[gold]优势[/gold]层数 -{Amount}。",

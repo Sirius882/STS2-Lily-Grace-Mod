@@ -24,7 +24,7 @@ namespace Lily.Cards;
 /// <summary>
 /// 35. Bottled Portent（瓶中预言）：稀有能力，1 费（升级后固有）；
 /// 每轮开始时清空上一轮托盘并掷出 2（升级后 3）颗 d20 放入托盘；
-/// 本轮任意时刻（含敌方回合攻击间隙）可与 10 颗预掷骰队列中任意槽位交换，被换出的队列骰存回原托盘槽位。
+/// 本轮任意时刻（含敌方回合攻击间隙）可与 10 颗预掷骰队列中任意槽位交换，被换出的队列骰存回原托盘槽位；每回合最多交换 2（升级后 3）次。
 /// </summary>
 public sealed class LilyBottledPortent : LilyCardModel
 {

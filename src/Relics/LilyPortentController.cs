@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Lily.Mechanics;
@@ -12,7 +13,7 @@ namespace Lily.Relics;
 /// <summary>
 /// 瓶中预言（Bottled Portent）战斗内隐藏控制器（适配预掷骰队列）：
 /// - 每轮开始清空上一轮托盘，普通层掷 2 颗 d20、升级层掷 3 颗 d20（不再提供固定 1 和 20）。
-/// - 可随时与 10 颗预掷骰队列中任意槽位交换骰面，被换出的队列骰存回该托盘槽位，本轮内可反复交换。
+/// - 可随时与 10 颗预掷骰队列中任意槽位交换骰面，被换出的队列骰存回该托盘槽位，本轮内可反复交换；每回合最多交换 2（升级 3）次（多层叠加）。
 /// </summary>
 public sealed class LilyPortentController : RelicModel
 {
@@ -30,9 +31,13 @@ public sealed class LilyPortentController : RelicModel
     private int _normalStacks;
     private int _upgradedStacks;
     private int _activeRoundNumber = -1;
+    private int _swapsUsedThisTurn;
 
     public IReadOnlyList<LilyPortentDieSlot> Slots => _slots;
     public int ActiveRoundNumber => _activeRoundNumber;
+    public int MaxSwapsPerTurn => _normalStacks * 2 + _upgradedStacks * 3;
+    public int SwapsUsedThisTurn => _swapsUsedThisTurn;
+    public int RemainingSwapsThisTurn => Math.Max(0, MaxSwapsPerTurn - _swapsUsedThisTurn);
 
     protected override void DeepCloneFields()
     {
@@ -57,6 +62,13 @@ public sealed class LilyPortentController : RelicModel
         {
             _normalStacks++;
         }
+        LilyBottledPortentPower.NotifyStateChanged();
+    }
+
+    public void ResetTurnSwaps()
+    {
+        AssertMutable();
+        _swapsUsedThisTurn = 0;
         LilyBottledPortentPower.NotifyStateChanged();
     }
 
@@ -85,6 +97,7 @@ public sealed class LilyPortentController : RelicModel
         return IsMutable &&
                Owner?.Creature.IsAlive == true &&
                !CombatManager.Instance.IsOverOrEnding &&
+               RemainingSwapsThisTurn > 0 &&
                trayIndex >= 0 &&
                trayIndex < _slots.Count;
     }
@@ -119,7 +132,9 @@ public sealed class LilyPortentController : RelicModel
         {
             return false;
         }
+        _swapsUsedThisTurn++;
         _display?.TriggerFlash();
+        LilyBottledPortentPower.NotifyStateChanged();
         return true;
     }
 
@@ -127,6 +142,7 @@ public sealed class LilyPortentController : RelicModel
     {
         _slots.Clear();
         _activeRoundNumber = -1;
+        _swapsUsedThisTurn = 0;
         LilyBottledPortentPower.NotifyStateChanged();
     }
 }

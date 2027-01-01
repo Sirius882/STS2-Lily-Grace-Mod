@@ -1078,6 +1078,9 @@ public sealed class LilyBottledPortentPower : CustomPowerModel
 
     public IReadOnlyList<LilyPortentDieSlot> Slots => Controller.Slots;
     public int ActiveRoundNumber => Controller.ActiveRoundNumber;
+    public int MaxSwapsPerTurn => Controller.MaxSwapsPerTurn;
+    public int SwapsUsedThisTurn => Controller.SwapsUsedThisTurn;
+    public int RemainingSwapsThisTurn => Controller.RemainingSwapsThisTurn;
 
     protected override void DeepCloneFields()
     {
@@ -1108,6 +1111,8 @@ public sealed class LilyBottledPortentPower : CustomPowerModel
         {
             return Task.CompletedTask;
         }
+        // 每回合（含额外回合）重置交换次数；仅在新一轮开始时重置托盘并重新投掷预言骰。
+        Controller.ResetTurnSwaps();
         if (CombatManager.Instance.PlayersTakingExtraTurn.Count > 0)
         {
             return Task.CompletedTask;

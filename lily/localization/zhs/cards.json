@@ -95,7 +95,7 @@
   "LILY-LILY_OPULENT_REVIVAL.title": "华丽复苏",
   "LILY-LILY_OPULENT_REVIVAL.description": "选择一名友方，完全回复其生命值{IfUpgraded:show:与能量|}。若其已阵亡，先复活之；否则令其获得一个额外回合。{IfUpgraded:show:|\n结束你的回合。}",
   "LILY-LILY_BOTTLED_PORTENT.title": "瓶中预言",
-  "LILY-LILY_BOTTLED_PORTENT.description": "每轮开始时重置托盘并掷 {IfUpgraded:show:3|2} 颗 d20。托盘中的骰子可随意与队列中的骰子交换。",
+  "LILY-LILY_BOTTLED_PORTENT.description": "每轮开始时重置托盘并掷 {IfUpgraded:show:3|2} 颗 d20。托盘中的骰子可与队列中的骰子交换，每回合最多 {IfUpgraded:show:3|2} 次。",
   "LILY-LILY_METAS_INTERVENTION.title": "梅塔的干预",
   "LILY-LILY_METAS_INTERVENTION.description": "从怪物图鉴中选择一名敌人，获得其对应的可召唤遗物。",
   "LILY-LILY_METAS_INTERVENTION.selectionScreenPrompt": "从怪物图鉴中选择一名敌人以获得其可召唤遗物。",

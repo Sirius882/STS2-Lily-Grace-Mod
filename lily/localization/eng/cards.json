@@ -95,7 +95,7 @@
   "LILY-LILY_OPULENT_REVIVAL.title": "Opulent Revival",
   "LILY-LILY_OPULENT_REVIVAL.description": "Choose an ally and fully restore its HP{IfUpgraded:show: and Energy|}. Revive if dead; otherwise it takes an extra turn.{IfUpgraded:show:|\nEnd your turn.}",
   "LILY-LILY_BOTTLED_PORTENT.title": "Bottled Portent",
-  "LILY-LILY_BOTTLED_PORTENT.description": "At round start, reset the tray and roll [blue]{IfUpgraded:show:3|2}[/blue] d20s. Tray dice may be freely swapped with queue dice.",
+  "LILY-LILY_BOTTLED_PORTENT.description": "At round start, reset the tray and roll [blue]{IfUpgraded:show:3|2}[/blue] d20s. Swap tray dice with queue dice up to [blue]{IfUpgraded:show:3|2}[/blue] times per turn.",
   "LILY-LILY_METAS_INTERVENTION.title": "Meta's Intervention",
   "LILY-LILY_METAS_INTERVENTION.description": "Choose an enemy from the Monster Wiki and gain its summonable Relic.",
   "LILY-LILY_METAS_INTERVENTION.selectionScreenPrompt": "Choose an enemy from the Monster Wiki to obtain as a summonable Relic.",

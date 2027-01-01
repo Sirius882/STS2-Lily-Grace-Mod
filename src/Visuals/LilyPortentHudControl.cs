@@ -1086,7 +1086,9 @@ public partial class LilyPortentHudControl : Control
             return;
         }
         LilyBottledPortentPower? portentPower = _player!.Creature.GetPower<LilyBottledPortentPower>();
-        bool canSwapPortent = portentPower != null && portentPower.Slots.Count > 0;
+        bool canSwapPortent = portentPower != null &&
+                              portentPower.Slots.Count > 0 &&
+                              portentPower.RemainingSwapsThisTurn > 0;
 
         if (!canSwapPortent)
         {
@@ -1299,6 +1301,8 @@ public partial class LilyPortentHudControl : Control
             _trayFrame.Size = new Vector2(tPanelW, tPanelH) * 3f;
             _trayFrame.Show();
 
+            int remainingSwaps = portentPower.RemainingSwapsThisTurn;
+            int maxSwaps = portentPower.MaxSwapsPerTurn;
             EnsureButtonCount(_trayButtons, tCount, LilyPortentDieButton.DragKindTray);
             for (int i = 0; i < tCount; i++)
             {
@@ -1309,6 +1313,7 @@ public partial class LilyPortentHudControl : Control
                 btn.SetDieValue(val, GetFace(val));
                 btn.IsGateMarked = gateMarked;
                 btn.CanInteract = qCount > 0 && portentPower.CanSwapSlot(i);
+                btn.IsIneligibleDimmed = remainingSwaps <= 0;
                 btn.IsNextDie = false;
                 btn.IsSelected = _selectedTrayIndex == i;
                 btn.Size = Vector2.One * TrayDieSize;
@@ -1317,7 +1322,9 @@ public partial class LilyPortentHudControl : Control
                 btn.Position = new Vector2(x, y);
                 btn.TooltipText = val == LilyDice.WildZeroDie
                     ? ResolveUiText("QUEUE_DIE_ZERO_TIP", "Golden Zero Die: always resolves as the best result for you")
-                    : ResolveUiText("PORTENT_TRAY_SWAP_TIP", $"Portent {val} · Drag or click to swap with any queue die", ("Roll", val));
+                    : remainingSwaps <= 0
+                        ? ResolveUiText("PORTENT_TRAY_NO_SWAP_TIP", $"Portent {val} · No swaps left this turn (0/{maxSwaps})", ("Roll", val), ("Max", maxSwaps))
+                        : ResolveUiText("PORTENT_TRAY_SWAP_TIP", $"Portent {val} · Drag or click to swap with any queue slot ({remainingSwaps}/{maxSwaps} left this turn)", ("Roll", val), ("Remaining", remainingSwaps), ("Max", maxSwaps));
                 btn.RefreshOverlays();
                 btn.Show();
             }
@@ -1326,7 +1333,9 @@ public partial class LilyPortentHudControl : Control
             _trayLabel.Position = new Vector2(panelCenterX - (tPanelW - 32f) / 2f, tTop + (tCount == 0 ? 43f : 16f));
             _trayLabel.Text = tCount == 0
                 ? ResolveUiText("PORTENT_HUD_WAITING_ROUND", "Portent dice roll next round")
-                : ResolveUiText("PORTENT_TRAY_HINT", "Portent Tray · Drag or click to swap");
+                : remainingSwaps <= 0
+                    ? ResolveUiText("PORTENT_TRAY_NO_SWAPS", $"Portent Tray · No swaps left this turn (0/{maxSwaps})", ("Max", maxSwaps))
+                    : ResolveUiText("PORTENT_TRAY_HINT", $"Portent Tray · Drag or click to swap ({remainingSwaps}/{maxSwaps} left)", ("Remaining", remainingSwaps), ("Max", maxSwaps));
             _trayLabel.Show();
         }
         else

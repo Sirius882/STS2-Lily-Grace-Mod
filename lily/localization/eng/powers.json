@@ -75,7 +75,7 @@
   "LILY-LILY_SENTENCE_DAZE_POWER.description": "Stunned for [blue]{Amount}[/blue] round(s).",
   "LILY-LILY_SENTENCE_DAZE_POWER.smartDescription": "Stunned for [blue]{Amount}[/blue] round(s).",
   "LILY-LILY_BOTTLED_PORTENT_POWER.title": "Bottled Portent",
-  "LILY-LILY_BOTTLED_PORTENT_POWER.description": "At round start, resets the tray and rolls new Portent d20s. Swap with any queue slot anytime.",
+  "LILY-LILY_BOTTLED_PORTENT_POWER.description": "At round start, resets the tray and rolls new Portent d20s. Swap with any queue slot up to the per-turn limit.",
   "LILY-LILY_BOTTLED_PORTENT_POWER.smartDescription": "Swap Portent tray d20s with any Pre-Rolled Dice queue slot.",
   "LILY-LILY_ENCHANTED_POWER.title": "Advantage Reduced",
   "LILY-LILY_ENCHANTED_POWER.description": "Advantage reduced by [blue]{Amount}[/blue] for this combat.",
