@@ -91,5 +91,6 @@
   "LILY-WATCH_FORWARD_RELIC.title": "带上他们的眼睛",
   "LILY-WATCH_FORWARD_RELIC.description": "本局游戏中每层令战前[gold]魅力检定[/gold]永久 +1。",
   "LILY-LILY_PRE_ROLLED_DICE_CONTROLLER.title": "预掷骰队列",
-  "LILY-LILY_PRE_ROLLED_DICE_CONTROLLER.description": "保存本轮 10 颗右向左排列的预掷 d20 骰子。"
+  "LILY-LILY_PRE_ROLLED_DICE_CONTROLLER.description": "保存本轮 10 颗右向左排列的预掷 d20 骰子。",
+  "SEA_GLASS.LILY-LILY.title": "百合玻璃"
 }

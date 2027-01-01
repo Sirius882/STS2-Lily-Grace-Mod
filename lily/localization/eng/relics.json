@@ -91,5 +91,6 @@
   "LILY-WATCH_FORWARD_RELIC.title": "Through Their Eyes",
   "LILY-WATCH_FORWARD_RELIC.description": "Gain [blue]+1[/blue] per stack to Pre-Battle [gold]Charisma Checks[/gold] for this run.",
   "LILY-LILY_PRE_ROLLED_DICE_CONTROLLER.title": "Pre-Rolled Dice",
-  "LILY-LILY_PRE_ROLLED_DICE_CONTROLLER.description": "Stores this round's 10 right-to-left pre-rolled d20 dice."
+  "LILY-LILY_PRE_ROLLED_DICE_CONTROLLER.description": "Stores this round's 10 right-to-left pre-rolled d20 dice.",
+  "SEA_GLASS.LILY-LILY.title": "Lily Glass"
 }
