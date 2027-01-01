@@ -3508,12 +3508,12 @@ public partial class LilyPortentHudControl : Control
 
         List<IntentSpan>? cardSpans = null;
         int cardConsumedCount = 0;
-        if (card is LilyCardModel lilyCard)
+        if (card != null)
         {
             // 手持/悬停/瞄准卡牌时绝不预测或替换队列骰面：
             // 仅在队列里用意图同款带状+扫光特效标出这张牌将消耗的骰子，并将意图标记同步向左顺延；
-            // 攻击/豁免/魅力检定结果则在敌方身上用正/反两套预览 UI 实时展示。
-            LilyCardQueuePreview preview = LilyRollPreviewCalculator.Compute(_player, lilyCard, queueCtrl, targetEnemy);
+            // 攻击/豁免/魅力检定结果则在敌方身上用正/反两套预览 UI 实时展示（含非莉莉专有攻击牌）。
+            LilyCardQueuePreview preview = LilyRollPreviewCalculator.Compute(_player, card, queueCtrl, targetEnemy);
 
             if (preview.ManipHighlightAll)
             {

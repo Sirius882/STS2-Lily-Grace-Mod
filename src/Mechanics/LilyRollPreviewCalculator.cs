@@ -9,9 +9,11 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Runs;
+using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Lily.Mechanics;
 
@@ -90,7 +92,7 @@ public static class LilyRollPreviewCalculator
 {
     public static LilyCardQueuePreview Compute(
         Player player,
-        LilyCardModel lilyCard,
+        CardModel card,
         LilyPreRolledDiceController queueCtrl,
         Creature? hoveredEnemy)
     {
@@ -103,68 +105,156 @@ public static class LilyRollPreviewCalculator
 
         ICombatState? combatState = player.Creature.CombatState;
         List<Creature> aliveEnemies = combatState?.HittableEnemies.Where(e => e.IsAlive).ToList() ?? new List<Creature>();
-        Creature? validHovered = hoveredEnemy != null && hoveredEnemy.IsAlive && lilyCard.CanTargetCreature(hoveredEnemy)
+        Creature? validHovered = hoveredEnemy != null && hoveredEnemy.IsAlive && CanTargetEnemy(card, hoveredEnemy)
             ? hoveredEnemy
             : null;
-        Creature? defaultEnemy = validHovered ?? aliveEnemies.FirstOrDefault(lilyCard.CanTargetCreature) ?? aliveEnemies.FirstOrDefault();
+        Creature? defaultEnemy = validHovered ?? aliveEnemies.FirstOrDefault(e => CanTargetEnemy(card, e)) ?? aliveEnemies.FirstOrDefault();
 
-        // 1. 仅操作/可选弃置骰子、不会强制消耗队列的卡牌：只保留高亮提示，不改动骰面，也不顺延意图特效。
-        if (TryBuildManipOnlyPreview(player, lilyCard, qCount, out LilyCardQueuePreview manipPreview))
+        if (card is LilyCardModel lilyCard)
         {
-            return manipPreview;
-        }
-
-        // 2. 固定消耗最右侧 1 颗骰子的非检定卡牌（恢复、烟火人间、最后通话）。
-        if (lilyCard is LilyRecover or LilyHereAmongTheLiving)
-        {
-            string tip = ResolveUiText("QUEUE_PREVIEW_CARD_SPAN_TIP",
-                $"{lilyCard.Title} (uses 1 d20)", ("Name", lilyCard.Title), ("Count", 1));
-            return new LilyCardQueuePreview
+            // 1. 仅操作/可选弃置骰子、不会强制消耗队列的卡牌：只保留高亮提示，不改动骰面，也不顺延意图特效。
+            if (TryBuildManipOnlyPreview(player, lilyCard, qCount, out LilyCardQueuePreview manipPreview))
             {
-                QueueSpans = [new LilyQueuePreviewSpan(0, 0, 1, "C", tip)],
-                TotalConsumedDice = 1,
-                SummaryText = ResolveUiText("QUEUE_PREVIEW_CONSUME_ONE", "Consumes rightmost die"),
-                SummaryHex = "C8DCFF"
-            };
-        }
-        if (lilyCard is LilyLastCall)
-        {
-            string tip = ResolveUiText("QUEUE_PREVIEW_CARD_SPAN_TIP",
-                $"{lilyCard.Title} (uses 1 d20)", ("Name", lilyCard.Title), ("Count", 1));
-            return new LilyCardQueuePreview
+                return manipPreview;
+            }
+
+            // 2. 固定消耗最右侧 1 颗骰子的非检定卡牌（恢复、烟火人间、最后通话）。
+            if (lilyCard is LilyRecover or LilyHereAmongTheLiving)
             {
-                QueueSpans = [new LilyQueuePreviewSpan(0, 0, 1, "C", tip)],
-                TotalConsumedDice = 1,
-                SummaryText = ResolveUiText("QUEUE_PREVIEW_CONSUME_LAST_CALL", "End of turn: 1d20") + $" → {liveQ[0]}",
-                SummaryHex = "C8DCFF"
-            };
-        }
+                string tip = ResolveUiText("QUEUE_PREVIEW_CARD_SPAN_TIP",
+                    $"{lilyCard.Title} (uses 1 d20)", ("Name", lilyCard.Title), ("Count", 1));
+                return new LilyCardQueuePreview
+                {
+                    QueueSpans = [new LilyQueuePreviewSpan(0, 0, 1, "C", tip)],
+                    TotalConsumedDice = 1,
+                    SummaryText = ResolveUiText("QUEUE_PREVIEW_CONSUME_ONE", "Consumes rightmost die"),
+                    SummaryHex = "C8DCFF"
+                };
+            }
+            if (lilyCard is LilyLastCall)
+            {
+                string tip = ResolveUiText("QUEUE_PREVIEW_CARD_SPAN_TIP",
+                    $"{lilyCard.Title} (uses 1 d20)", ("Name", lilyCard.Title), ("Count", 1));
+                return new LilyCardQueuePreview
+                {
+                    QueueSpans = [new LilyQueuePreviewSpan(0, 0, 1, "C", tip)],
+                    TotalConsumedDice = 1,
+                    SummaryText = ResolveUiText("QUEUE_PREVIEW_CONSUME_LAST_CALL", "End of turn: 1d20") + $" → {liveQ[0]}",
+                    SummaryHex = "C8DCFF"
+                };
+            }
 
-        // 2.5 保存这份幸运：无目标短路的 魅力 -> 豁免 -> 攻击 检定链（DC/AC 18/16），按顺序标出所用骰子并顺延意图。
-        if (lilyCard is LilyHoldOnToThisLuck)
-        {
-            return BuildHoldOnToThisLuckPreview(player, lilyCard, liveQ);
-        }
+            // 2.5 保存这份幸运：无目标短路的 魅力 -> 豁免 -> 攻击 检定链（DC/AC 18/16），按顺序标出所用骰子并顺延意图。
+            if (lilyCard is LilyHoldOnToThisLuck)
+            {
+                return BuildHoldOnToThisLuckPreview(player, lilyCard, liveQ);
+            }
 
-        // 3. 死亡香药为 Attack 类型但直接斩杀、不做任何检定，跳过预览。
-        if (lilyCard is LilyPerfumeOfDeath)
-        {
+            // 3. 死亡香药为 Attack 类型但直接斩杀、不做任何检定，跳过预览。
+            if (lilyCard is LilyPerfumeOfDeath)
+            {
+                return new LilyCardQueuePreview();
+            }
+
+            // 4. 攻击检定类卡牌（含 终幕演出 及高爆弹 PiercingBullet AoE 化）。
+            if (lilyCard.UsesAttackCheck)
+            {
+                return BuildAttackPreview(player, lilyCard, queueCtrl, liveQ, aliveEnemies, validHovered, defaultEnemy);
+            }
+
+            // 5. 豁免技能类卡牌（单体、多段射击、群体 RPG/车站暴动、梦中的安魂曲魅力+豁免）。
+            if (IsSaveSkillCard(lilyCard, out bool isAoE))
+            {
+                return BuildSavePreview(player, lilyCard, queueCtrl, liveQ, combatState, aliveEnemies, validHovered, defaultEnemy, isAoE);
+            }
+
             return new LilyCardQueuePreview();
         }
 
-        // 4. 攻击检定类卡牌（含 终幕演出 及高爆弹 PiercingBullet AoE 化）。
-        if (lilyCard.UsesAttackCheck)
+        // 非莉莉专有卡牌：任意会走 LilyAttackPipeline 攻击检定的受力量加成攻击牌（如黯淡匕首、打击、旋风斩等）。
+        if (UsesAttackCheck(card))
         {
-            return BuildAttackPreview(player, lilyCard, queueCtrl, liveQ, aliveEnemies, validHovered, defaultEnemy);
-        }
-
-        // 5. 豁免技能类卡牌（单体、多段射击、群体 RPG/车站暴动、梦中的安魂曲魅力+豁免）。
-        if (IsSaveSkillCard(lilyCard, out bool isAoE))
-        {
-            return BuildSavePreview(player, lilyCard, queueCtrl, liveQ, combatState, aliveEnemies, validHovered, defaultEnemy, isAoE);
+            return BuildAttackPreview(player, card, queueCtrl, liveQ, aliveEnemies, validHovered, defaultEnemy);
         }
 
         return new LilyCardQueuePreview();
+    }
+
+    private static bool CanTargetEnemy(CardModel card, Creature creature)
+    {
+        if (card is LilyCardModel lilyCard)
+        {
+            return lilyCard.CanTargetCreature(creature);
+        }
+        return card.TargetType == TargetType.AnyEnemy
+            ? card.IsValidTarget(creature)
+            : creature.IsAlive && creature.Side == CombatSide.Enemy;
+    }
+
+    private static bool UsesAttackCheck(CardModel card)
+    {
+        if (card is LilyCardModel lilyCard)
+        {
+            return lilyCard.UsesAttackCheck;
+        }
+        if (card.Type != CardType.Attack)
+        {
+            return false;
+        }
+        if (card.TargetType is not (TargetType.AnyEnemy or TargetType.AllEnemies or TargetType.RandomEnemy))
+        {
+            return false;
+        }
+        return card.DynamicVars.Values.OfType<DamageVar>().Any(v => v.Props.IsPoweredAttack());
+    }
+
+    private static int ResolveAttackHitCount(CardModel card, Player player, Creature? target)
+    {
+        if (card is LilyPanic)
+        {
+            return card.IsUpgraded ? 3 : 2;
+        }
+        if (card is ILilySharedAttackRollCard shared && shared.ShareAttackRollAcrossHits)
+        {
+            return 1;
+        }
+        if (card is LilyCardModel)
+        {
+            return 1;
+        }
+        if (card.EnergyCost.CostsX)
+        {
+            int x = Math.Max(0, player.PlayerCombatState?.Energy ?? 0);
+            if (card is MegaCrit.Sts2.Core.Models.Cards.HeavenlyDrill &&
+                card.DynamicVars.TryGetValue("Energy", out DynamicVar? ev) &&
+                x >= ev.IntValue)
+            {
+                x *= 2;
+            }
+            return x;
+        }
+        if (card is MegaCrit.Sts2.Core.Models.Cards.Dismantle)
+        {
+            return target != null && target.HasPower<MegaCrit.Sts2.Core.Models.Powers.VulnerablePower>()
+                ? Math.Max(1, card.DynamicVars.HitCount.IntValue)
+                : 1;
+        }
+        if (card.DynamicVars.TryGetValue("HitCount", out DynamicVar? hitVar))
+        {
+            return Math.Max(1, hitVar.IntValue);
+        }
+        if (card.DynamicVars.TryGetValue("CalculatedHits", out DynamicVar? calcVar) && calcVar is CalculatedVar cv)
+        {
+            try
+            {
+                return Math.Max(0, (int)cv.Calculate(target));
+            }
+            catch
+            {
+                return 1;
+            }
+        }
+        return 1;
     }
 
     private static bool TryBuildManipOnlyPreview(
@@ -328,7 +418,7 @@ public static class LilyRollPreviewCalculator
 
     private static LilyCardQueuePreview BuildAttackPreview(
         Player player,
-        LilyCardModel lilyCard,
+        CardModel card,
         LilyPreRolledDiceController queueCtrl,
         IReadOnlyList<int> liveQ,
         List<Creature> aliveEnemies,
@@ -336,7 +426,7 @@ public static class LilyRollPreviewCalculator
         Creature? defaultEnemy)
     {
         int qCount = liveQ.Count;
-        bool isFinalAct = lilyCard is LilyFinalAct;
+        bool isFinalAct = card is LilyFinalAct;
         int xEnergy = Math.Max(0, player.PlayerCombatState?.Energy ?? 0);
         if (isFinalAct && xEnergy <= 0)
         {
@@ -349,19 +439,25 @@ public static class LilyRollPreviewCalculator
 
         // 瞄准射击在攻击检定前先增强队列最右侧骰子（仅作用于本地计算副本，不改真实队列显示）。
         IReadOnlyList<int> effectiveQ = liveQ;
-        if (lilyCard is LilyAimedShot && qCount > 0)
+        if (card is LilyAimedShot && qCount > 0)
         {
-            int delta = lilyCard.IsUpgraded ? 5 : 2;
-            int cap = lilyCard.IsUpgraded ? 20 : 19;
+            int delta = card.IsUpgraded ? 5 : 2;
+            int cap = card.IsUpgraded ? 20 : 19;
             List<int> boosted = liveQ.ToList();
-            boosted[0] = LilyDice.ApplyDieDelta(boosted[0], delta, maxCap: cap, preserveExisting20: !lilyCard.IsUpgraded);
+            boosted[0] = LilyDice.ApplyDieDelta(boosted[0], delta, maxCap: cap, preserveExisting20: !card.IsUpgraded);
             effectiveQ = boosted;
         }
 
-        bool isAoE = lilyCard.TargetType == TargetType.AllEnemies;
-        bool shareRollPerTarget = lilyCard is ILilySharedAttackRollCard shared && shared.ShareAttackRollAcrossHits;
-        int hits = lilyCard is LilyPanic ? (lilyCard.IsUpgraded ? 3 : 2) : (shareRollPerTarget ? 1 : 1);
-        int cardAtkOffset = lilyCard.GetCardAttackBonusOffset(null);
+        bool hasPiercing = player.Creature.HasPower<LilyPiercingBulletPower>();
+        bool isAoE = card.TargetType == TargetType.AllEnemies ||
+                     (hasPiercing && card.TargetType is TargetType.AnyEnemy or TargetType.RandomEnemy);
+        bool isRandomMultiTarget = !isAoE && card.TargetType == TargetType.RandomEnemy && aliveEnemies.Count > 1;
+        int hits = isFinalAct ? 1 : ResolveAttackHitCount(card, player, isAoE || isRandomMultiTarget ? null : defaultEnemy);
+        if (hits <= 0)
+        {
+            return new LilyCardQueuePreview();
+        }
+        int cardAtkOffset = card is ILilyDiceDamageCard diceCard ? diceCard.GetCardAttackBonusOffset(null) : 0;
         bool hasGateRelic = player.Relics.OfType<GateOfHeart>().Any();
         bool hasNat1Reroll = LilyStatService.HasNat1RerollProvider(player, player.Creature);
 
@@ -391,7 +487,7 @@ public static class LilyRollPreviewCalculator
                     int diceCount = 1 + Math.Abs(advLevel);
                     LilyRollPreviewResult roll = EvaluateAttackSlice(
                         player, enemy, effectiveQ, queueCtrl, cursor, diceCount, advLevel, cardAtkOffset, hasGateRelic, hasNat1Reroll);
-                    AppendSpanIfVisible(spans, qCount, cursor, diceCount, $"C{rollIdx + 1}", lilyCard.Title);
+                    AppendSpanIfVisible(spans, qCount, cursor, diceCount, $"C{rollIdx + 1}", card.Title);
                     cursor += diceCount;
                     rollIdx++;
 
@@ -415,6 +511,23 @@ public static class LilyRollPreviewCalculator
                 }
             }
         }
+        else if (isRandomMultiTarget)
+        {
+            // 多目标随机攻击无法提前确定命中对象，仅按玩家自身优势估算队列消耗区间，不在敌方身上标注假命中结论。
+            int feintLeft = initialFeint;
+            int fmLeft = initialFmCharge;
+            int trainLeft = initialTrain;
+            for (int h = 0; h < hits; h++)
+            {
+                int advLevel = ComputeAttackAdvantageLevel(player, player.Creature, target: null, initialFeint, feintLeft, initialFmCharge, fmLeft, initialTrain, trainLeft);
+                int diceCount = 1 + Math.Abs(advLevel);
+                AppendSpanIfVisible(spans, qCount, cursor, diceCount, hits > 1 ? $"C·{h + 1}" : "C", card.Title);
+                cursor += diceCount;
+                if (feintLeft > 0) feintLeft--;
+                if (fmLeft > 0) fmLeft--;
+                if (trainLeft > 0) trainLeft--;
+            }
+        }
         else if (defaultEnemy != null)
         {
             // 队列标记使用当前瞄准目标（无瞄准时取首个有效敌人）。
@@ -428,7 +541,7 @@ public static class LilyRollPreviewCalculator
                 int diceCount = 1 + Math.Abs(advLevel);
                 LilyRollPreviewResult roll = EvaluateAttackSlice(
                     player, defaultEnemy, effectiveQ, queueCtrl, cursor, diceCount, advLevel, cardAtkOffset, hasGateRelic, hasNat1Reroll);
-                AppendSpanIfVisible(spans, qCount, cursor, diceCount, hits > 1 ? $"C·{h + 1}" : "C", lilyCard.Title);
+                AppendSpanIfVisible(spans, qCount, cursor, diceCount, hits > 1 ? $"C·{h + 1}" : "C", card.Title);
                 cursor += diceCount;
                 queueRolls.Add(roll);
                 if (feintLeft > 0) feintLeft--;
@@ -445,7 +558,7 @@ public static class LilyRollPreviewCalculator
                 // 未瞄准具体敌人时，为每个有效敌人独立预览若指向它时的命中情况。
                 foreach (Creature enemy in aliveEnemies)
                 {
-                    if (!lilyCard.CanTargetCreature(enemy))
+                    if (!CanTargetEnemy(card, enemy))
                     {
                         continue;
                     }
@@ -454,12 +567,13 @@ public static class LilyRollPreviewCalculator
                         targetPreviews.Add((enemy, queueRolls));
                         continue;
                     }
+                    int eHits = isFinalAct ? 1 : ResolveAttackHitCount(card, player, enemy);
                     int eCursor = 0;
                     int eFeint = initialFeint;
                     int eFm = initialFmCharge;
                     int eTrain = initialTrain;
-                    List<LilyRollPreviewResult> eRolls = new(hits);
-                    for (int h = 0; h < hits; h++)
+                    List<LilyRollPreviewResult> eRolls = new(eHits);
+                    for (int h = 0; h < eHits; h++)
                     {
                         int advLevel = ComputeAttackAdvantageLevel(player, player.Creature, enemy, initialFeint, eFeint, initialFmCharge, eFm, initialTrain, eTrain);
                         int diceCount = 1 + Math.Abs(advLevel);
@@ -490,6 +604,13 @@ public static class LilyRollPreviewCalculator
                 ("Kind", kind), ("Count", cursor));
         }
         else if (hits > 1)
+        {
+            string kind = ResolveUiText("QUEUE_PREVIEW_ROLL_KIND_ATK", "ATK");
+            summary = ResolveUiText("QUEUE_PREVIEW_MULTI_LINE",
+                $"{kind}×{hits} · consumes {cursor} dice",
+                ("Kind", kind), ("Hits", hits), ("Count", cursor));
+        }
+        else if (isRandomMultiTarget)
         {
             string kind = ResolveUiText("QUEUE_PREVIEW_ROLL_KIND_ATK", "ATK");
             summary = ResolveUiText("QUEUE_PREVIEW_MULTI_LINE",
@@ -896,7 +1017,7 @@ public static class LilyRollPreviewCalculator
     private static int ComputeAttackAdvantageLevel(
         Player player,
         Creature attacker,
-        Creature target,
+        Creature? target,
         int initialFeint,
         int feintLeft,
         int initialFm,
@@ -931,16 +1052,21 @@ public static class LilyRollPreviewCalculator
                 dis += p.GetDisadvantageSources(player, attacker, LilyRollKind.AttackRoll);
             }
         }
-        foreach (PowerModel power in target.Powers)
+        if (target != null)
         {
-            if (power is ILilyOpponentAdvantageProvider op)
+            foreach (PowerModel power in target.Powers)
             {
-                adv += op.GetOpponentAdvantageSources(target, attacker, LilyRollKind.AttackRoll);
-                dis += op.GetOpponentDisadvantageSources(target, attacker, LilyRollKind.AttackRoll);
+                if (power is ILilyOpponentAdvantageProvider op)
+                {
+                    adv += op.GetOpponentAdvantageSources(target, attacker, LilyRollKind.AttackRoll);
+                    dis += op.GetOpponentDisadvantageSources(target, attacker, LilyRollKind.AttackRoll);
+                }
             }
         }
 
-        int stackDiff = LilyDice.ResolveAdvantageLevel(LilyStatService.GetAdvantage(attacker), LilyStatService.GetAdvantage(target));
+        int stackDiff = target != null
+            ? LilyDice.ResolveAdvantageLevel(LilyStatService.GetAdvantage(attacker), LilyStatService.GetAdvantage(target))
+            : LilyStatService.GetAdvantage(attacker);
         foreach (RelicModel relic in player.Relics)
         {
             if (relic is ILilyContextualAdvantageModifier mod)
@@ -956,11 +1082,14 @@ public static class LilyRollPreviewCalculator
                 stackDiff += mod.GetContextualAdvantageDelta(attacker, LilyRollKind.AttackRoll, target);
             }
         }
-        foreach (PowerModel power in target.Powers)
+        if (target != null)
         {
-            if (power is ILilyContextualAdvantageModifier mod)
+            foreach (PowerModel power in target.Powers)
             {
-                stackDiff += mod.GetOpponentContextualAdvantageDelta(target, attacker, LilyRollKind.AttackRoll);
+                if (power is ILilyContextualAdvantageModifier mod)
+                {
+                    stackDiff += mod.GetOpponentContextualAdvantageDelta(target, attacker, LilyRollKind.AttackRoll);
+                }
             }
         }
         if (trainLeft > 0)
