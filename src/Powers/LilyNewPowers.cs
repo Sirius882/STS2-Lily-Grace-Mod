@@ -934,6 +934,7 @@ public sealed class LilySentenceDazePower : CustomPowerModel
 {
     public override PowerType Type => PowerType.Debuff;
     public override PowerStackType StackType => PowerStackType.Counter;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/sentence_daze_power.png";
     public override string CustomBigIconPath => "res://lily/images/powers/sentence_daze_power.png";
 

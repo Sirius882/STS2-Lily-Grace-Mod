@@ -10,7 +10,7 @@
   "LILY-LILY_SURPRISE_STRIKE.title": "偷袭",
   "LILY-LILY_SURPRISE_STRIKE.description": "仅在相对目标处于优势时可用。\n造成 {IfUpgraded:show:2d20|3d10} 点伤害。\n将本次攻击检定未被选中的最低点数骰子放回队列{IfUpgraded:show:最左侧或最右侧|最左侧}。",
   "LILY-LILY_SLEEPY_PERFUME.title": "助眠香",
-  "LILY-LILY_SLEEPY_PERFUME.description": "[gold]专注。[/gold]\n击晕目标， DC {InitialDc} 。失败则陷入[gold]眩晕[/gold]，期间优势 -1。\n接下来 {Duration} 回合内，目标受到攻击或回合开始时进行 DC {OngoingDc} 豁免。成功或到期时解除。",
+  "LILY-LILY_SLEEPY_PERFUME.description": "[gold]专注。[/gold]\n击晕目标 {Duration} 个回合， DC {InitialDc} 。[gold]眩晕[/gold]期间优势 -1，目标受到攻击或回合开始时试图恢复清醒，DC {OngoingDc} 。",
   "LILY-LILY_AIMED_SHOT.title": "瞄准射击",
   "LILY-LILY_AIMED_SHOT.description": "先将队列最右侧 1 颗骰子点数 +{Boost}（不超过 {Cap}{IfUpgraded:show:|，除非本来就是 20}），再造成 3d6 点伤害。",
   "LILY-LILY_RPG.title": "RPG",

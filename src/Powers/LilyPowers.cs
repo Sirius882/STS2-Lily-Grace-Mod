@@ -278,6 +278,7 @@ public sealed class LilySmellTargetPower : LilyAdvantageEffect
     public override PowerType Type => PowerType.Debuff;
     public override PowerStackType StackType => PowerStackType.Counter;
     public override PowerInstanceType InstanceType => PowerInstanceType.Instanced;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/smell_target_power.png";
     public override string CustomBigIconPath => "res://lily/images/powers/smell_target_power.png";
 
@@ -308,6 +309,7 @@ public sealed class LilyDazedPower : LilyAdvantageEffect
     public override PowerType Type => PowerType.Debuff;
     public override PowerStackType StackType => PowerStackType.Counter;
     public override PowerInstanceType InstanceType => PowerInstanceType.InstancedPerApplier;
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/dazed_power.png";
     public override string CustomBigIconPath => "res://lily/images/powers/dazed_power.png";
 
