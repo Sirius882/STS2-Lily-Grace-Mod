@@ -74,8 +74,8 @@ public sealed class Lily : PlaceholderCharacterModel
             AromaPrinciple: "百合花香",
             EndTurnPingAlive: "都快到终点站了吧？\n还没弄好吗？",
             EndTurnPingDead: "这究竟是梦，还是现实？",
-            EventDeathPrevention: "残香尚未散尽，她拒绝在此凋零。",
-            GoldMonologue: "金币撞击的声音，意外地悦耳呢。",
+            EventDeathPrevention: "还不能在这里结束······",
+            GoldMonologue: "愿你每天都有这样的好运。",
             CardsModifierTitle: "莉莉",
             CardsModifierDescription: "莉莉卡牌"
         );

@@ -1,16 +1,16 @@
 {
   "LILY-ARMOR_CLASS.title": "Armor Class (AC)",
-  "LILY-ARMOR_CLASS.description": "Attack Checks and Crit Checks resolve separately: a natural [blue]1[/blue] always misses without critting. The regular check (1d20 + attacker bonus >= [gold]AC[/gold]) governs the base 1× hit, while a critical hit (natural [blue]20[/blue] or raw roll meeting the crit threshold, ignoring attack bonus) governs bonus crit damage (default +1×). Hit + Crit deals full 200%+ damage; missing AC on a Crit deals 1× less (default 100%).",
+  "LILY-ARMOR_CLASS.description": "Regular hit (1d20 + bonus >= [gold]AC[/gold]) and crit (nat [blue]20[/blue] or raw roll ≥ threshold) resolve separately; nat [blue]1[/blue] always misses without critting. Hit + Crit deals 200%+; miss + Crit deals 1× less.",
   "LILY-CHARISMA_CHECK.title": "Charisma Check",
   "LILY-CHARISMA_CHECK.description": "Roll [blue]1d20[/blue] on Normal/Elite battle entry (DC 16 / 18) or when an enemy dies in battle (Act 1: 16/18/20, Act 2: 18/21/24, Act 3+: 20/23/Boss immune). Natural 20 before battle grants double loot.",
   "LILY-PERFUME_BOTTLE.title": "Perfume Bottle",
-  "LILY-PERFUME_BOTTLE.description": "Lily's spell slot resource (max starts at 5, +2 per Boss defeated). Replenishes 2/5 of the max (rounded up) on entering a Rest Site, and fully when Resting or entering an Ancient room.",
+  "LILY-PERFUME_BOTTLE.description": "Lily's spell slot resource: starts at max 5, +2 per Boss defeated. Rest Site entry restores 2/5 max (rounded up); resting or Ancient rooms refill fully.",
   "LILY-FOCUS.title": "Focus (Concentration)",
-  "LILY-FOCUS.description": "Normally only one Focus effect can be active at a time. When hit (whether blocked or not; misses do not trigger), roll 1d20 against DC max(floor(dmg/2), 10) (-2 DC if pre-hit HP > 50% max). Failure or natural 1 ends Focus. Compare your Advantage stacks with the attacker’s for Focus Checks.",
+  "LILY-FOCUS.description": "Normally 1 active Focus. When hit, roll 1d20 vs max(floor(dmg/2), 10); -2 DC if pre-hit HP >50%. Misses do not trigger; compares Advantage stacks with the attacker.",
   "LILY-ADVANTAGE.title": "Advantage",
-  "LILY-ADVANTAGE.description": "Stacks can be negative. For attacks, saves and Focus, compare stacks with the opposing creature (difference N). Roll (1 + |N|) dice and keep the highest die if ahead or the lowest if behind; ties roll once. Explicit effects ensure at least 2 dice (and cancel each other). Each 1 relative Advantage grants +1d6 to Attack and Saving Throw Skill damage rolls (included in base damage and scaled with Critical Hits). Charisma is independent.",
+  "LILY-ADVANTAGE.description": "Stacks can be negative. Attacks, saves, and Focus roll 1+|N| d20s from difference N: keep highest if ahead, lowest if behind, once if tied. Each +1 lead adds +1d6 damage. Charisma is independent.",
   "LILY-PRE_ROLLED_DICE.title": "Pre-Rolled Dice",
-  "LILY-PRE_ROLLED_DICE.description": "Each round rolls 10 d20s arranged right-to-left (rightmost is next). In-combat d20 checks consume 1+|N| consecutive dice from the right (no cap) and refill from the left. Shared across player and enemy turns; cleared at end of enemy turn. Golden 0 Dice always resolve to the most favorable outcome for the player.",
+  "LILY-PRE_ROLLED_DICE.description": "Each round rolls 10 d20s right-to-left (rightmost is next). In-combat checks consume 1+|N| from the right and refill from the left; cleared at enemy turn end. Golden 0 Dice always take the best value for the player.",
   "LILY-SAVING_THROW.title": "Saving Throw",
-  "LILY-SAVING_THROW.description": "The regular Saving Throw (1d20 + save bonus >= DC; governs base damage: half or none on save) and Crit Check (natural 1 or raw roll ≤ 21 − crit threshold, ignoring save bonus; governs bonus crit damage) resolve separately. Crits no longer force failure: failing + Crit deals full 200%+ damage; passing + Crit deals 1× less on no-damage-on-save skills, or only 0.5× less on half-damage-on-save skills."
+  "LILY-SAVING_THROW.description": "Regular save (1d20 + bonus >= DC) and crit (nat 1 or raw roll ≤ 21 − threshold) resolve separately. By default, saving deals no damage; half-damage skills state it explicitly. Fail + Crit deals 200%+; save + Crit deals 1× less for no-damage skills, 0.5× less for half-damage skills."
 }
