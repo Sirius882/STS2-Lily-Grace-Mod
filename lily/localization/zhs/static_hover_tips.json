@@ -2,7 +2,7 @@
   "LILY-ARMOR_CLASS.title": "护甲等级 (AC)",
   "LILY-ARMOR_CLASS.description": "常规命中（1d20+加值 ≥ AC）与重击（天然 20 或自然骰 ≥ 阈值）独立结算；天然 1 必失手且不重击。命中且重击造成 200%+ 伤害，未过 AC 但重击则少 1 倍伤害。",
   "LILY-CHARISMA_CHECK.title": "魅力检定",
-  "LILY-CHARISMA_CHECK.description": "战前（普通 DC 16 / 精英 DC 18；天然 20 双倍战利品）与战中敌方阵亡时（第一幕 16/18/20，第二幕 18/21/24，第三幕及以后 20/23/Boss免疫）进行 1d20 魅力检定。通过后以安魂将敌人收为遗物。",
+  "LILY-CHARISMA_CHECK.description": "战前（普通 DC 16 / 精英 DC 18；天然 20 双倍战利品）与局内敌方阵亡时（第一幕 16/18/20，第二幕 18/21/24，第三幕及以后 20/23/Boss免疫）进行 1d20 魅力检定。通过后以安魂将敌人收为遗物。",
   "LILY-PERFUME_BOTTLE.title": "调香瓶",
   "LILY-PERFUME_BOTTLE.description": "莉莉的法术位资源，初始上限 5，每次击败首领 +2。进入休息处回复上限 2/5，向上取整；休息或进入先古之民房间时补满。",
   "LILY-FOCUS.title": "专注",
