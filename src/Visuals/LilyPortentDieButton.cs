@@ -623,21 +623,27 @@ internal sealed partial class LilyPortentDieButton : Control
         {
             return default;
         }
-        var preview = new Control { CustomMinimumSize = Size, Size = Size, MouseFilter = MouseFilterEnum.Ignore };
-        if (Face != null)
+        // 使用同款抓取态 LilyPortentDieButton 作为拖放预览，避免裸 TextureRect 在 IgnoreSize 生效前按原图 384×384 锁定尺寸，并保持与正常拖拽一致的尺寸、阴影与金光。
+        var preview = new Control
         {
-            var tex = new TextureRect
-            {
-                Texture = Face,
-                Size = Size * 1.08f,
-                Position = -Size * 0.54f,
-                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-                Modulate = new Color(1f, 1f, 1f, 0.88f),
-                MouseFilter = MouseFilterEnum.Ignore
-            };
-            preview.AddChild(tex);
-        }
+            CustomMinimumSize = Vector2.Zero,
+            Size = Vector2.Zero,
+            MouseFilter = MouseFilterEnum.Ignore,
+            TextureFilter = TextureFilterEnum.LinearWithMipmaps
+        };
+        var previewDie = new LilyPortentDieButton
+        {
+            SlotIndex = SlotIndex,
+            MouseFilter = MouseFilterEnum.Ignore,
+            CanInteract = false,
+            SuppressNativeDrag = true,
+            IsGrabbed = true,
+            DragScaleBoost = 0.14f
+        };
+        preview.AddChild(previewDie);
+        previewDie.Size = Size;
+        previewDie.Position = -atPosition;
+        previewDie.SetDieValue(DieValue, Face);
         SetDragPreview(preview);
 
         return new Godot.Collections.Dictionary
