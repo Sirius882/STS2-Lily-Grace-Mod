@@ -223,17 +223,28 @@ public sealed partial class LilyCheckPreviewLayer : Control
         {
             if (roll.Verdict == LilyCheckPreviewVerdict.Land)
             {
-                return roll.IsCrit
-                    ? ResolveUiText("QUEUE_PREVIEW_SAVE_CRIT_TAG", "CRIT")
-                    : ResolveUiText("QUEUE_PREVIEW_SAVE_FAIL_TAG", "FAIL");
+                if (roll.IsCrit)
+                {
+                    return roll.CritPenalty switch
+                    {
+                        LilyCritPenaltyKind.SavedHalf => ResolveUiText("QUEUE_PREVIEW_CRIT_HALF_TAG", "CRIT-½"),
+                        LilyCritPenaltyKind.MissedRegular => ResolveUiText("QUEUE_PREVIEW_CRIT_MINUS1_TAG", "CRIT-1×"),
+                        _ => ResolveUiText("QUEUE_PREVIEW_SAVE_CRIT_TAG", "CRIT")
+                    };
+                }
+                return ResolveUiText("QUEUE_PREVIEW_SAVE_FAIL_TAG", "FAIL");
             }
             return ResolveUiText("QUEUE_PREVIEW_SAVE_PASS_TAG", "SAVE");
         }
         if (roll.Verdict == LilyCheckPreviewVerdict.Land)
         {
-            return roll.IsCrit
-                ? ResolveUiText("QUEUE_PREVIEW_CRIT_TAG", "CRIT")
-                : ResolveUiText("QUEUE_PREVIEW_HIT_TAG", "HIT");
+            if (roll.IsCrit)
+            {
+                return roll.CritPenalty == LilyCritPenaltyKind.MissedRegular
+                    ? ResolveUiText("QUEUE_PREVIEW_CRIT_MINUS1_TAG", "CRIT-1×")
+                    : ResolveUiText("QUEUE_PREVIEW_CRIT_TAG", "CRIT");
+            }
+            return ResolveUiText("QUEUE_PREVIEW_HIT_TAG", "HIT");
         }
         return roll.IsNat1
             ? ResolveUiText("QUEUE_PREVIEW_NAT1_TAG", "NAT 1")

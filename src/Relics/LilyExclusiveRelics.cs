@@ -147,14 +147,17 @@ public sealed class UneVieAAimer : CustomRelicModel, ILilyRollBonusProvider
 {
     public override RelicRarity Rarity => RelicRarity.Uncommon;
 
-    public int RollDamageBonus(Player? player, Creature attacker, Creature? target, Rng rng, bool isCrit)
+    public int RollDamageBonus(Player? player, Creature attacker, Creature? target, Rng rng, bool isCrit) =>
+        RollDamageBonusScaled(player, attacker, target, rng, isCrit ? LilyStatService.GetCritDamageMultiplier(attacker) : 1m);
+
+    public int RollDamageBonusScaled(Player? player, Creature attacker, Creature? target, Rng rng, decimal damageMultiplier)
     {
-        if (!IsMutable || Owner == null || attacker != Owner.Creature)
+        if (!IsMutable || Owner == null || attacker != Owner.Creature || damageMultiplier <= 0m)
         {
             return 0;
         }
         int roll = rng.NextInt(1, 7);
-        return isCrit ? LilyDice.ScaleCritDamage(roll, LilyStatService.GetCritDamageMultiplier(attacker)) : roll;
+        return damageMultiplier != 1m ? LilyDice.ScaleCritDamage(roll, damageMultiplier) : roll;
     }
 }
 
@@ -170,7 +173,7 @@ public sealed class TrainFromThePast : CustomRelicModel
 
     public static int RollBonusOnAttackHit(Player? player, Creature attacker, Rng rng, LilyAttackRollOutcome outcome)
     {
-        if (player == null || attacker != player.Creature || !outcome.IsHit)
+        if (player == null || attacker != player.Creature || !outcome.DealsDamage)
         {
             return 0;
         }

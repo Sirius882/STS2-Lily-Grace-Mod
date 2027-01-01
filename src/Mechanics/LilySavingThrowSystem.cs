@@ -397,31 +397,44 @@ public static class LilySavingThrowSystem
             // that presentation and before creating the first damage number.
             if (outcomes.Count == 0 && Lily.Patches.LilyCreatureVisualSync.For(caster) is { } sync)
                 await sync.CueFirstSave(card, target);
-            bool saved = !isCrit && roll.IsSuccess(useCriticalRules: true);
-            Log.Info($"[Lily Save] {target.Name} vs {card.Id.Entry} rolled {roll.NaturalRoll}+{roll.Modifier}={roll.Total}{roll.FormatDiceSuffix()} vs DC {roll.Dc} => {(isCrit ? "CRIT FAIL" : saved ? "SAVED" : "FAIL")}");
+            bool saved = roll.IsSuccess(useCriticalRules: true);
+            Log.Info($"[Lily Save] {target.Name} vs {card.Id.Entry} rolled {roll.NaturalRoll}+{roll.Modifier}={roll.Total}{roll.FormatDiceSuffix()} vs DC {roll.Dc} => {(isCrit ? (saved ? "CRIT (SAVED)" : "CRIT (FAIL)") : saved ? "SAVED" : "FAIL")}");
 
-            bool willApplyDamage = hasDamageRoll && (isCrit || !saved || spec.OnSaveSuccess != LilySaveSuccessEffect.NoDamage);
+            // Change Note 27-1-1.1：常规豁免管常规倍率（失败 1×、减半成功 0.5×、无伤成功 0×），暴击独立管额外倍率 +(critMult - 1)×。
+            decimal baseMult = saved
+                ? spec.OnSaveSuccess switch
+                {
+                    LilySaveSuccessEffect.NoDamage => 0m,
+                    LilySaveSuccessEffect.HalfDamage => 0.5m,
+                    LilySaveSuccessEffect.FullDamage => 1m,
+                    _ => 0m
+                }
+                : 1m;
+            decimal critMult = LilyStatService.GetCritDamageMultiplier(caster);
+            decimal totalDamageMult = baseMult + (isCrit ? Math.Max(0m, critMult - 1m) : 0m);
+
+            bool willApplyDamage = hasDamageRoll && totalDamageMult > 0m;
             int targetBaseDamage = willApplyDamage
-                ? Math.Max(0, rolledBaseDamage + LilyStatService.RollAdvantageDamageBonus(caster, target, rng, isCrit: false))
+                ? Math.Max(0, rolledBaseDamage + LilyStatService.RollAdvantageDamageBonus(caster, target, rng, 1m))
                 : rolledBaseDamage;
 
             int damageForTarget;
-            if (isCrit)
+            if (willApplyDamage)
             {
-                LilyCalloutHelper.ShowKey(caster, "ROLL_CRIT_CALLOUT");
-                damageForTarget = LilyDice.ScaleCritDamage(targetBaseDamage, LilyStatService.GetCritDamageMultiplier(caster));
+                if (isCrit)
+                {
+                    string calloutKey = saved
+                        ? (spec.OnSaveSuccess == LilySaveSuccessEffect.HalfDamage ? "CRIT_SAVED_HALF_CALLOUT" : "CRIT_SAVED_NO_CALLOUT")
+                        : "ROLL_CRIT_CALLOUT";
+                    LilyCalloutHelper.ShowKey(caster, calloutKey);
+                }
+                damageForTarget = totalDamageMult == 1m
+                    ? targetBaseDamage
+                    : LilyDice.ScaleCritDamage(targetBaseDamage, totalDamageMult);
             }
             else
             {
-                damageForTarget = saved
-                    ? spec.OnSaveSuccess switch
-                    {
-                        LilySaveSuccessEffect.NoDamage => 0,
-                        LilySaveSuccessEffect.HalfDamage => targetBaseDamage / 2,
-                        LilySaveSuccessEffect.FullDamage => targetBaseDamage,
-                        _ => 0
-                    }
-                    : targetBaseDamage;
+                damageForTarget = 0;
             }
 
             if (damageForTarget > 0)
@@ -454,7 +467,7 @@ public static class LilySavingThrowSystem
             {
                 PerfumersNotes.OnSkillHitEnemy(card.Owner, cardPlay);
             }
-            if (isCrit)
+            if (isCrit && hasDamageRoll)
             {
                 await LilyCreepCloserTempCritPower.ConsumeOnCritAsync(card.Owner.Creature);
                 await DreamWeaving.OnLilyCritTriggeredAsync(choiceContext, card.Owner);

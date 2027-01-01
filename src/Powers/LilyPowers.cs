@@ -248,14 +248,17 @@ public sealed class LilySmellDamagePower : CustomPowerModel, ILilyRollBonusProvi
         DiceSides = Math.Max(DiceSides, diceSides);
     }
 
-    public int RollDamageBonus(Player? player, Creature attacker, Creature? target, Rng rng, bool isCrit)
+    public int RollDamageBonus(Player? player, Creature attacker, Creature? target, Rng rng, bool isCrit) =>
+        RollDamageBonusScaled(player, attacker, target, rng, isCrit ? LilyStatService.GetCritDamageMultiplier(attacker) : 1m);
+
+    public int RollDamageBonusScaled(Player? player, Creature attacker, Creature? target, Rng rng, decimal damageMultiplier)
     {
-        if (!IsMutable || attacker != Owner)
+        if (!IsMutable || attacker != Owner || damageMultiplier <= 0m)
         {
             return 0;
         }
         int roll = rng.NextInt(1, DiceSides + 1);
-        return isCrit ? LilyDice.ScaleCritDamage(roll, LilyStatService.GetCritDamageMultiplier(attacker)) : roll;
+        return damageMultiplier != 1m ? LilyDice.ScaleCritDamage(roll, damageMultiplier) : roll;
     }
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
@@ -462,8 +465,8 @@ public sealed class LilyDazedPower : LilyAdvantageEffect
         }
 
         Rng rng = LilyDice.GetDeterministicRng(Owner.CombatState.RunState);
-        var (roll, isCrit) = await LilySavingThrowSystem.RollAgainstCasterAsync(CasterPlayer, Owner, rng, OngoingDc);
-        bool saved = !isCrit && roll.IsSuccess(useCriticalRules: true);
+        var (roll, _) = await LilySavingThrowSystem.RollAgainstCasterAsync(CasterPlayer, Owner, rng, OngoingDc);
+        bool saved = roll.IsSuccess(useCriticalRules: true);
 
         await LilySavingThrowSystem.NotifyEnemySaveOutcomeAsync(choiceContext, CasterPlayer, Owner, OngoingDc, roll, saved);
 

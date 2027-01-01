@@ -37,14 +37,31 @@ public readonly record struct LilyAttackRollOutcome(
     bool IsNat1Miss,
     LilyD20RollResult Roll,
     int TargetAc,
-    bool TriggeredGateOfHeart = false);
+    bool TriggeredGateOfHeart = false)
+{
+    /// <summary>Change Note 27-1-1.1：常规命中或触发暴击均会造成伤害。</summary>
+    public bool DealsDamage => IsHit || IsCrit;
+
+    /// <summary>
+    /// Change Note 27-1-1.1：常规攻击检定管常规 1× 伤害，暴击判定管额外暴击伤害（critMultiplier - 1）。
+    /// 命中+暴击 = critMultiplier；未过 AC+暴击 = critMultiplier - 1；仅命中 = 1；皆未过 = 0。
+    /// </summary>
+    public decimal GetDamageMultiplier(decimal critMultiplier)
+    {
+        if (IsCrit)
+        {
+            return IsHit ? critMultiplier : Math.Max(0m, critMultiplier - 1m);
+        }
+        return IsHit ? 1m : 0m;
+    }
+}
 
 /// <summary>
 /// 莉莉攻击检定与伤害管线（对应 角色基础.md §5 &amp; §7 专注联动）：
 /// - 适用范围：莉莉打出的所有攻击牌，以及敌方以莉莉为目标的攻击。
-/// - Step 1: 1d20 攻击检定（天然1必定失手跳过Step2；天然20或自然骰点数 >= 重击阈值（不计攻击加值）时必定重击并无视AC；否则 roll + attack_bonus >= target.AC）。
-/// - Step 2: 伤害确定（莉莉攻击投掷卡牌伤害骰、重击翻倍；敌方攻击沿用基础意图伤害、重击翻倍）。
-/// - Step 3 (Focus): 莉莉维持专注期间，每次攻击命中受击（含被原版格挡吸收，但攻击失手及被 Osty 挡下时不触发）触发专注检定。
+/// - Step 1: 1d20 攻击检定（26-12-30.1 + 27-1-1.1：天然1必定失手且不暴击；常规命中 roll + attack_bonus >= target.AC 与自然骰暴击判定独立执行，暴击不跳过 AC 检定）。
+/// - Step 2: 伤害确定（常规检定管 1×，暴击判定管额外暴击倍率 critMult-1）。
+/// - Step 3 (Focus): 莉莉维持专注期间，每次受击且造成伤害（含被原版格挡吸收，但完全失手及被 Osty 挡下时不触发）触发专注检定。
 /// </summary>
 public static class LilyAttackPipeline
 {
@@ -53,6 +70,7 @@ public static class LilyAttackPipeline
         public LilyAttackRollOutcome Outcome { get; set; }
         public bool HasOutcome { get; set; }
         public List<(Creature Target, bool IsCrit, bool HadAdvantage)> HitTargets { get; } = new();
+        public List<(Creature Target, bool IsCrit, decimal DamageMultiplier)> HitMultipliers { get; } = new();
     }
 
     private static readonly ConditionalWeakTable<CardPlay, AttackRollBox> CardPlayOutcomes = new();
@@ -87,6 +105,17 @@ public static class LilyAttackPipeline
             return true;
         }
         hits = Array.Empty<(Creature, bool, bool)>();
+        return false;
+    }
+
+    public static bool TryGetCardPlayHitMultipliers(CardPlay? cardPlay, out IReadOnlyList<(Creature Target, bool IsCrit, decimal DamageMultiplier)> hits)
+    {
+        if (cardPlay != null && CardPlayOutcomes.TryGetValue(cardPlay, out AttackRollBox? box) && box.HitMultipliers.Count > 0)
+        {
+            hits = box.HitMultipliers;
+            return true;
+        }
+        hits = Array.Empty<(Creature, bool, decimal)>();
         return false;
     }
     private static readonly AsyncLocal<int> AttackCommandDamageDepth = new();
@@ -206,20 +235,17 @@ public static class LilyAttackPipeline
         }
 
         int critThreshold = LilyStatService.GetAttackCritThreshold(attacker, target);
+        bool hit = !roll.IsNat1 && roll.Total >= targetAc;
         if (mustCrit)
         {
-            return new LilyAttackRollOutcome(IsHit: true, IsCrit: true, IsNat1Miss: false, roll, targetAc, triggeredGateOfHeart);
+            return new LilyAttackRollOutcome(IsHit: hit, IsCrit: true, IsNat1Miss: false, roll, targetAc, triggeredGateOfHeart);
         }
         if (roll.IsNat1)
         {
             return new LilyAttackRollOutcome(IsHit: false, IsCrit: false, IsNat1Miss: true, roll, targetAc, triggeredGateOfHeart);
         }
-        if (roll.IsNat20 || roll.NaturalRoll >= critThreshold)
-        {
-            return new LilyAttackRollOutcome(IsHit: true, IsCrit: true, IsNat1Miss: false, roll, targetAc, triggeredGateOfHeart);
-        }
-        bool hit = roll.Total >= targetAc;
-        return new LilyAttackRollOutcome(IsHit: hit, IsCrit: false, IsNat1Miss: false, roll, targetAc, triggeredGateOfHeart);
+        bool isCrit = roll.IsNat20 || roll.NaturalRoll >= critThreshold;
+        return new LilyAttackRollOutcome(IsHit: hit, IsCrit: isCrit, IsNat1Miss: false, roll, targetAc, triggeredGateOfHeart);
     }
 
     /// <summary>
@@ -429,22 +455,28 @@ public static class LilyAttackPipeline
                     if (command.CardPlay != null)
                     {
                         AttackRollBox box = CardPlayOutcomes.GetOrCreateValue(command.CardPlay);
-                        if (!box.HasOutcome || atkRoll.IsCrit || (!box.Outcome.IsHit && atkRoll.IsHit))
+                        if (!box.HasOutcome || atkRoll.IsCrit || (!box.Outcome.DealsDamage && atkRoll.DealsDamage))
                         {
                             box.Outcome = atkRoll;
                             box.HasOutcome = true;
                         }
-                        if (atkRoll.IsHit)
+                        if (atkRoll.DealsDamage)
                         {
                             bool hadAdv = atkRoll.Roll.AdvantageLevel > 0;
+                            decimal hitDamageMult = atkRoll.GetDamageMultiplier(LilyStatService.GetCritDamageMultiplier(attacker));
                             int hitTargetIdx = box.HitTargets.FindIndex(h => h.Target == target);
                             if (hitTargetIdx >= 0)
                             {
                                 box.HitTargets[hitTargetIdx] = (target, box.HitTargets[hitTargetIdx].IsCrit || atkRoll.IsCrit, box.HitTargets[hitTargetIdx].HadAdvantage || hadAdv);
+                                box.HitMultipliers[hitTargetIdx] = (
+                                    target,
+                                    box.HitMultipliers[hitTargetIdx].IsCrit || atkRoll.IsCrit,
+                                    Math.Max(box.HitMultipliers[hitTargetIdx].DamageMultiplier, hitDamageMult));
                             }
                             else
                             {
                                 box.HitTargets.Add((target, atkRoll.IsCrit, hadAdv));
+                                box.HitMultipliers.Add((target, atkRoll.IsCrit, hitDamageMult));
                             }
                         }
                     }
@@ -463,11 +495,14 @@ public static class LilyAttackPipeline
                         }
                     }
 
-                    Log.Info($"[Lily Attack] {attacker.Name} -> {target.Name} rolled {atkRoll.Roll.NaturalRoll}+{atkRoll.Roll.Modifier}={atkRoll.Roll.Total}{atkRoll.Roll.FormatDiceSuffix()} vs AC {atkRoll.TargetAc} => {(atkRoll.IsCrit ? "CRIT" : atkRoll.IsHit ? "HIT" : atkRoll.IsNat1Miss ? "NAT1 MISS" : "MISS")}");
+                    string outcomeLabel = atkRoll.IsCrit
+                        ? (atkRoll.IsHit ? "CRIT (AC PASS)" : "CRIT (AC MISS)")
+                        : atkRoll.IsHit ? "HIT" : atkRoll.IsNat1Miss ? "NAT1 MISS" : "MISS";
+                    Log.Info($"[Lily Attack] {attacker.Name} -> {target.Name} rolled {atkRoll.Roll.NaturalRoll}+{atkRoll.Roll.Modifier}={atkRoll.Roll.Total}{atkRoll.Roll.FormatDiceSuffix()} vs AC {atkRoll.TargetAc} => {outcomeLabel}");
                 }
 
-                if (cuePending) await PresentFirstRoll(!atkRoll.IsHit);
-                if (!atkRoll.IsHit)
+                if (cuePending) await PresentFirstRoll(!atkRoll.DealsDamage);
+                if (!atkRoll.DealsDamage)
                 {
                     if (isFirstSharedHit)
                     {
@@ -501,53 +536,57 @@ public static class LilyAttackPipeline
 
                 if (atkRoll.IsCrit && isFirstSharedHit)
                 {
-                    LilyCalloutHelper.ShowKey(attacker, atkRoll.Roll.IsNat20 ? "CRIT_CALLOUT" : "ROLL_CRIT_CALLOUT");
+                    string critCalloutKey = atkRoll.IsHit
+                        ? (atkRoll.Roll.IsNat20 ? "CRIT_CALLOUT" : "ROLL_CRIT_CALLOUT")
+                        : "CRIT_MISS_AC_CALLOUT";
+                    LilyCalloutHelper.ShowKey(attacker, critCalloutKey);
                 }
 
-                // ===== Step 2: Damage Roll =====
-                decimal critMult = atkRoll.IsCrit ? LilyStatService.GetCritDamageMultiplier(attacker) : 1m;
+                // ===== Step 2: Damage Roll (27-1-1.1: 常规命中 1×，暴击额外 +(critMult - 1)×) =====
+                decimal critMult = LilyStatService.GetCritDamageMultiplier(attacker);
+                decimal damageMult = atkRoll.GetDamageMultiplier(critMult);
                 decimal strikeDamage;
                 if (isLilyPlayerAttack)
                 {
                     LilyDiceExpression? expr = diceCard?.GetAttackDamageDice(command.CardPlay);
                     if (expr.HasValue)
                     {
-                        strikeDamage = LilyDice.RollDamage(rng, expr.Value, isCrit: atkRoll.IsCrit, critMultiplier: critMult);
+                        strikeDamage = LilyDice.RollDamage(rng, expr.Value, isCrit: damageMult != 1m, critMultiplier: damageMult);
                     }
                     else
                     {
-                        strikeDamage = atkRoll.IsCrit ? baseDamage * critMult : baseDamage;
+                        strikeDamage = damageMult != 1m ? baseDamage * damageMult : baseDamage;
                     }
                     strikeDamage = Math.Max(0m, strikeDamage + LilyStatService.RollDamageRollBonus(
                         attacker.Player,
                         attacker,
                         target,
                         rng,
-                        atkRoll.IsCrit,
+                        damageMult,
                         includeAdvantageBonus: true,
                         extraRelativeAdv: hadFirstMeetingCharge ? 1 : 0));
                     if (hadFirstMeetingCharge && firstMeetingPendingDiceSides > 0)
                     {
                         int fmBonus = rng.NextInt(1, firstMeetingPendingDiceSides + 1);
-                        strikeDamage += atkRoll.IsCrit ? LilyDice.ScaleCritDamage(fmBonus, critMult) : fmBonus;
+                        strikeDamage += damageMult != 1m ? LilyDice.ScaleCritDamage(fmBonus, damageMult) : fmBonus;
                     }
                     if (atkRoll.TriggeredGateOfHeart)
                     {
                         int gateBonus = rng.NextInt(1, 7);
-                        strikeDamage += atkRoll.IsCrit ? LilyDice.ScaleCritDamage(gateBonus, critMult) : gateBonus;
+                        strikeDamage += damageMult != 1m ? LilyDice.ScaleCritDamage(gateBonus, damageMult) : gateBonus;
                     }
                     strikeDamage += Lily.Relics.TrainFromThePast.RollBonusOnAttackHit(attacker.Player, attacker, rng, atkRoll);
                 }
                 else if (attacker.Monster is Lily.Monsters.LilyPhantomComrade phantom)
                 {
-                    decimal rolledPhantomDamage = LilyDice.RollDamage(rng, phantom.DamageDice, isCrit: atkRoll.IsCrit, critMultiplier: critMult);
-                    int advBonus = LilyStatService.RollAdvantageDamageBonus(attacker, target, rng, atkRoll.IsCrit);
+                    decimal rolledPhantomDamage = LilyDice.RollDamage(rng, phantom.DamageDice, isCrit: damageMult != 1m, critMultiplier: damageMult);
+                    int advBonus = LilyStatService.RollAdvantageDamageBonus(attacker, target, rng, damageMult);
                     decimal delta = baseDamage - phantom.NominalDamage;
-                    strikeDamage = Math.Max(0m, rolledPhantomDamage + advBonus + (atkRoll.IsCrit ? delta * critMult : delta));
+                    strikeDamage = Math.Max(0m, rolledPhantomDamage + advBonus + (damageMult != 1m ? delta * damageMult : delta));
                 }
                 else
                 {
-                    strikeDamage = atkRoll.IsCrit ? baseDamage * critMult : baseDamage;
+                    strikeDamage = damageMult != 1m ? baseDamage * damageMult : baseDamage;
                 }
 
                 int preHitHp = target.CurrentHp;

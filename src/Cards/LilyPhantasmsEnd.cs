@@ -48,11 +48,11 @@ public sealed class LilyPhantasmsEnd : LilyCardModel
             .WithHitFx("vfx/vfx_attack_slash")
             .Execute(choiceContext);
 
-        if (!LilyAttackPipeline.TryGetCardPlayHits(cardPlay, out IReadOnlyList<(Creature Target, bool IsCrit)> hitEntries))
+        if (!LilyAttackPipeline.TryGetCardPlayHitMultipliers(cardPlay, out IReadOnlyList<(Creature Target, bool IsCrit, decimal DamageMultiplier)> hitEntries))
         {
             return;
         }
-        List<(Creature Target, bool IsCrit)> aliveHits = hitEntries.Where(h => h.Target.IsAlive).ToList();
+        List<(Creature Target, bool IsCrit, decimal DamageMultiplier)> aliveHits = hitEntries.Where(h => h.Target.IsAlive).ToList();
         if (aliveHits.Count == 0)
         {
             return;
@@ -98,7 +98,6 @@ public sealed class LilyPhantasmsEnd : LilyCardModel
 
         Rng rng = LilyDice.GetDeterministicRng(CombatState?.RunState ?? Owner.RunState);
         LilyDiceExpression extraDice = IsUpgraded ? new LilyDiceExpression(2, 10) : new LilyDiceExpression(2, 8);
-        decimal critMult = LilyStatService.GetCritDamageMultiplier(Owner.Creature);
         int baseExtra = 0;
         for (int i = 0; i < spendCount; i++)
         {
@@ -107,13 +106,13 @@ public sealed class LilyPhantasmsEnd : LilyCardModel
 
         if (baseExtra > 0)
         {
-            foreach ((Creature hitTarget, bool hitCrit) in aliveHits)
+            foreach ((Creature hitTarget, _, decimal hitDamageMult) in aliveHits)
             {
-                if (hitTarget.IsDead)
+                if (hitTarget.IsDead || hitDamageMult <= 0m)
                 {
                     continue;
                 }
-                int totalExtra = hitCrit ? LilyDice.ScaleCritDamage(baseExtra, critMult) : baseExtra;
+                int totalExtra = hitDamageMult != 1m ? LilyDice.ScaleCritDamage(baseExtra, hitDamageMult) : baseExtra;
                 await CreatureCmd.Damage(
                     choiceContext,
                     new[] { hitTarget },

@@ -28,6 +28,16 @@ public enum LilyCheckPreviewVerdict
 }
 
 /// <summary>
+/// Change Note 27-1-1.1：暴击触发但常规检定未过（攻击未过 AC / 豁免成功）时的减伤标识。
+/// </summary>
+public enum LilyCritPenaltyKind
+{
+    None = 0,
+    MissedRegular = 1,
+    SavedHalf = 2
+}
+
+/// <summary>
 /// 单次检定预览明细。
 /// </summary>
 public readonly record struct LilyRollPreviewResult(
@@ -44,7 +54,8 @@ public readonly record struct LilyRollPreviewResult(
     bool IsNat1,
     bool IsNat20,
     bool TriggeredGate,
-    bool IsOverflow);
+    bool IsOverflow,
+    LilyCritPenaltyKind CritPenalty = LilyCritPenaltyKind.None);
 
 /// <summary>
 /// 卡牌在预掷骰队列中占用的单个检定/消耗区间（与敌人意图使用同一套带状+扫光特效绘制）。
@@ -525,6 +536,7 @@ public static class LilyRollPreviewCalculator
         int minDc = baseDc + casterDcMod + extraDcMin + dcModMin;
         int maxDc = baseDc + casterDcMod + extraDcMax + dcModMax;
 
+        (bool saveHasDamage, LilySaveSuccessEffect saveSuccessEffect) = GetSaveCardDamageSpec(lilyCard);
         List<LilyQueuePreviewSpan> spans = new();
         List<(Creature Target, IReadOnlyList<LilyRollPreviewResult> Rolls)> targetPreviews = new();
         int cursor = 0;
@@ -552,7 +564,7 @@ public static class LilyRollPreviewCalculator
                     int diceCount = 1 + Math.Abs(advLevel);
                     int usedPenalty = penaltyAvailable ? pendingPenalty : 0;
                     LilyRollPreviewResult roll = EvaluateSaveSlice(
-                        player, enemy, liveQ, cursor, diceCount, advLevel, usedPenalty, minDc, maxDc);
+                        player, enemy, liveQ, cursor, diceCount, advLevel, usedPenalty, minDc, maxDc, saveHasDamage, saveSuccessEffect);
                     spanNum++;
                     AppendSpanIfVisible(spans, qCount, cursor, diceCount, $"C{spanNum}", lilyCard.Title);
                     cursor += diceCount;
@@ -583,7 +595,7 @@ public static class LilyRollPreviewCalculator
 
         int singleHits = lilyCard is LilyShoot ? 1 + lilyCard.CurrentUpgradeLevel : 1;
         List<LilyRollPreviewResult> queueRolls = EvaluateSingleEnemySaveOrRequiem(
-            player, lilyCard, defaultEnemy, liveQ, isRequiem, singleHits, minDc, maxDc, spans, qCount, out cursor);
+            player, lilyCard, defaultEnemy, liveQ, isRequiem, singleHits, minDc, maxDc, saveHasDamage, saveSuccessEffect, spans, qCount, out cursor);
 
         if (validHovered != null)
         {
@@ -603,7 +615,7 @@ public static class LilyRollPreviewCalculator
                     continue;
                 }
                 List<LilyRollPreviewResult> eRolls = EvaluateSingleEnemySaveOrRequiem(
-                    player, lilyCard, enemy, liveQ, isRequiem, singleHits, minDc, maxDc, spansOut: null, qCount, out _);
+                    player, lilyCard, enemy, liveQ, isRequiem, singleHits, minDc, maxDc, saveHasDamage, saveSuccessEffect, spansOut: null, qCount, out _);
                 targetPreviews.Add((enemy, eRolls));
             }
         }
@@ -646,6 +658,8 @@ public static class LilyRollPreviewCalculator
         int hits,
         int minDc,
         int maxDc,
+        bool saveHasDamage,
+        LilySaveSuccessEffect saveSuccessEffect,
         List<LilyQueuePreviewSpan>? spansOut,
         int qCount,
         out int cursor)
@@ -697,7 +711,7 @@ public static class LilyRollPreviewCalculator
             int diceCount = 1 + Math.Abs(advLevel);
             int usedPenalty = penaltyAvailable ? pendingPenalty : 0;
             LilyRollPreviewResult roll = EvaluateSaveSlice(
-                player, enemy, liveQ, cursor, diceCount, advLevel, usedPenalty, minDc, maxDc);
+                player, enemy, liveQ, cursor, diceCount, advLevel, usedPenalty, minDc, maxDc, saveHasDamage, saveSuccessEffect);
             if (spansOut != null)
             {
                 string lbl = isRequiem ? "S" : (hits > 1 ? $"C·{h + 1}" : "C");
@@ -747,6 +761,15 @@ public static class LilyRollPreviewCalculator
                 return 0;
         }
     }
+
+    private static (bool HasDamage, LilySaveSuccessEffect OnSaveSuccess) GetSaveCardDamageSpec(LilyCardModel card) => card switch
+    {
+        LilyBlindShot or LilyDisintegrate or LilyExtraction or LilyRequiemInADream or LilyRpg or LilyShoot =>
+            (true, LilySaveSuccessEffect.HalfDamage),
+        LilyRestInEndlessLight or LilyStationPutsch =>
+            (true, LilySaveSuccessEffect.NoDamage),
+        _ => (false, LilySaveSuccessEffect.NoDamage)
+    };
 
     private static bool IsSaveSkillCard(LilyCardModel card, out bool isAoE)
     {
@@ -1063,19 +1086,19 @@ public static class LilyRollPreviewCalculator
 
         LilyCheckPreviewVerdict verdict;
         bool isCrit = false;
-        if (mustCrit)
+        LilyCritPenaltyKind critPenalty = LilyCritPenaltyKind.None;
+        if (mustCrit || (!eval.IsNat1 && (eval.IsNat20 || eval.NaturalRoll >= critThreshold)))
         {
             verdict = LilyCheckPreviewVerdict.Land;
             isCrit = true;
+            if (eval.IsNat1 || maxTotal < targetAc)
+            {
+                critPenalty = LilyCritPenaltyKind.MissedRegular;
+            }
         }
         else if (eval.IsNat1)
         {
             verdict = hasNat1Reroll ? LilyCheckPreviewVerdict.Uncertain : LilyCheckPreviewVerdict.Miss;
-        }
-        else if (eval.IsNat20 || eval.NaturalRoll >= critThreshold)
-        {
-            verdict = LilyCheckPreviewVerdict.Land;
-            isCrit = true;
         }
         else if (minTotal >= targetAc)
         {
@@ -1104,7 +1127,8 @@ public static class LilyRollPreviewCalculator
             IsNat1: eval.IsNat1,
             IsNat20: eval.IsNat20,
             TriggeredGate: triggeredGate,
-            IsOverflow: false);
+            IsOverflow: false,
+            CritPenalty: critPenalty);
     }
 
     private static LilyRollPreviewResult EvaluateSaveSlice(
@@ -1116,13 +1140,15 @@ public static class LilyRollPreviewCalculator
         int advLevel,
         int pendingPenalty,
         int minDc,
-        int maxDc)
+        int maxDc,
+        bool hasDamage,
+        LilySaveSuccessEffect onSaveSuccess)
     {
         bool mustCrit = LilyStatService.IsAttackMustCrit(caster, caster.Creature, target);
         if (startIdx + diceCount > liveQ.Count)
         {
-            LilyCheckPreviewVerdict ov = mustCrit ? LilyCheckPreviewVerdict.Land : LilyCheckPreviewVerdict.Uncertain;
-            return new LilyRollPreviewResult(true, false, ov, mustCrit, 0, 0, 0, minDc, maxDc, diceCount, false, false, false, true);
+            LilyCheckPreviewVerdict ov = (hasDamage && mustCrit) ? LilyCheckPreviewVerdict.Land : LilyCheckPreviewVerdict.Uncertain;
+            return new LilyRollPreviewResult(true, false, ov, hasDamage && mustCrit, 0, 0, 0, minDc, maxDc, diceCount, false, false, false, true);
         }
 
         int[] slice = new int[diceCount];
@@ -1138,18 +1164,28 @@ public static class LilyRollPreviewCalculator
         int highTotal = eval.NaturalRoll + flatBonus + randMax;
         int critFailThreshold = 21 - LilyStatService.GetAttackCritThreshold(caster.Creature, target);
 
+        bool rawCrit = mustCrit || eval.IsNat1 || eval.NaturalRoll <= critFailThreshold;
+        bool definitelyFailed = !eval.IsNat20 && (eval.IsNat1 || highTotal < minDc);
+        bool definitelyPassed = eval.IsNat20 || (!eval.IsNat1 && lowTotal >= maxDc);
+
         LilyCheckPreviewVerdict verdict;
-        bool isCritFail = false;
-        if (mustCrit || eval.IsNat1 || eval.NaturalRoll <= critFailThreshold)
+        bool isCrit = hasDamage && rawCrit;
+        LilyCritPenaltyKind critPenalty = LilyCritPenaltyKind.None;
+        if (isCrit)
         {
             verdict = LilyCheckPreviewVerdict.Land;
-            isCritFail = true;
+            if (definitelyPassed)
+            {
+                critPenalty = onSaveSuccess == LilySaveSuccessEffect.HalfDamage
+                    ? LilyCritPenaltyKind.SavedHalf
+                    : LilyCritPenaltyKind.MissedRegular;
+            }
         }
-        else if (!eval.IsNat20 && highTotal < minDc)
+        else if (definitelyFailed)
         {
             verdict = LilyCheckPreviewVerdict.Land;
         }
-        else if (eval.IsNat20 || lowTotal >= maxDc)
+        else if (definitelyPassed)
         {
             verdict = LilyCheckPreviewVerdict.Miss;
         }
@@ -1162,7 +1198,7 @@ public static class LilyRollPreviewCalculator
             IsSaveCheck: true,
             IsCharismaCheck: false,
             Verdict: verdict,
-            IsCrit: isCritFail,
+            IsCrit: isCrit,
             NaturalRoll: eval.NaturalRoll,
             MinTotal: lowTotal,
             MaxTotal: highTotal,
@@ -1172,7 +1208,8 @@ public static class LilyRollPreviewCalculator
             IsNat1: eval.IsNat1,
             IsNat20: eval.IsNat20,
             TriggeredGate: false,
-            IsOverflow: false);
+            IsOverflow: false,
+            CritPenalty: critPenalty);
     }
 
     private static LilyRollPreviewResult EvaluateCharismaSlice(

@@ -1,6 +1,6 @@
 {
   "LILY-ARMOR_CLASS.title": "Armor Class (AC)",
-  "LILY-ARMOR_CLASS.description": "Attack Rolls against a creature must meet or exceed its [gold]AC[/gold] (1d20 + attacker bonus >= AC). A natural [blue]1[/blue] always misses; a natural [blue]20[/blue] or a natural roll meeting the crit threshold (default [blue]20[/blue], ignoring attack bonus) always critically hits.",
+  "LILY-ARMOR_CLASS.description": "Attack Checks and Crit Checks resolve separately: a natural [blue]1[/blue] always misses without critting. The regular check (1d20 + attacker bonus >= [gold]AC[/gold]) governs the base 1× hit, while a critical hit (natural [blue]20[/blue] or raw roll meeting the crit threshold, ignoring attack bonus) governs bonus crit damage (default +1×). Hit + Crit deals full 200%+ damage; missing AC on a Crit deals 1× less (default 100%).",
   "LILY-CHARISMA_CHECK.title": "Charisma Check",
   "LILY-CHARISMA_CHECK.description": "Roll [blue]1d20[/blue] on Normal/Elite battle entry (DC 16 / 18) or when an enemy dies in battle (Act 1: 16/18/20, Act 2: 18/21/24, Act 3+: 20/23/Boss immune). Natural 20 before battle grants double loot.",
   "LILY-PERFUME_BOTTLE.title": "Perfume Bottle",
@@ -8,9 +8,9 @@
   "LILY-FOCUS.title": "Focus (Concentration)",
   "LILY-FOCUS.description": "Normally only one Focus effect can be active at a time. When hit (whether blocked or not; misses do not trigger), roll 1d20 against DC max(floor(dmg/2), 10) (-2 DC if pre-hit HP > 50% max). Failure or natural 1 ends Focus. Compare your Advantage stacks with the attacker’s for Focus Checks.",
   "LILY-ADVANTAGE.title": "Advantage stacks",
-  "LILY-ADVANTAGE.description": "Stacks can be negative. For attacks, saves and Focus, compare stacks with the opposing creature (difference N). Roll (1 + |N|) dice and keep the highest die if ahead or the lowest if behind; ties roll once. Explicit effects ensure at least 2 dice (and cancel each other). Each 1 relative Advantage grants +1d6 to Attack and Saving Throw Skill damage rolls (doubled on Critical Hit). Charisma is independent.",
+  "LILY-ADVANTAGE.description": "Stacks can be negative. For attacks, saves and Focus, compare stacks with the opposing creature (difference N). Roll (1 + |N|) dice and keep the highest die if ahead or the lowest if behind; ties roll once. Explicit effects ensure at least 2 dice (and cancel each other). Each 1 relative Advantage grants +1d6 to Attack and Saving Throw Skill damage rolls (included in base damage and scaled with Critical Hits). Charisma is independent.",
   "LILY-PRE_ROLLED_DICE.title": "Pre-Rolled Dice",
   "LILY-PRE_ROLLED_DICE.description": "Each round rolls 10 d20s arranged right-to-left (rightmost is next). In-combat d20 checks consume 1+|N| consecutive dice from the right (no cap) and refill from the left. Shared across player and enemy turns; cleared at end of enemy turn. Golden 0 Dice always resolve to the most favorable outcome for the player.",
   "LILY-SAVING_THROW.title": "Saving Throw",
-  "LILY-SAVING_THROW.description": "Target rolls 1d20 + save bonus against skill DC. On a natural 1 or natural roll ≤ 21 − crit threshold (default 1, ignoring save bonus), the skill crits and forces failure; otherwise meeting or beating DC succeeds."
+  "LILY-SAVING_THROW.description": "The regular Saving Throw (1d20 + save bonus >= DC; governs base damage: half or none on save) and Crit Check (natural 1 or raw roll ≤ 21 − crit threshold, ignoring save bonus; governs bonus crit damage) resolve separately. Crits no longer force failure: failing + Crit deals full 200%+ damage; passing + Crit deals 1× less on no-damage-on-save skills, or only 0.5× less on half-damage-on-save skills.",
 }

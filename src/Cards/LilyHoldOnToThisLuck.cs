@@ -107,8 +107,7 @@ public sealed class LilyHoldOnToThisLuck : LilyCardModel
             dc: dc,
             higherIsBetterForPlayer: true);
         await LilyTrainDisadvantagePower.ConsumeAsync(Owner.Creature);
-        int critThreshold = LilyStatService.GetAttackCritThreshold(Owner.Creature);
-        bool atkSuccess = !atkRoll.IsNat1 && (atkRoll.IsNat20 || atkRoll.NaturalRoll >= critThreshold || atkRoll.Total >= dc);
+        bool atkSuccess = !atkRoll.IsNat1 && atkRoll.Total >= dc;
 
         Log.Info(
             $"[Lily Fortune] DC/AC {dc} => CCiB {charismaRoll.NaturalRoll}+{charismaBonus}={charismaRoll.Total}(False), " +

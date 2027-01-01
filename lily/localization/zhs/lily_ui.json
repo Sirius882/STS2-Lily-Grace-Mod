@@ -169,5 +169,10 @@
   "QUEUE_PREVIEW_FINAL_ACT_LINE": "可先弃 ≤{Max} 颗，再攻击（{Count} 颗 d20）",
   "QUEUE_PREVIEW_REQUIEM_LINE": "魅力 / 豁免 · 共使用 {Count} 颗 d20",
   "QUEUE_PREVIEW_CONSUME_LAST_CALL": "回合末检定：1d20",
-  "QUEUE_PREVIEW_HOLD_LUCK": "检定链（DC {Dc}）· 预计使用 {Count} 颗 d20"
+  "QUEUE_PREVIEW_HOLD_LUCK": "检定链（DC {Dc}）· 预计使用 {Count} 颗 d20",
+  "CRIT_MISS_AC_CALLOUT": "暴击（未过 AC）！",
+  "CRIT_SAVED_HALF_CALLOUT": "暴击（豁免减半）！",
+  "CRIT_SAVED_NO_CALLOUT": "暴击（豁免通过）！",
+  "QUEUE_PREVIEW_CRIT_MINUS1_TAG": "重击-1×",
+  "QUEUE_PREVIEW_CRIT_HALF_TAG": "重击-½"
 }

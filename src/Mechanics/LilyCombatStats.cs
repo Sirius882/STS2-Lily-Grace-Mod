@@ -137,6 +137,9 @@ public interface ILilyRollBonusProvider
     int RollInBattleCharismaBonus(Player player, Rng rng, bool consume) => 0;
     int RollAttackBonus(Player? player, Creature attacker, Rng rng) => 0;
     int RollDamageBonus(Player? player, Creature attacker, Creature? target, Rng rng, bool isCrit) => 0;
+    /// <summary>按实际伤害倍率结算动态伤害骰加值（默认回退到 RollDamageBonus）。</summary>
+    int RollDamageBonusScaled(Player? player, Creature attacker, Creature? target, Rng rng, decimal damageMultiplier) =>
+        RollDamageBonus(player, attacker, target, rng, isCrit: damageMultiplier > 1m);
     int RollSaveBonus(Creature creature, Rng rng) => 0;
     int RollFocusCheckBonus(Creature creature, Rng rng) => 0;
 
@@ -887,11 +890,14 @@ public static class LilyStatService
     }
 
     /// <summary>
-    /// 相对优势伤害加值（角色基础.md §1，26-12-26.1）：攻击者优势层数每领先目标 1 层，伤害检定额外 +1d6；重击时按重击倍率缩放。
+    /// 相对优势伤害加值（角色基础.md §1，26-12-26.1 / 27-1-1.1）：攻击者优势层数每领先目标 1 层，伤害检定额外 +1d6；按最终伤害倍率缩放。
     /// </summary>
-    public static int RollAdvantageDamageBonus(Creature attacker, Creature? target, Rng rng, bool isCrit, int extraRelativeAdv = 0)
+    public static int RollAdvantageDamageBonus(Creature attacker, Creature? target, Rng rng, bool isCrit, int extraRelativeAdv = 0) =>
+        RollAdvantageDamageBonus(attacker, target, rng, isCrit ? GetCritDamageMultiplier(attacker) : 1m, extraRelativeAdv);
+
+    public static int RollAdvantageDamageBonus(Creature attacker, Creature? target, Rng rng, decimal damageMultiplier, int extraRelativeAdv = 0)
     {
-        if (target == null || target == attacker)
+        if (target == null || target == attacker || damageMultiplier <= 0m)
         {
             return 0;
         }
@@ -910,16 +916,23 @@ public static class LilyStatService
             return 0;
         }
         int bonus = LilyDice.RollDiceOnly(rng, new LilyDiceExpression(relativeAdv, 6));
-        int scaled = isCrit ? LilyDice.ScaleCritDamage(bonus, GetCritDamageMultiplier(attacker)) : bonus;
-        Log.Info($"[Lily Damage] Relative Advantage +{relativeAdv} ({attacker.Name} -> {target.Name}): +{relativeAdv}d6 => {bonus}{(isCrit ? $" (crit => {scaled})" : string.Empty)}");
+        int scaled = damageMultiplier != 1m ? LilyDice.ScaleCritDamage(bonus, damageMultiplier) : bonus;
+        Log.Info($"[Lily Damage] Relative Advantage +{relativeAdv} ({attacker.Name} -> {target.Name}): +{relativeAdv}d6 => {bonus}{(damageMultiplier != 1m ? $" (×{damageMultiplier:0.##} => {scaled})" : string.Empty)}");
         return scaled;
     }
 
     public static int RollDamageRollBonus(Player? player, Creature attacker, Creature? target, Rng rng, bool isCrit) =>
-        RollDamageRollBonus(player, attacker, target, rng, isCrit, includeAdvantageBonus: true, extraRelativeAdv: 0);
+        RollDamageRollBonus(player, attacker, target, rng, isCrit ? GetCritDamageMultiplier(attacker) : 1m, includeAdvantageBonus: true, extraRelativeAdv: 0);
 
-    public static int RollDamageRollBonus(Player? player, Creature attacker, Creature? target, Rng rng, bool isCrit, bool includeAdvantageBonus, int extraRelativeAdv = 0)
+    public static int RollDamageRollBonus(Player? player, Creature attacker, Creature? target, Rng rng, bool isCrit, bool includeAdvantageBonus, int extraRelativeAdv = 0) =>
+        RollDamageRollBonus(player, attacker, target, rng, isCrit ? GetCritDamageMultiplier(attacker) : 1m, includeAdvantageBonus, extraRelativeAdv);
+
+    public static int RollDamageRollBonus(Player? player, Creature attacker, Creature? target, Rng rng, decimal damageMultiplier, bool includeAdvantageBonus, int extraRelativeAdv = 0)
     {
+        if (damageMultiplier <= 0m)
+        {
+            return 0;
+        }
         int total = 0;
         bool hasPain = false;
         List<AbstractModel> contributors = EnumeratePlayerAndCreatureContributors(player, attacker).ToList();
@@ -927,7 +940,7 @@ public static class LilyStatService
         {
             if (contributor is ILilyRollBonusProvider provider)
             {
-                total += provider.RollDamageBonus(player, attacker, target, rng, isCrit);
+                total += provider.RollDamageBonusScaled(player, attacker, target, rng, damageMultiplier);
             }
             if (contributor is ILilyCharismaBonusToDamageMarker)
             {
@@ -940,14 +953,14 @@ public static class LilyStatService
             int charismaBonus = RollCharismaBonus(player, rng, consume: false);
             if (charismaBonus > 0)
             {
-                total += isCrit
-                    ? LilyDice.ScaleCritDamage(charismaBonus, GetCritDamageMultiplier(attacker))
+                total += damageMultiplier != 1m
+                    ? LilyDice.ScaleCritDamage(charismaBonus, damageMultiplier)
                     : charismaBonus;
             }
         }
         if (includeAdvantageBonus)
         {
-            total += RollAdvantageDamageBonus(attacker, target, rng, isCrit, extraRelativeAdv);
+            total += RollAdvantageDamageBonus(attacker, target, rng, damageMultiplier, extraRelativeAdv);
         }
         return total;
     }
