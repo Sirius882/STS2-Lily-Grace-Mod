@@ -386,6 +386,7 @@ public abstract class LilyTurnAcPowerBase : CustomPowerModel, ILilyStatModifier
 /// </summary>
 public sealed class LilyPerfumeShieldAcPower : LilyTurnAcPowerBase
 {
+    protected override bool IsVisibleInternal => false;
     public override string CustomPackedIconPath => "res://lily/images/powers/perfume_shield_ac_power.png";
     public override string CustomBigIconPath => CustomPackedIconPath;
 }
